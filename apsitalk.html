@@ -8,7 +8,7 @@
 (function(){var GATE="https://script.google.com/macros/s/AKfycbwTXL5bRBDXXoEN06x2OSMLq1Wqh1CFJWjYAPSWjhYAZZFxJqx30bwwgdpSFT2SndDL/exec",DOC="apsitalk";
 /* D = 사례 맵 머리의 __ASK와 같은 주소(성과보드·사례 맵 문의가 쓰는 D 웹앱) — 앱시톡은 읽기·쓰기 모두 여기 */
 window.__ASK="https://script.google.com/macros/s/AKfycbyhk2el3kwGMStCvyUr-8B-PWS-6aKwcf5EVfvpryqlj3jEeLw5pnttHMEokrpQXO33dQ/exec";window.__gateT="";
-var ROUTES=/^#(home|ask|rec|case|bd|my|pm|apply|learn)\b/;
+var ROUTES=/^#(home|ask|rec|case|bd|my|pm|apply|learn|stat)\b/;
 var norm=function(t){t=String(t||"");if(/%[0-9A-Fa-f]{2}/.test(t)){try{t=decodeURIComponent(t);}catch(e){}}return t;};
 var ss=function(k,v){try{if(v===undefined)return sessionStorage.getItem(k)||"";if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v);}catch(e){}return "";};
 var ls=function(k,v){try{if(v===undefined)return localStorage.getItem(k)||"";if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}return "";};
@@ -282,7 +282,18 @@ details.lm summary{min-height:44px;display:flex;align-items:center;cursor:pointe
 .lmo.lim{background:#FFF4E2;border:1px solid var(--amb);border-radius:10px;padding:2px 12px 10px;margin-top:10px}.lmo.lim h4{color:var(--amt)}
 .lf{font-size:14px;color:var(--mut);line-height:1.6}.lf ol{padding-left:20px;margin:8px 0 0}.lf li{margin-top:4px;overflow-wrap:anywhere}
 .lf .dno{margin-top:8px;font-weight:800;color:var(--tx)}
-.tb.n5 button,.tb.n6 button{font-size:13px;line-height:1.2}
+.tb.n5 button,.tb.n6 button{font-size:13px;line-height:1.2}.tb.n7 button{font-size:12px;line-height:1.2}
+/* v81(11-29) MR 신청 · 통계(본부장) — 기존 칩·카드·목록 모양을 그대로 쓴다 */
+select.ln{width:100%;min-height:48px;border:1.5px solid var(--ln);border-radius:12px;padding:8px 12px;font-size:16px;font-family:inherit;color:inherit;background:#fff}select.ln[disabled]{background:#F6F7FB;color:var(--mut)}
+.st.g{background:var(--nvl);color:var(--nv)}
+.sts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.stc{background:#fff;border:1.2px solid var(--ln);border-radius:14px;padding:10px 10px 12px;min-width:0}
+.stc .stl{font-size:13px;font-weight:800;color:var(--mut);line-height:1.35}
+.stc b{display:block;font-size:21px;color:var(--nv);line-height:1.3;margin-top:4px;overflow-wrap:anywhere}
+.stc small{display:block;font-size:12.5px;color:var(--mut);line-height:1.4;margin-top:2px}
+.stpr{align-items:center;flex-wrap:nowrap}.stper{flex:1;min-width:0;text-align:center;font-weight:800;font-size:14.5px;line-height:1.35}
+.stgh{display:flex;align-items:baseline;gap:8px}.stgn{flex:1;min-width:0;font-weight:800;font-size:16px}.stgf{flex:none;font-weight:900;color:var(--nv);font-size:15px}
+.nil{color:var(--mut);font-weight:700}
 @media(min-width:760px){.wrap{padding:16px 20px 110px}}
 </style>
 </head>
@@ -404,8 +415,11 @@ function introDone(){try{if(window.__introDone)window.__introDone()}catch(e){}}
 let D=null,ME={who:'',name:'',role:'',can:0},MY=null,PMD=null,APD=null,AP=null,APTRY=0,APRE=0;   // APD = 신청 목록(승인자) · AP = 내 신청 상태(미등록 계정) · APTRY = 승인 확인 뒤 다시 불러오기 1번 · APRE = 거절 뒤 다시 신청
 /* 계정: 답할 수 있음 = 서버 canAnswer. 업체 역할은 canAnswer가 와도 PM 화면을 열지 않는다(서버도 업체에 atkpm·atkans를 막는다 — 겹 막기) */
 const roleKey=r=>String(r||'').replace(/[\s​-‍⁠﻿]/g,'');   // 서버 판정과 같게 공백·보이지 않는 글자를 지우고 비교(v78_API §0-3)
-const meOf=o=>({who:o.who||'',name:o.name||'',role:roleKey(o.role),can:o.canAnswer&&roleKey(o.role)!=='업체'?1:0,wm:wmMask(o.who),dir:''});
+const OUTR=r=>r==='업체'||r==='MR';   // v81: MR = 업체와 같은 바깥 계정(답 쓰기·PM 화면 없음 — 서버와 겹 막기)
+const meOf=o=>({who:o.who||'',name:o.name||'',role:roleKey(o.role),can:o.canAnswer&&!OUTR(roleKey(o.role))?1:0,wm:wmMask(o.who),dir:'',kind:roleKey(o.role)==='MR'?'mr':''});
 const isAppr=()=>ME.role==='지부장'||ME.role==='본부장';   // 사용 신청 승인 = 지부장·본부장만(서버 atkapplylist·atkapprove도 같은 역할만 — 겹 막기)
+const isMR=()=>ME.kind==='mr'||ME.role==='MR';   // v81: MR 계정 = 브로슈어 신청 카드·'담당 지부장' 문구 없음(atkme.kind 'mr' — 받기 전에는 atk role)
+const isBoss=()=>ME.role==='본부장';   // v81: 통계 탭 = 본부장만(서버 atkstat도 본부장만)
 /* 이 화면이 열려 있는 동안만(저장소에 남기지 않음): asks 질문 기록 · pick 처음 화면에서 고른 조건 · rec 보낸 추천 기록(같은 조건 1번) · fbN 사례별 남긴 결과 수 · mailAt 사례별 메일 보낸 시각(30초 다시 못 누름) */
 const SES={asks:{},seq:0,pick:{},rec:{},fbN:{},lastRec:'',mailAt:{}};
 const MAIL_GAP=30000;
@@ -464,18 +478,19 @@ const bdHref=(k,ls)=>mk('bd',{k,ls:ls&&ls.length>1&&ls.includes(k)?ls.join(','):
 function bdBtn(k,i,ls){const b=D.bd[k];if(!b)return '';return `<button class="bdi" data-bd="${A(k)}" onclick="nav('${A(bdHref(k,ls))}')"><span class="no">${i+1}</span><span class="sp">${E(b.title)}</span><span class="btn f">보기</span></button>`}
 function featCard(n){const f=D.feat||[];if(!f.length)return '';return `<section class="cd sx" id="feat"><h3>${n?`<i>${n}</i>`:''}<span>${E(D.meta.feat_title)}</span></h3><ul class="why">${f.map(x=>`<li><span class="ck">✓</span><div class="wb"><div class="wt">${E(x.t)}</div><div class="wm"><span class="tg">${E(x.tag)}</span>${x.bd&&D.bd[x.bd]?`<button class="btn" data-bd="${A(x.bd)}" onclick="nav('${mk('bd',{k:x.bd})}')">BD 보기</button>`:''}</div></div></li>`).join('')}</ul>${hasVid(VID_MOA)?`<div class="row"><button class="btn" id="featvid" data-v="${VID_MOA}" onclick="vidSheet('${VID_MOA}')">▶ 작용기전 영상</button></div>`:''}</section>`}
 /* 아래 고정 탭 — 사례 찾기 · 질문하기 · 내 질문(새 답 배지) · PM(답할 수 있는 계정만) */
-function tabs(cur){const nb=MY&&MY.ok===1?MY.unseen||0:0,pw=PMD&&PMD.ok===1?PMD.wait||0:0,aw=APD&&APD.ok===1?APD.wait||0:0,lt=!!(D&&D.learn),nt=3+(lt?1:0)+(ME.can?1:0)+(isAppr()?1:0);
+function tabs(cur){const nb=MY&&MY.ok===1?MY.unseen||0:0,pw=PMD&&PMD.ok===1?PMD.wait||0:0,aw=APD&&APD.ok===1?APD.wait||0:0,lt=!!(D&&D.learn),nt=3+(lt?1:0)+(ME.can?1:0)+(isAppr()?1:0)+(isBoss()?1:0);
   return `<nav class="tb n${nt}" id="tb"><button id="tbhome" class="${cur==='home'?'on':''}" onclick="tabGo('home')"><i>⌕</i>사례 찾기</button><button id="tbask" class="${cur==='ask'?'on':''}" onclick="tabGo('q')"><i>?</i>질문하기</button>`
   +`<button id="gomy" class="${cur==='my'?'on':''}" onclick="tabGo('my')"><i>✉</i>내 질문<span class="badge${nb?'':' z'}" id="myn">${nb||''}</span></button>`
   +(lt?`<button id="golearn" class="${cur==='learn'?'on':''}" onclick="tabGo('learn')"><i>▶</i>약 알아보기</button>`:'')
   +(ME.can?`<button id="gopm" class="${cur==='pm'?'on':''}" onclick="tabGo('pm')"><i>✎</i>PM 화면<span class="badge${pw?'':' z'}" id="pmn">${pw||''}</span></button>`:'')
-  +(isAppr()?`<button id="goap" class="${cur==='apply'?'on':''}" onclick="tabGo('apply')"><i>✓</i>신청<span class="badge${aw?'':' z'}" id="apn">${aw||''}</span></button>`:'')+`</nav>`}
+  +(isAppr()?`<button id="goap" class="${cur==='apply'?'on':''}" onclick="tabGo('apply')"><i>✓</i>신청<span class="badge${aw?'':' z'}" id="apn">${aw||''}</span></button>`:'')
+  +(isBoss()?`<button id="gost" class="${cur==='stat'?'on':''}" onclick="tabGo('stat')"><i>▦</i>통계</button>`:'')+`</nav>`}
 function badges(){const n=$('myn');if(n&&MY&&MY.ok===1){n.textContent=MY.unseen?String(MY.unseen):'';n.classList.toggle('z',!MY.unseen)}
   const p=$('pmn');if(p&&PMD&&PMD.ok===1){p.textContent=PMD.wait?String(PMD.wait):'';p.classList.toggle('z',!PMD.wait)}
   const a=$('apn');if(a&&APD&&APD.ok===1){a.textContent=APD.wait?String(APD.wait):'';a.classList.toggle('z',!APD.wait)}}
 function tabGo(t){const r=route();if(t==='home'){if(r.v==='home'){window.scrollTo(0,0);return}nav('#home');return}
   if(t==='q'){if(r.v==='home'){qFocus();return}nav('#home?f=q');return}
-  if(t==='my'){if(r.v!=='my')nav('#my');return}if(t==='learn'){if(r.v!=='learn')nav('#learn');else window.scrollTo(0,0);return}if(t==='pm'&&r.v!=='pm'){nav('#pm');return}if(t==='apply'&&r.v!=='apply')nav('#apply')}
+  if(t==='my'){if(r.v!=='my')nav('#my');return}if(t==='learn'){if(r.v!=='learn')nav('#learn');else window.scrollTo(0,0);return}if(t==='pm'&&r.v!=='pm'){nav('#pm');return}if(t==='stat'){if(r.v!=='stat')nav('#stat');return}if(t==='apply'&&r.v!=='apply')nav('#apply')}
 function qFocus(){const c=$('qcard');if(c){c.scrollIntoView({block:'start'});const q=$('q');if(q)q.focus({preventScroll:true})}}
 
 /* ── 처음 화면: 안내 + 조건 고르기(고르기 전에는 사례를 그리지 않는다) + 질문하기 ── */
@@ -633,7 +648,7 @@ function vbd(){const p=route().p,k=p.get('k'),b=D.bd[k];if(!b)return head(1)+`<d
   const pdis=pg<=1&&!(many&&li>0),ndis=pg>=n&&!(many&&li<L.length-1);
   return `<div class="vw" id="viewer" data-key="${A(k)}">${ntcHead()?`<p class="ntc" id="bdntc">${E(ntcHead())}</p>`:''}<div class="vt"><button class="b" aria-label="뒤로" onclick="backTo('#home')">←</button><b>${E(b.title)}</b>${many?`<span class="bdn" id="bdn">${li+1} / ${L.length}</span>`:''}<a class="b f" id="pdf" href="${A(bdPdfHref(k))}" download="${A(b.file||k)}.pdf" data-k="${A(k)}" onclick="return bdPdf(this)">PDF 받기</a></div>
   <div class="vb" id="vb"><div class="ld" id="bdld"><i></i>BD를 불러오는 중…</div><img id="bdimg" alt="${A(b.title)}" onclick="bdZoom()" onload="this.dataset.ok='1';bdDone()" onerror="bdFail(this)"></div>
-  <div class="vf"><button id="bprev" onclick="step(-1)"${pdis?' disabled':''}>← 이전</button><button class="f" id="zoom" onclick="bdZoom()">크게 보기</button><button id="bnext" onclick="step(1)"${ndis?' disabled':''}>다음 →</button></div><div class="vwb">${brqCard(k,'')}</div></div>`}
+  <div class="vf"><button id="bprev" onclick="step(-1)"${pdis?' disabled':''}>← 이전</button><button class="f" id="zoom" onclick="bdZoom()">크게 보기</button><button id="bnext" onclick="step(1)"${ndis?' disabled':''}>다음 →</button></div>${isMR()?'':`<div class="vwb">${brqCard(k,'')}</div>`}</div>`}
 function bdZoom(){const v=$('vb'),z=$('zoom');if(!v)return;const on=!v.classList.contains('zm');v.classList.toggle('zm',on);if(z)z.textContent=on?'화면에 맞추기':'크게 보기'}
 function bdDone(){const l=$('bdld');if(l)l.remove()}
 function bdFail(el,e){if(el.dataset.ok==='0')return;el.dataset.ok='0';bdDone();el.insertAdjacentHTML('afterend','<span class="err">'+E(e&&e.stale?e.message:'이미지를 불러오지 못했습니다')+'</span>')}
@@ -694,9 +709,12 @@ const apStL=x=>apWait(x)?`<span class="st w">대기</span>`:x.st==='승인'||x.s
 const fmtPh=v=>{const s=String(v||'').replace(/\D/g,'');return s.length===11?s.slice(0,3)+'-'+s.slice(3,7)+'-'+s.slice(7):s.length===10?s.slice(0,3)+'-'+s.slice(3,6)+'-'+s.slice(6):String(v||'')};
 function vapply(){if(!isAppr())return head(1)+`<div class="wrap"><div class="msg0" id="noap">신청을 승인할 수 있는 계정이 아닙니다.</div></div>`+tabs('apply');
   return head(1)+`<div class="wrap" id="apply"><div class="cd"><h2>사용 신청 <small>대기 먼저 · 승인하면 그 구글 계정으로 바로 앱시톡을 쓸 수 있습니다</small></h2><div id="aplist"><div class="msg0">불러오는 중…</div></div></div></div>`+tabs('apply')}
-function apItem(x,open){const w=apWait(x);open=open||w;
-  return `<div class="it${open?' open':''}${x.id===APOPEN?' hl':''}" data-id="${A(x.id)}"><button class="ih" onclick="apOpen(this)"><div class="iq">${apStL(x)}${x.dirOk===false?`<span class="st r nodir">담당 지부장 확인 안 됨</span>`:''}${U(x.name)} · ${U(x.org,'org')}</div><div class="im">${E(x.id)} · ${U(x.at)}</div></button>
-  ${open?`<div class="ib"><dl class="apd"><dt>이름</dt><dd>${U(x.name)}</dd><dt>업체명</dt><dd>${U(x.org)}</dd><dt>휴대폰</dt><dd>${U(fmtPh(x.phone))}</dd><dt>구글 계정</dt><dd>${U(x.email)}</dd><dt>신청 시각</dt><dd>${U(x.at)}</dd><dt>담당 지부장</dt><dd>${U(x.dir)}</dd>${w?'':`<dt>처리</dt><dd>${U([x.st,x.by,x.byAt].filter(Boolean).join(' · '))}</dd>${x.memo?`<dt>메모</dt><dd>${U(x.memo)}</dd>`:''}`}</dl>
+function apItem(x,open){const w=apWait(x),mr=x.kind==='mr';open=open||w;   // v81: MR 신청(kind 'mr') = 구분·사업부·사무소·명단 대조 사유(chk — 갈색 꼬리표) · 업체명·담당 지부장 칸 없음
+  const tag=mr?`<span class="st g kmr">MR</span>${x.chk?`<span class="st r chk">${U(x.chk)}</span>`:''}`:(x.dirOk===false||x.dirOk===0)?`<span class="st r nodir">담당 지부장 확인 안 됨</span>`:'';   // dirOk = 서버 1/0(v81 계약 예시)·옛 true/false 둘 다
+  const dl=mr?`<dt>이름</dt><dd>${U(x.name)}</dd><dt>구분</dt><dd>MR</dd><dt>사업부</dt><dd>${U(x.biz)}</dd><dt>사무소</dt><dd>${U(x.office)}</dd><dt>휴대폰</dt><dd>${U(fmtPh(x.phone))}</dd><dt>구글 계정</dt><dd>${U(x.email)}</dd><dt>신청 시각</dt><dd>${U(x.at)}</dd>${x.chk?`<dt>명단 대조</dt><dd>${U(x.chk)}</dd>`:''}`
+    :`<dt>이름</dt><dd>${U(x.name)}</dd><dt>업체명</dt><dd>${U(x.org)}</dd><dt>휴대폰</dt><dd>${U(fmtPh(x.phone))}</dd><dt>구글 계정</dt><dd>${U(x.email)}</dd><dt>신청 시각</dt><dd>${U(x.at)}</dd><dt>담당 지부장</dt><dd>${U(x.dir)}</dd>`;
+  return `<div class="it${open?' open':''}${x.id===APOPEN?' hl':''}" data-id="${A(x.id)}" data-kind="${mr?'mr':'cso'}"><button class="ih" onclick="apOpen(this)"><div class="iq">${apStL(x)}${tag}${U(x.name)} · ${mr?U([x.biz,x.office].filter(Boolean).join(' · '),'org'):U(x.org,'org')}</div><div class="im">${E(x.id)} · ${U(x.at)}</div></button>
+  ${open?`<div class="ib"><dl class="apd">${dl}${w?'':`<dt>처리</dt><dd>${U([x.st,x.by,x.byAt].filter(Boolean).join(' · '))}</dd>${x.memo?`<dt>메모</dt><dd>${U(x.memo)}</dd>`:''}`}</dl>
   ${w?`<div class="row" data-btns="1"><button class="btn f" data-ok="1" onclick="apDo(this,1)">승인</button><button class="btn br" onclick="apRej(this,1)">거절</button></div><div class="aprj" hidden><label class="fl">거절 메모(선택 · 60자)</label><input class="ln" maxlength="60" placeholder="예: 담당 거래처 확인 필요"><div class="row"><button class="btn br" data-ok="0" onclick="apDo(this,0)">거절 확정</button><button class="btn" onclick="apRej(this,0)">취소</button></div></div>`:''}
   <div class="fbm apm"></div></div>`:''}</div>`}
 function apDraw(){const L=$('aplist');if(!L)return;if(!APD||APD.ok!==1){put(L,`<div class="msg0">${APD&&APD.err==='no_role'?'신청을 승인할 수 있는 계정이 아닙니다.':'목록을 불러오지 못했습니다.'} <button class="btn" onclick="apLoad()">다시</button></div>`);return}
@@ -722,26 +740,41 @@ async function apDo(el,ok){if(el.disabled)return;const it=el.closest('.it'),id=i
 const APV={name:[2,20,'이름을 2~20자로 적어 주세요.'],org:[2,40,'업체명을 2~40자로 적어 주세요.'],dir:[2,10,'담당 지부장 이름을 2~10자로 적어 주세요.']};   // 서버 atkapply 규칙과 같게 · 휴대폰 = 숫자 10~11자리
 function apScreen(h){D=null;const a=$('app');put(a,head()+h);window.scrollTo(0,0)}
 function applyBoot(){apScreen(`<div class="msg0" id="apchk">계정 확인 중…</div>`);
-  srv('atkapplystat',{}).then(r=>{if(!r||r.ok!==1){apFail();return}AP=r;if(r.st==='approved'&&!APTRY){APTRY=1;boot();return}apView()},e=>{if(e&&e.gate)return;apFail()})}
+  srv('atkapplystat',{}).then(r=>{if(!r||r.ok!==1){apFail();return}AP=r;APK=r.kind==='mr'&&apMR()?'mr':'cso';if(r.st==='approved'&&!APTRY){APTRY=1;boot();return}apView()},e=>{if(e&&e.gate)return;apFail()})}
+/* v81(11-29): 구분 CSO 업체 | 한올 MR — atkapplystat.mr(사업부·사무소 이름 목록, 명단이 비면 [])이 있을 때만 MR 선택지. 사람 이름·휴대폰 명단은 서버가 주지 않는다 */
+let APK='cso';
+const apMR=()=>!!(AP&&Array.isArray(AP.mr)&&AP.mr.length);
+const apKindMR=()=>APK==='mr'&&apMR();
 function apFail(){apScreen(`<div class="wrap"><div class="msg0" id="apfail">계정 상태를 확인하지 못했습니다. <button class="btn" onclick="applyBoot()">다시</button></div></div>`)}
-function apView(){const st=AP.st;
-  if(st==='blocked')return apScreen(`<div class="wrap" id="apblock"><div class="cd"><p class="tx" id="apbt">사용이 중지된 계정입니다. 담당 지부장에게 문의해 주세요.</p></div></div>`);   // 관리자가 끊은 계정(활성 N) — 다시 신청 못 함
-  if(st==='wait')return apScreen(`<div class="wrap" id="apwait"><div class="cd"><p class="tx" id="apwt">신청이 접수되었습니다. 담당 지부장(${U(AP.dir)}) 승인을 기다리는 중입니다.</p><p class="tx sm">${AP.at?`신청 시각 ${U(AP.at)} · `:''}승인되면 [다시 확인]을 누르거나 앱시톡을 다시 열면 바로 쓸 수 있습니다.</p><button class="go" id="aprechk" onclick="apRecheck(this)">다시 확인</button><div class="fbm" id="apmsg"></div></div></div>`);
-  if(st==='rejected'&&!APRE)return apScreen(`<div class="wrap" id="aprej"><div class="cd"><p class="tx" id="aprt">신청이 승인되지 않았습니다. 담당 지부장에게 문의해 주세요.</p><button class="go" id="apagain" onclick="APRE=1;apView()">다시 신청</button></div></div>`);
+function apView(){const st=AP.st,mr=AP.kind==='mr';   // v81: MR 신청이면 '담당 지부장' 문구 없이(대기 사유는 서버가 주지 않는다)
+  if(st==='blocked')return apScreen(`<div class="wrap" id="apblock"><div class="cd"><p class="tx" id="apbt">${mr?'사용이 중지된 계정입니다. 본사에 문의해 주세요.':'사용이 중지된 계정입니다. 담당 지부장에게 문의해 주세요.'}</p></div></div>`);   // 관리자가 끊은 계정(활성 N) — 다시 신청 못 함
+  if(st==='wait')return apScreen(`<div class="wrap" id="apwait"><div class="cd">${mr?`<p class="tx" id="apwt">신청이 접수되었습니다. 확인 뒤 열어 드립니다.</p><p class="tx sm">${AP.at?`신청 시각 ${U(AP.at)} · `:''}확인되면 [다시 확인]을 누르거나 앱시톡을 다시 열면 바로 쓸 수 있습니다.</p>`:`<p class="tx" id="apwt">신청이 접수되었습니다. 담당 지부장(${U(AP.dir)}) 승인을 기다리는 중입니다.</p><p class="tx sm">${AP.at?`신청 시각 ${U(AP.at)} · `:''}승인되면 [다시 확인]을 누르거나 앱시톡을 다시 열면 바로 쓸 수 있습니다.</p>`}<button class="go" id="aprechk" onclick="apRecheck(this)">다시 확인</button><div class="fbm" id="apmsg"></div></div></div>`);
+  if(st==='rejected'&&!APRE)return apScreen(`<div class="wrap" id="aprej"><div class="cd"><p class="tx" id="aprt">${mr?'신청이 승인되지 않았습니다. 본사에 문의해 주세요.':'신청이 승인되지 않았습니다. 담당 지부장에게 문의해 주세요.'}</p><button class="go" id="apagain" onclick="APRE=1;apView()">다시 신청</button></div></div>`);
   if(st==='approved')return apScreen(`<div class="wrap" id="apok"><div class="cd"><p class="tx">승인되었습니다. 반영까지 몇 분 걸릴 수 있습니다.</p><button class="go" id="aprechk" onclick="APTRY=0;applyBoot()">다시 확인</button></div></div>`);
-  apScreen(apForm())}
-function apForm(){return `<div class="wrap" id="apform"><div class="hero" id="aphero"><b>앱시톡은 승인된 분만 사용할 수 있습니다.</b><small>아래를 적어 신청하면 담당 지부장 승인 뒤 바로 쓸 수 있습니다.</small></div>
-  <div class="cd"><div class="fl">구글 계정</div><div class="ro" id="apwho">${U(AP.who||'')}</div><div class="hint">이 구글 계정으로 등록됩니다</div>
-  <label class="fl" for="ap_name">이름</label><input class="ln" id="ap_name" maxlength="20" autocomplete="name">
-  <label class="fl" for="ap_org">업체명</label><input class="ln" id="ap_org" maxlength="40" autocomplete="organization">
+  if(!apMR())APK='cso';
+  apScreen(apForm());if(apKindMR())apSel()}
+function apForm(){const mr=apKindMR();
+  return `<div class="wrap" id="apform" data-kind="${mr?'mr':'cso'}"><div class="hero" id="aphero"><b>앱시톡은 승인된 분만 사용할 수 있습니다.</b><small>${mr?'아래를 적어 신청하면 소속 확인 뒤 바로 쓸 수 있습니다.':'아래를 적어 신청하면 담당 지부장 승인 뒤 바로 쓸 수 있습니다.'}</small></div>
+  <div class="cd">${apMR()?`<div class="fl">구분</div><div class="chips" id="apkind"><button class="ch${mr?'':' on'}" id="ap_k_cso" aria-pressed="${mr?'false':'true'}" onclick="apKind('cso')">CSO 업체</button><button class="ch${mr?' on':''}" id="ap_k_mr" aria-pressed="${mr?'true':'false'}" onclick="apKind('mr')">한올 MR</button></div>`:''}
+  <div class="fl">구글 계정</div><div class="ro" id="apwho">${U(AP.who||'')}</div><div class="hint">이 구글 계정으로 등록됩니다</div>
+  ${mr?`<label class="fl" for="ap_biz">소속 사업부</label><select class="ln" id="ap_biz" onchange="apBiz()"></select>
+  <label class="fl" for="ap_office">소속 사무소</label><select class="ln" id="ap_office" disabled></select>
+  <label class="fl" for="ap_name">이름</label><input class="ln" id="ap_name" maxlength="20" autocomplete="name">`
+  :`<label class="fl" for="ap_name">이름</label><input class="ln" id="ap_name" maxlength="20" autocomplete="name">
+  <label class="fl" for="ap_org">업체명</label><input class="ln" id="ap_org" maxlength="40" autocomplete="organization">`}
   <label class="fl" for="ap_phone">휴대폰 번호</label><input class="ln" id="ap_phone" type="tel" inputmode="numeric" maxlength="13" autocomplete="tel" placeholder="숫자만(예 01012345678)">
-  <label class="fl" for="ap_dir">담당 지부장 이름</label><input class="ln" id="ap_dir" maxlength="10">
+  ${mr?'':`<label class="fl" for="ap_dir">담당 지부장 이름</label><input class="ln" id="ap_dir" maxlength="10">`}
   ${pledgeBlock('ap_pledge')}
   <button class="agb" id="ap_agree" role="checkbox" aria-checked="false" onclick="apAgree(this)"><span class="bx"></span><span>개인정보 수집·이용에 동의합니다(필수)</span></button>
-  <details class="agd" id="ap_terms"><summary>수집·이용 내용 보기</summary><dl><dt>수집 항목</dt><dd>이름, 업체명, 구글 계정 메일, 휴대폰 번호, 열람 기록(본 화면·영상, 시각, 재생 시간), 화면 표시용 계정 정보(업체명·메일 일부)</dd><dt>이용 목적</dt><dd>앱시톡 사용 승인과 안내, 이용 서약 이행 확인과 학습 이력 관리</dd><dt>보유 기간</dt><dd>사용 종료 후 1년</dd></dl><p>동의하지 않을 수 있으며, 동의하지 않으면 사용 신청을 할 수 없습니다.</p></details>
+  <details class="agd" id="ap_terms"><summary>수집·이용 내용 보기</summary><dl><dt>수집 항목</dt><dd>${mr?'이름, 소속 사업부·사무소, 구글 계정 메일, 휴대폰 번호, 열람 기록(본 화면·영상, 시각, 재생 시간), 화면 표시용 계정 정보(사업부·사무소·메일 일부)':'이름, 업체명, 구글 계정 메일, 휴대폰 번호, 열람 기록(본 화면·영상, 시각, 재생 시간), 화면 표시용 계정 정보(업체명·메일 일부)'}</dd><dt>이용 목적</dt><dd>앱시톡 사용 승인과 안내, 이용 서약 이행 확인과 학습 이력 관리</dd><dt>보유 기간</dt><dd>사용 종료 후 1년</dd></dl><p>동의하지 않을 수 있으며, 동의하지 않으면 사용 신청을 할 수 없습니다.</p></details>
   <button class="go" id="apgo" onclick="apSend(this)">신청하기</button><div class="fbm" id="apmsg"></div></div></div>`}
+/* 사업부·사무소 고르기 — 이름은 서버 응답(AP.mr)에서만, 글자는 textContent로 */
+function apOpt(sel,list,ph){sel.textContent='';const o0=document.createElement('option');o0.value='';o0.textContent=ph;sel.appendChild(o0);list.forEach((t,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=t;sel.appendChild(o)})}
+function apSel(){const b=$('ap_biz');if(!b)return;apOpt(b,AP.mr.map(x=>String(x.b||'')),'사업부를 고르세요');apBiz()}
+function apBiz(){const b=$('ap_biz'),o=$('ap_office');if(!b||!o)return;const x=b.value===''?null:AP.mr[+b.value];apOpt(o,x?(x.o||[]).map(String):[],x?'사무소를 고르세요':'사업부를 먼저 고르세요');o.disabled=!x;b.classList.remove('er');o.classList.remove('er')}
+function apKind(k){if(k===APK)return;const nm=($('ap_name')||{}).value||'',ph=($('ap_phone')||{}).value||'';APK=k==='mr'?'mr':'cso';apScreen(apForm());if(apKindMR())apSel();$('ap_name').value=nm;$('ap_phone').value=ph}
 function apAgree(el){const on=el.getAttribute('aria-checked')!=='true';el.setAttribute('aria-checked',on?'true':'false');if(on)el.classList.remove('er')}
-async function apSend(el){if(el.disabled)return;const m=$('apmsg'),v={},bad=[];
+async function apSend(el){if(el.disabled)return;if(apKindMR())return apSendMR(el);const m=$('apmsg'),v={},bad=[];
   ['name','org','dir'].forEach(k=>{const i=$('ap_'+k),s=i.value.replace(/\s+/g,' ').trim();v[k]=s;const ok=s.length>=APV[k][0]&&s.length<=APV[k][1];i.classList.toggle('er',!ok);if(!ok)bad.push(APV[k][2])});
   const pi=$('ap_phone');v.phone=pi.value.replace(/[\s-]/g,'');const pok=/^\d{10,11}$/.test(v.phone);pi.classList.toggle('er',!pok);if(!pok)bad.push('휴대폰 번호를 숫자 10~11자리로 적어 주세요.');
   const pl=$('ap_pledge');if(pl.getAttribute('aria-checked')!=='true'){pl.classList.add('er');bad.push('이용 서약에 동의해 주세요.')}
@@ -749,11 +782,27 @@ async function apSend(el){if(el.disabled)return;const m=$('apmsg'),v={},bad=[];
   if(bad.length){m.className='fbm bad';m.textContent=bad[0];return}
   const sig=JSON.stringify(v);if(el.__sig!==sig){el.__sig=sig;el.__rid=newRid()}
   el.disabled=true;m.className='fbm';m.textContent='보내는 중…';let r=null,e=null;
-  try{r=await srv('atkapply',{rid:el.__rid,name:v.name,org:v.org,phone:v.phone,dir:v.dir,agree:'1',pledge:'1'})}catch(x){e=x}
-  if(r&&r.ok===1){APRE=0;AP=Object.assign({},AP,{st:'wait',dir:v.dir,at:''});apView();if(r.dup){const m2=$('apmsg');if(m2){m2.className='fbm';m2.textContent='이미 접수된 신청이 있습니다('+(r.id||'')+').'}}return}
+  try{r=await srv('atkapply',{rid:el.__rid,kind:'cso',name:v.name,org:v.org,phone:v.phone,dir:v.dir,agree:'1',pledge:'1'})}catch(x){e=x}
+  if(r&&r.ok===1){APRE=0;AP=Object.assign({},AP,{st:'wait',dir:v.dir,at:'',kind:'cso'});apView();if(r.dup){const m2=$('apmsg');if(m2){m2.className='fbm';m2.textContent='이미 접수된 신청이 있습니다('+(r.id||'')+').'}}return}
   if(r&&r.err==='already'){APRE=0;applyBoot();return}
   if(r&&r.err==='blocked'){AP=Object.assign({},AP,{st:'blocked'});apView();return}
   el.disabled=false;m.className='fbm bad';m.textContent=r&&r.err==='bad_req'?(r.f==='pledge'?'이용 서약에 동의해 주세요.':(r.msg||'입력을 확인해 주세요.')):errMsg(r,e)}
+/* v81 MR 신청 — kind 'mr'·name·phone(숫자만)·biz·office(목록에서 고른 이름 그대로)·agree·pledge. 응답 st 'approved'(명단 일치 자동 승인) = 한 줄 안내 뒤 바로 자료(boot — 다시 로그인·새로고침 없음) / 'wait' = 대기 화면(사유 없음) */
+async function apSendMR(el){const m=$('apmsg'),bad=[],b=$('ap_biz'),o=$('ap_office'),bi=b.value===''?null:AP.mr[+b.value],oi=bi&&o.value!==''?(bi.o||[])[+o.value]:null;
+  if(!bi){b.classList.add('er');bad.push('소속 사업부를 골라 주세요.')}else if(oi==null){o.classList.add('er');bad.push('소속 사무소를 골라 주세요.')}
+  const ni=$('ap_name'),name=ni.value.replace(/\s+/g,' ').trim(),nok=name.length>=2&&name.length<=20;ni.classList.toggle('er',!nok);if(!nok)bad.push('이름을 2~20자로 적어 주세요.');
+  const pi=$('ap_phone'),phone=pi.value.replace(/[\s-]/g,''),pok=/^\d{10,11}$/.test(phone);pi.classList.toggle('er',!pok);if(!pok)bad.push('휴대폰 번호를 숫자 10~11자리로 적어 주세요.');
+  const pl=$('ap_pledge');if(pl.getAttribute('aria-checked')!=='true'){pl.classList.add('er');bad.push('이용 서약에 동의해 주세요.')}
+  const ag=$('ap_agree');if(ag.getAttribute('aria-checked')!=='true'){ag.classList.add('er');bad.push('개인정보 수집·이용 동의가 필요합니다.')}
+  if(bad.length){m.className='fbm bad';m.textContent=bad[0];return}
+  const p={kind:'mr',name,phone,biz:String(bi.b),office:String(oi),agree:'1',pledge:'1'},sig=JSON.stringify(p);if(el.__sig!==sig){el.__sig=sig;el.__rid=newRid()}
+  el.disabled=true;m.className='fbm';m.textContent='보내는 중…';let r=null,e=null;
+  try{r=await srv('atkapply',Object.assign({rid:el.__rid},p))}catch(x){e=x}
+  if(r&&r.ok===1&&r.st==='approved'){APRE=0;APTRY=1;m.className='fbm ok';m.id='apauto';m.textContent='소속이 확인되었습니다. 바로 열어 드립니다.';setTimeout(boot,900);return}
+  if(r&&r.ok===1){APRE=0;AP=Object.assign({},AP,{st:'wait',at:'',kind:'mr',dir:''});apView();if(r.dup){const m2=$('apmsg');if(m2){m2.className='fbm';m2.textContent='이미 접수된 신청이 있습니다('+(r.id||'')+').'}}return}
+  if(r&&r.err==='already'){APRE=0;applyBoot();return}
+  if(r&&r.err==='blocked'){AP=Object.assign({},AP,{st:'blocked',kind:'mr'});apView();return}
+  el.disabled=false;m.className='fbm bad';m.textContent=r&&r.err==='no_roster'?(r.msg||'MR 신청은 아직 준비 중입니다.'):r&&r.err==='bad_req'?(r.f==='pledge'?'이용 서약에 동의해 주세요.':(r.msg||'입력을 확인해 주세요.')):errMsg(r,e)}
 async function apRecheck(el){if(el.disabled)return;el.disabled=true;const m=$('apmsg');if(m){m.className='fbm';m.textContent='확인 중…'}let r=null,e=null;
   try{r=await srv('atkapplystat',{})}catch(x){e=x}
   if(r&&r.ok===1){AP=r;if(r.st==='approved'){APTRY=1;boot();return}apView();const m2=$('apmsg');if(m2&&r.st==='wait'){m2.className='fbm';m2.textContent='아직 승인 전입니다.'}return}
@@ -774,7 +823,9 @@ function wmURL(){const t=[ME.wm||'',today()].filter(Boolean).join(' · ');
   return 'url("data:image/svg+xml,'+encodeURIComponent(s)+'")'}
 function wmDraw(){if(!D)return;let w=$('wmk');if(!w){w=document.createElement('div');w.id='wmk';w.className='wmk';w.setAttribute('aria-hidden','true');document.body.appendChild(w)}
   const u=wmURL();w.style.backgroundImage=u;w.dataset.t=[ME.wm||'',today()].filter(Boolean).join(' · ');document.querySelectorAll('.vpl .wmk').forEach(x=>{x.style.backgroundImage=u;x.dataset.t=w.dataset.t})}
-function meAfter(){Promise.resolve().then(()=>meLoad()).then(r=>{if(!r||r.ok!==1)return;if(r.wm)ME.wm=String(r.wm);ME.dir=String(r.dir||'');wmDraw();const t=$('brto');if(t)t.textContent='받는 사람: '+brTo()},()=>{})}
+function meAfter(){Promise.resolve().then(()=>meLoad()).then(r=>{if(!r||r.ok!==1)return;if(r.wm)ME.wm=String(r.wm);ME.dir=String(r.dir||'');if(r.kind!=null)ME.kind=String(r.kind);wmDraw();
+  if(isMR())document.querySelectorAll('.brq,.vwb,[data-go="brq"]').forEach(x=>x.remove());   // v81: MR 계정 = 브로슈어 신청 카드 없음(서버도 atkbrochure no_role)
+  const t=$('brto');if(t)t.textContent='받는 사람: '+brTo()},()=>{})}
 /* 이용 서약(업체 계정만 — 서버가 서약 전이면 {ok:0,err:'pledge',pv}) */
 const PLEDGE=['앱시톡의 사례·답·BD·학습 자료는 본인 업무 학습을 위해서만 사용합니다.','화면과 영상을 의료인·일반인에게 보여주거나, 캡처·녹화·전달·게시하지 않습니다. 의사에게 드릴 자료는 인쇄 브로슈어로 신청합니다.','화면에는 본인 계정이 표시되며, 열람 기록이 남습니다.','위 내용을 지키지 않으면 사용이 중지될 수 있습니다.'];
 function pledgeBlock(id){return `<div class="plg" id="${id}_box"><div class="fl">이용 서약</div><ol>${PLEDGE.map(x=>`<li>${x}</li>`).join('')}</ol><button class="agb" id="${id}" role="checkbox" aria-checked="false" onclick="apAgree(this)"><span class="bx"></span><span>위 이용 서약을 지키겠습니다(필수)</span></button></div>`}
@@ -869,7 +920,7 @@ function lCard(c){const more=lMore(c);
   ${more?`<details class="lm" data-c="${A(c.id)}" ontoggle="lmT(this)"><summary>${E(c.more_t||'자세히')}</summary>${more}</details>`:''}${lCite(c)}</section>`}
 function vlearn(){const L=D.learn;if(!L)return head(1)+`<div class="msg0">자료를 찾지 못했습니다.</div>`+tabs('learn');const nt=L.notice||{};
   return head()+`<div class="wrap" id="learn"><div class="lh" id="lhead"><span class="aud" id="lntc">${E(nt.head)}</span><b>${E(L.title)}</b><small>${E(L.sub)}</small></div>
-  <div class="jn" id="lnav">${(L.cards||[]).map(c=>`<button data-go="${A(c.id)}" onclick="jump(this)">${E(c.nav)}</button>`).join('')}<button data-go="brq" onclick="jump(this)">브로슈어 신청</button><button data-go="lref" onclick="jump(this)">출처</button></div><div style="height:12px"></div>
+  <div class="jn" id="lnav">${(L.cards||[]).map(c=>`<button data-go="${A(c.id)}" onclick="jump(this)">${E(c.nav)}</button>`).join('')}${isMR()?'':`<button data-go="brq" onclick="jump(this)">브로슈어 신청</button>`}<button data-go="lref" onclick="jump(this)">출처</button></div><div style="height:12px"></div>
   ${(L.cards||[]).map(lCard).join('')}${brqCard('','')}
   <section class="cd lf" id="lref"><p><b id="lfoot">${E(nt.foot)}</b> ${E(nt.basis)}</p><ol>${(L.refs||[]).map(x=>`<li>${E(x)}</li>`).join('')}</ol><p>${E(L.refs_note)}</p><p class="dno" id="ldno">자료번호 ${E(L.doc_no)}</p></section></div>`+tabs('learn')}
 function learnAfter(){logEv('tab','learn','open');const p=route().p,v=p.get('v'),c=p.get('c');
@@ -880,7 +931,7 @@ function lmT(d){if(d.open&&!d.__lg){d.__lg=1;logEv('card',d.dataset.c,'more')}}
 /* 브로슈어 신청 — 받는 사람은 이름만(atkme.dir, 없으면 본사). 지부장 메일 주소는 화면에 없다. 1분에 1번 */
 const BR_GAP=60000;
 const brTo=()=>ME.dir?'담당 지부장 '+ME.dir:'본사';
-function brqCard(bd,card){return `<section class="cd brq" id="brq" data-bd="${A(bd||'')}" data-card="${A(card||'')}"><h2>의사에게 드릴 자료는 인쇄 브로슈어로 받을 수 있습니다 <small>이 화면과 영상은 본인 학습용이라 의료인에게 보여줄 수 없습니다. 담당 지부장 연락처를 몰라도 여기서 메일로 신청할 수 있습니다.</small></h2>
+function brqCard(bd,card){if(isMR())return '';return `<section class="cd brq" id="brq" data-bd="${A(bd||'')}" data-card="${A(card||'')}"><h2>의사에게 드릴 자료는 인쇄 브로슈어로 받을 수 있습니다 <small>이 화면과 영상은 본인 학습용이라 의료인에게 보여줄 수 없습니다. 담당 지부장 연락처를 몰라도 여기서 메일로 신청할 수 있습니다.</small></h2>
   <label class="fl" for="brtx">필요한 자료·수량·받을 곳</label><textarea class="ta" id="brtx" maxlength="500" placeholder="예) 필요한 브로슈어와 수량, 받을 곳과 날짜"></textarea><div class="hint" id="brto">받는 사람: ${U(brTo())}</div>
   <button class="go" id="brgo" onclick="brSend(this)">담당 지부장에게 메일로 신청</button><div class="fbm" id="brmsg"></div></section>`}
 async function brSend(el){if(el.disabled)return;const w=el.closest('.brq'),t=$('brtx'),m=$('brmsg'),txt=(t.value||'').replace(/\r\n?/g,'\n').trim();
@@ -896,6 +947,46 @@ async function brSend(el){if(el.disabled)return;const w=el.closest('.brq'),t=$('
   if(r&&r.ok===0)el.__sig=null;m.className='fbm bad';
   m.textContent=r&&r.err==='limit'?(r.msg||'1분에 한 번 신청할 수 있습니다. 잠시 뒤 다시 신청해 주세요.'):r&&(r.err==='quota'||r.err==='mailfail')?(r.msg||'지금은 메일을 보낼 수 없습니다. 잠시 뒤 다시 신청해 주세요.'):r&&r.err==='bad_req'?(r.msg||'필요한 자료를 2~500자로 적어 주세요.'):errMsg(r,e)}
 
+/* ══ v81(11-29) 통계 — 본부장만(탭·화면·요청 모두). 서버 atkstat(p 'w'|'m' · o '0'~'12') →
+   {ok,p,o,from,to,at,tot:{cso,mr},cso:[{g,…,orgs:[{org,…}]}],mr:[{b,…,offices:[{g,…}]}]} · 숫자 묶음 n·act·recu·fbu·fb·r1·r2·r3·q·mail·vidu·rec.
+   이름·숫자는 전부 서버 응답(화면 틀에 0) · 순서는 서버가 정한 그대로 · 사람 이름이 든 줄에 빨강 없음(낮은 값은 회색 '기록 없음') ══ */
+const STS={k:'mr',p:'w',o:0},STC={};let STOPEN='',STSEQ=0;
+const stN=v=>{v=Number(v);return Number.isFinite(v)&&v>0?Math.round(v):0};
+const stPct=(a,b)=>stN(b)>0?Math.round(stN(a)*100/stN(b))+'%':'—';
+const stKey=()=>STS.p+'|'+STS.o;
+function vstat(){if(!isBoss())return head(1)+`<div class="wrap"><div class="msg0" id="nost">통계는 본부장만 볼 수 있습니다.</div></div>`+tabs('stat');
+  const q=route().p,o=parseInt(q.get('o')||'0',10);STS.k=q.get('k')==='cso'?'cso':'mr';STS.p=q.get('p')==='m'?'m':'w';STS.o=o>=0&&o<=12?o:0;
+  return head(1)+`<div class="wrap" id="stat"><div class="cd" id="sttop">
+  <div class="chips" id="stk"><button class="ch" data-k="mr" onclick="stGo({k:'mr'})">MR</button><button class="ch" data-k="cso" onclick="stGo({k:'cso'})">CSO</button></div>
+  <div class="chips" id="stp" style="margin-top:8px"><button class="ch" data-p="w" onclick="stGo({p:'w',o:0})">주</button><button class="ch" data-p="m" onclick="stGo({p:'m',o:0})">월</button></div>
+  <div class="row stpr"><button class="btn" id="stprev" onclick="stGo({o:STS.o+1})">← 이전</button><span class="stper" id="stper"></span><button class="btn" id="stnext" onclick="stGo({o:STS.o-1})">다음 →</button></div></div>
+  <div id="stbody"><div class="msg0">불러오는 중…</div></div></div>`+tabs('stat')}
+function stGo(x){Object.assign(STS,x);STS.o=Math.max(0,Math.min(12,STS.o|0));if(x.k)STOPEN='';history.replaceState(null,'',mk('stat',{k:STS.k,p:STS.p,o:STS.o||''}));stShow()}
+function stShow(){document.querySelectorAll('#stk .ch').forEach(b=>{const on=b.dataset.k===STS.k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')});
+  document.querySelectorAll('#stp .ch').forEach(b=>{const on=b.dataset.p===STS.p;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')});
+  const pv=$('stprev'),nx=$('stnext');if(pv)pv.disabled=STS.o>=12;if(nx)nx.disabled=STS.o<=0;
+  const c=STC[stKey()];if(c){stDraw(c);return}$('stper').textContent=STS.p==='m'?'달 계산 중…':'주 계산 중…';put($('stbody'),`<div class="msg0">불러오는 중…</div>`);stLoad()}
+function stLoad(){const k=stKey(),s=++STSEQ;return srv('atkstat',{p:STS.p,o:String(STS.o)}).then(r=>{if(r&&r.ok===1)STC[k]=r;if(s===STSEQ&&k===stKey()&&$('stbody'))stDraw(r)},e=>{if(s===STSEQ&&$('stbody')&&!(e&&e.gate))stDraw(null)})}
+function stNil(t){return stN(t.act)?'':` · <span class="nil">기록 없음</span>`}
+function stLine(t){return stN(t.n)?`쓰는 사람 ${stN(t.act)}/${stN(t.n)}명 · ${stPct(t.act,t.n)}${stNil(t)}`:`인원 0명 · <span class="nil">기록 없음</span>`}
+function stGroup(g,i,cso){const id=STS.k+'|'+i,open=STOPEN===id,subs=(cso?g.orgs:g.offices)||[];
+  return `<div class="it stg${open?' open':''}" data-i="${i}"><button class="ih" onclick="stOpen(this)"><div class="stgh"><span class="stgn">${U(cso?g.g:g.b)}</span><span class="stgf">'써 봤어요' ${stN(g.fbu)}명</span></div><div class="im stga">${stLine(g)}</div></button>
+  ${open?`<div class="ib"><dl class="apd stx"><dt>추천받은 사람</dt><dd>${stN(g.recu)}명</dd><dt>추천 기록</dt><dd>${stN(g.rec)}건</dd><dt>'써 봤어요'</dt><dd>${stN(g.fb)}건(처방 약속 ${stN(g.r1)} · 검토 중 ${stN(g.r2)} · 거절 ${stN(g.r3)})</dd><dt>질문</dt><dd>${stN(g.q)}건</dd><dt>메일</dt><dd>${stN(g.mail)}건</dd><dt>영상 본 사람</dt><dd>${stN(g.vidu)}명</dd></dl>
+  <div class="sec">${cso?'업체별':'사무소별'}</div>${subs.length?subs.map(s=>`<div class="fbl stsub"><b>${U(cso?s.org:s.g)}</b><div class="im">'써 봤어요' ${stN(s.fbu)}명 · ${stLine(s)}</div></div>`).join(''):`<div class="hint stsub0">기록 없음</div>`}</div>`:''}</div>`}
+function stDraw(r){const B=$('stbody');if(!B)return;
+  if(!r||r.ok!==1){$('stper').textContent='';put(B,`<div class="msg0" id="sterr">${r&&r.err==='no_role'?'통계는 본부장만 볼 수 있습니다.':'통계를 불러오지 못했습니다.'} <button class="btn" onclick="stLoad()">다시</button></div>`);return}
+  const cso=STS.k==='cso',t=((r.tot||{})[STS.k])||{},L=(cso?r.cso:r.mr)||[];
+  $('stper').textContent=String(r.from||'')+' ~ '+String(r.to||'');
+  const zero=!['act','recu','fbu','fb','q','mail','vidu','rec'].some(k=>stN(t[k]));
+  put(B,`<div class="sts" id="stsum"><div class="stc" id="st_act"><div class="stl">쓰는 사람</div><b>${stN(t.act)}/${stN(t.n)}명</b><small>비율 ${stPct(t.act,t.n)}</small></div>
+  <div class="stc" id="st_fbu"><div class="stl">'써 봤어요' 남긴 사람</div><b>${stN(t.fbu)}명</b><small>추천받은 ${stN(t.recu)}명 중 ${stPct(t.fbu,t.recu)}</small></div>
+  <div class="stc" id="st_r1"><div class="stl">처방 약속</div><b>${stN(t.r1)}건</b><small>검토 중 ${stN(t.r2)} · 거절 ${stN(t.r3)}</small></div></div>
+  ${zero?`<div class="note" id="stnil">이 기간에는 기록 없음</div>`:''}
+  <div class="sec">${cso?'지부장별 — 누르면 업체별':'사업부별 — 누르면 사무소별'}</div>
+  <div id="stlist">${L.length?L.map((g,i)=>stGroup(g,i,cso)).join(''):`<div class="msg0" id="stnone">기록 없음</div>`}</div>
+  ${r.at?`<p class="hint" id="stat_at">계산 시각 ${U(r.at)}</p>`:''}`)}
+function stOpen(el){const i=el.closest('.stg').dataset.i,id=STS.k+'|'+i;STOPEN=STOPEN===id?'':id;const c=STC[stKey()];if(c)stDraw(c)}
+
 function render(){
   if(!D)return;const r=route(),app=$('app');VB=null;document.body.style.overflow='';vidStopAll();
   document.title=D.meta.title;
@@ -907,6 +998,7 @@ function render(){
   else if(r.v==='my'){MYOPEN=r.p.get('id')||MYOPEN;put(app,vmy());if(MY&&MY.ok===1)myDraw();myLoad()}
   else if(r.v==='pm'){PMOPEN=r.p.get('id')||PMOPEN;put(app,vpm());if(ME.can){if(PMD&&PMD.ok===1)pmDraw();pmLoad()}}
   else if(r.v==='learn'){put(app,vlearn());learnAfter()}
+  else if(r.v==='stat'){put(app,vstat());if(isBoss())stShow()}
   else if(r.v==='apply'){APOPEN=r.p.get('id')||APOPEN;APMSG=null;put(app,vapply());if(isAppr()){if(APD&&APD.ok===1)apDraw();apLoad()}}
   else{put(app,vhome());homeAfter()}
   window.scrollTo(0,0)}
