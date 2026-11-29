@@ -57,7 +57,8 @@ window.__introDone=function(){ls("atk_intro","1");};
 <meta name="theme-color" content="#262C73">
 <!-- 화면 틀만 둔다. 자료(요약사례·답·BD 제목·동의어·특장점)는 loadData()로 받는다 — 이 파일에 자료 글자를 넣지 않는다(빌드 게이트가 검사).
      사용자가 친 글(질문·답·한 줄·이름·조건)은 전부 textContent로 그린다(U() 자리표 → put()이 채움). 기기·탭 저장소는 쓰지 않는다.
-     11-27 v2(휴대폰 우선): 처음 화면 = 안내 + 조건 고르기(고르기 전에는 사례 0) + 질문하기 · 아래 고정 탭 · 사례 상세 = 상황 → 한 일 → 결과 → 처방명분 근거 → 표준대화 → BD → 질문 → 특장점 · '써 봤어요'는 사례에만(같은 사례 여러 번). -->
+     11-27 v2(휴대폰 우선): 사례 상세 = 상황 → 한 일 → 결과 → 처방명분 근거 → 표준대화 → BD → 질문 → 특장점.
+     11-29 v6(서버 v82): 처음 화면 = 조건 5줄(자료 D.pick) → 추천 카드 1장(자료 D.types 마디) + 실제 사례 + 가까운 상황(접힘) · 카드·사례 제목 아래 [전체 복사][메일로 보내기][접목결과](같은 마디·사례 여러 번). -->
 <style>
 :root{--nv:#262C73;--nv2:#1B2058;--nvl:#EEF0FA;--bg:#F3F5F9;--ln:#D5DAE3;--mut:#556070;--am:#FFE9C7;--amb:#E5B769;--amt:#5A3A00;--br:#8A4B00;--ok:#1E6B45;--okl:#E3F2EA;--tx:#1B2430}
 *{box-sizing:border-box}html,body{margin:0}
@@ -161,7 +162,7 @@ ul.why .wm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px
 .ab button{flex:1;min-width:0;min-height:52px;border-radius:12px;font-weight:800;font-size:16.5px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .ab .ab1{background:#fff;color:var(--nv);border:1.5px solid var(--nv)}.ab .ab2{background:var(--nv);color:#fff;border:0}
 .ab .badge{background:#fff;color:var(--nv)}
-/* 써 봤어요 */
+/* 접목결과 입력 */
 .sh{position:fixed;inset:0;z-index:40}.sh[hidden]{display:none}
 .shb{position:absolute;inset:0;background:rgba(14,18,40,.45)}
 .shp{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto;max-width:720px;margin:0 auto}
@@ -283,7 +284,7 @@ details.lm summary{min-height:44px;display:flex;align-items:center;cursor:pointe
 .lf{font-size:14px;color:var(--mut);line-height:1.6}.lf ol{padding-left:20px;margin:8px 0 0}.lf li{margin-top:4px;overflow-wrap:anywhere}
 .lf .dno{margin-top:8px;font-weight:800;color:var(--tx)}
 .tb.n5 button,.tb.n6 button{font-size:13px;line-height:1.2}.tb.n7 button{font-size:12px;line-height:1.2}
-/* v81(11-29) MR 신청 · 통계(본부장) — 기존 칩·카드·목록 모양을 그대로 쓴다 */
+/* v81(11-29) MR 신청 · 통계(v82: 본부장·마케팅팀장·지부장) — 기존 칩·카드·목록 모양을 그대로 쓴다 */
 select.ln{width:100%;min-height:48px;border:1.5px solid var(--ln);border-radius:12px;padding:8px 12px;font-size:16px;font-family:inherit;color:inherit;background:#fff}select.ln[disabled]{background:#F6F7FB;color:var(--mut)}
 .st.g{background:var(--nvl);color:var(--nv)}
 .sts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
@@ -294,6 +295,19 @@ select.ln{width:100%;min-height:48px;border:1.5px solid var(--ln);border-radius:
 .stpr{align-items:center;flex-wrap:nowrap}.stper{flex:1;min-width:0;text-align:center;font-weight:800;font-size:14.5px;line-height:1.35}
 .stgh{display:flex;align-items:baseline;gap:8px}.stgn{flex:1;min-width:0;font-weight:800;font-size:16px}.stgf{flex:none;font-weight:900;color:var(--nv);font-size:15px}
 .nil{color:var(--mut);font-weight:700}
+/* v6(11-29) 머리 이름 옆 · 추천 카드(기존 카드·단추·접는 줄 모양 그대로) */
+.hd .chn{font-size:12px;opacity:.85;white-space:nowrap;font-weight:700}
+.cpm .btn{padding:0 6px;white-space:normal;line-height:1.25;font-size:14.5px}.cpm .btn .badge{margin-left:4px}
+.plz{text-align:right;font-size:13px;color:var(--mut);margin-top:6px}
+.tpf{font-size:15.5px;font-weight:800;color:var(--ok);margin:-2px 0 4px}
+.rsum{display:flex;align-items:center;gap:8px}.rsum .rsl{flex:1;min-width:0;font-weight:800;color:var(--nv);font-size:15px;line-height:1.45}.rsum .btn{flex:none}
+details.lm.tf{margin-top:8px}details.lm.tf+details.lm.tf{margin-top:0}
+.tf .key li{font-size:15.5px}
+.tf .why .wt{font-size:16px}.tf .cite{display:block;font-size:13px;color:var(--mut);line-height:1.45;margin-top:2px}
+.tf .acc .lsm{margin-top:6px}
+.nr{display:block;width:100%;text-align:left;border:1.2px solid var(--ln);border-radius:12px;background:#fff;padding:10px 14px;margin-top:8px;font-weight:800;color:var(--nv);font-size:15.5px;line-height:1.45;min-height:48px}
+.nr small{display:block;font-weight:700;color:var(--ok);font-size:13.5px;margin-top:2px}
+#home .pkh{font-size:14px;color:var(--mut);margin-top:8px;text-align:center}
 @media(min-width:760px){.wrap{padding:16px 20px 110px}}
 </style>
 </head>
@@ -419,7 +433,8 @@ const OUTR=r=>r==='업체'||r==='MR';   // v81: MR = 업체와 같은 바깥 계
 const meOf=o=>({who:o.who||'',name:o.name||'',role:roleKey(o.role),can:o.canAnswer&&!OUTR(roleKey(o.role))?1:0,wm:wmMask(o.who),dir:'',kind:roleKey(o.role)==='MR'?'mr':''});
 const isAppr=()=>ME.role==='지부장'||ME.role==='본부장';   // 사용 신청 승인 = 지부장·본부장만(서버 atkapplylist·atkapprove도 같은 역할만 — 겹 막기)
 const isMR=()=>ME.kind==='mr'||ME.role==='MR';   // v81: MR 계정 = 브로슈어 신청 카드·'담당 지부장' 문구 없음(atkme.kind 'mr' — 받기 전에는 atk role)
-const isBoss=()=>ME.role==='본부장';   // v81: 통계 탭 = 본부장만(서버 atkstat도 본부장만)
+const isBoss=()=>ME.role==='본부장';   // 본부장만인 판정(지금 화면에서 쓰는 곳 없음 — 통계는 canStat)
+const canStat=()=>ME.role==='본부장'||ME.role==='마케팅팀장'||ME.role==='지부장';   // v82(11-29 저녁 박본님): 통계 탭·화면 = 본부장·마케팅팀장·지부장(서버 atkstat ATK_STAT_ROLES와 같음 — 셋 다 같은 전체 화면)
 /* 이 화면이 열려 있는 동안만(저장소에 남기지 않음): asks 질문 기록 · pick 처음 화면에서 고른 조건 · rec 보낸 추천 기록(같은 조건 1번) · fbN 사례별 남긴 결과 수 · mailAt 사례별 메일 보낸 시각(30초 다시 못 누름) */
 const SES={asks:{},seq:0,pick:{},rec:{},fbN:{},lastRec:'',mailAt:{}};
 const MAIL_GAP=30000;
@@ -439,14 +454,14 @@ function nav(h){stack.push(location.hash||'#home');location.hash=h}
 function backTo(fb){if(stack.length)history.back();else location.hash=fb||'#home'}
 function replace(h){history.replaceState(null,'',h);render()}
 addEventListener('hashchange',()=>{if(stack.length&&stack[stack.length-1]===location.hash)stack.pop();render()});
-function head(back){return `<div class="hd">${back?`<button class="bk" aria-label="뒤로" onclick="backTo('#home')">←</button>`:''}<b>${D?E(D.meta.title):'앱시톡'}</b><span class="sp"></span><span class="who">${U(!D&&AP&&AP.who?AP.who:whoText())}</span></div>`+devBar()}
+function head(back){return `<div class="hd">${back?`<button class="bk" aria-label="뒤로" onclick="backTo('#home')">←</button>`:''}<b>${D?E(D.meta.title):'앱시톡'}</b><small class="chn" id="chn">[펙수프라잔 학습채널]</small><span class="sp"></span><span class="who">${U(!D&&AP&&AP.who?AP.who:whoText())}</span></div>`+devBar()}
 const caseOf=id=>D.cases.find(c=>c.id===id);
 const qaOf=k=>D.qa.find(x=>x.k===k);
 const notTalk=k=>{const x=qaOf(k);return !!x&&x.t!=='talk'};   // '나오는 질문' 칸에는 FAQ·현장 답만 — 표준대화는 사례 상세의 표준대화 칸에 따로 있어 두 번 보이지 않게(11-27 박본님)
 const KIND={faq:'FAQ',talk:'표준대화',qa:'현장 답'};
 const TL=t=>((D&&D.type_label)||{})[t]||t;   // 유형 화면 표기(자료 type_label) — 필터 값·자료 type은 그대로
-const selN=st=>D.filters.filter(f=>st[f.key]).length;
-function ctxNow(){const r=route();if(r.v==='learn')return '약 알아보기';if(r.v==='rec')return ('추천 '+recLabel(rstate())).slice(0,80);if(r.v==='case')return ('요약사례 '+(r.p.get('id')||'')+(SES.lastRec?' · 추천 '+SES.lastRec:'')).slice(0,80);if(r.v==='my')return '내 질문';if(r.v==='ask')return ('질문하기'+(SES.lastRec?' · 추천 '+SES.lastRec:'')).slice(0,80);return '처음 화면'}
+const selN=st=>D.pick.filter(p=>st[p.k]).length;
+function ctxNow(){const r=route();if(r.v==='learn')return '약 알아보기';if(r.v==='rec')return ('추천 '+recCtx(rstate())+(CUR&&CUR.t==='type'?' · '+CUR.k:'')).slice(0,80);if(r.v==='case')return ('요약사례 '+(r.p.get('id')||'')+(SES.lastRec?' · 추천 '+SES.lastRec:'')).slice(0,80);if(r.v==='my')return '내 질문';if(r.v==='ask')return ('질문하기'+(SES.lastRec?' · 추천 '+SES.lastRec:'')).slice(0,80);return '처음 화면'}
 function errMsg(r,e){if(r&&r.msg)return r.msg;if(r&&r.err==='busy')return '서버가 바쁩니다. 잠시 뒤 다시 눌러 주세요.';if(e&&e.gate)return '계정 확인이 필요합니다.';return '보내지 못했습니다. 잠시 뒤 다시 눌러 주세요.'}
 
 /* ── 질문 찾기 — 사례 맵 match()의 방식(동의어·어미 지우기·두 글자 조각 점수)을 답·요약사례·BD로 넓힘. 동의어·어미 표는 자료(D.syn·D.stop) ── */
@@ -478,13 +493,13 @@ const bdHref=(k,ls)=>mk('bd',{k,ls:ls&&ls.length>1&&ls.includes(k)?ls.join(','):
 function bdBtn(k,i,ls){const b=D.bd[k];if(!b)return '';return `<button class="bdi" data-bd="${A(k)}" onclick="nav('${A(bdHref(k,ls))}')"><span class="no">${i+1}</span><span class="sp">${E(b.title)}</span><span class="btn f">보기</span></button>`}
 function featCard(n){const f=D.feat||[];if(!f.length)return '';return `<section class="cd sx" id="feat"><h3>${n?`<i>${n}</i>`:''}<span>${E(D.meta.feat_title)}</span></h3><ul class="why">${f.map(x=>`<li><span class="ck">✓</span><div class="wb"><div class="wt">${E(x.t)}</div><div class="wm"><span class="tg">${E(x.tag)}</span>${x.bd&&D.bd[x.bd]?`<button class="btn" data-bd="${A(x.bd)}" onclick="nav('${mk('bd',{k:x.bd})}')">BD 보기</button>`:''}</div></div></li>`).join('')}</ul>${hasVid(VID_MOA)?`<div class="row"><button class="btn" id="featvid" data-v="${VID_MOA}" onclick="vidSheet('${VID_MOA}')">▶ 작용기전 영상</button></div>`:''}</section>`}
 /* 아래 고정 탭 — 사례 찾기 · 질문하기 · 내 질문(새 답 배지) · PM(답할 수 있는 계정만) */
-function tabs(cur){const nb=MY&&MY.ok===1?MY.unseen||0:0,pw=PMD&&PMD.ok===1?PMD.wait||0:0,aw=APD&&APD.ok===1?APD.wait||0:0,lt=!!(D&&D.learn),nt=3+(lt?1:0)+(ME.can?1:0)+(isAppr()?1:0)+(isBoss()?1:0);
+function tabs(cur){const nb=MY&&MY.ok===1?MY.unseen||0:0,pw=PMD&&PMD.ok===1?PMD.wait||0:0,aw=APD&&APD.ok===1?APD.wait||0:0,lt=!!(D&&D.learn),nt=3+(lt?1:0)+(ME.can?1:0)+(isAppr()?1:0)+(canStat()?1:0);
   return `<nav class="tb n${nt}" id="tb"><button id="tbhome" class="${cur==='home'?'on':''}" onclick="tabGo('home')"><i>⌕</i>사례 찾기</button><button id="tbask" class="${cur==='ask'?'on':''}" onclick="tabGo('q')"><i>?</i>질문하기</button>`
   +`<button id="gomy" class="${cur==='my'?'on':''}" onclick="tabGo('my')"><i>✉</i>내 질문<span class="badge${nb?'':' z'}" id="myn">${nb||''}</span></button>`
   +(lt?`<button id="golearn" class="${cur==='learn'?'on':''}" onclick="tabGo('learn')"><i>▶</i>약 알아보기</button>`:'')
   +(ME.can?`<button id="gopm" class="${cur==='pm'?'on':''}" onclick="tabGo('pm')"><i>✎</i>PM 화면<span class="badge${pw?'':' z'}" id="pmn">${pw||''}</span></button>`:'')
   +(isAppr()?`<button id="goap" class="${cur==='apply'?'on':''}" onclick="tabGo('apply')"><i>✓</i>신청<span class="badge${aw?'':' z'}" id="apn">${aw||''}</span></button>`:'')
-  +(isBoss()?`<button id="gost" class="${cur==='stat'?'on':''}" onclick="tabGo('stat')"><i>▦</i>통계</button>`:'')+`</nav>`}
+  +(canStat()?`<button id="gost" class="${cur==='stat'?'on':''}" onclick="tabGo('stat')"><i>▦</i>통계</button>`:'')+`</nav>`}
 function badges(){const n=$('myn');if(n&&MY&&MY.ok===1){n.textContent=MY.unseen?String(MY.unseen):'';n.classList.toggle('z',!MY.unseen)}
   const p=$('pmn');if(p&&PMD&&PMD.ok===1){p.textContent=PMD.wait?String(PMD.wait):'';p.classList.toggle('z',!PMD.wait)}
   const a=$('apn');if(a&&APD&&APD.ok===1){a.textContent=APD.wait?String(APD.wait):'';a.classList.toggle('z',!APD.wait)}}
@@ -493,17 +508,23 @@ function tabGo(t){const r=route();if(t==='home'){if(r.v==='home'){window.scrollT
   if(t==='my'){if(r.v!=='my')nav('#my');return}if(t==='learn'){if(r.v!=='learn')nav('#learn');else window.scrollTo(0,0);return}if(t==='pm'&&r.v!=='pm'){nav('#pm');return}if(t==='stat'){if(r.v!=='stat')nav('#stat');return}if(t==='apply'&&r.v!=='apply')nav('#apply')}
 function qFocus(){const c=$('qcard');if(c){c.scrollIntoView({block:'start'});const q=$('q');if(q)q.focus({preventScroll:true})}}
 
-/* ── 처음 화면: 안내 + 조건 고르기(고르기 전에는 사례를 그리지 않는다) + 질문하기 ── */
-function vhome(){const p=SES.pick,n=selN(p);
-  return head()+`<div class="wrap${n?' fxon':''}" id="home">${introOn()?`<div class="first" id="first"><button class="go1" id="firstgo" onclick="introGo()">▶ ${E(D.learn.intro.t)}</button><button class="x" id="firstx" aria-label="닫기" onclick="introX()">×</button></div>`:''}<div class="hero" id="hero"><b>담당 거래처에 해당하는 조건을 고르면 맞는 사례를 추천해 드립니다</b><small>아는 조건만 골라도 됩니다. 딱 맞는 사례가 없으면 가까운 사례부터 보여 드립니다.</small></div>
-  <div class="cd" id="pick">`+D.filters.map(f=>`<div class="fl">${E(f.label)}</div><div class="chips" data-g="${A(f.key)}">`+f.opts.map(o=>`<button class="ch${f.key==='t'?' tt':''}${p[f.key]===o?' on':''}" data-f="${A(f.key)}" data-v="${A(o)}" aria-pressed="${p[f.key]===o?'true':'false'}" onclick="pickSet(this)">${E(f.key==='t'?TL(o):o)}${f.key==='t'&&D.types[o]?`<small>${E(D.types[o])}</small>`:''}</button>`).join('')+`</div>`).join('')
-  +`<button class="go" id="gorec" onclick="pickGo()"${n?'':' disabled'}>맞는 사례 보기<small id="gorecn">${n?'고른 조건 '+n+'개':'조건을 1개 이상 골라 주세요'}</small></button></div>
+/* ── 처음 화면: 조건 5줄(자료 D.pick 순서) → [추천 보기] + 질문하기 · v6(11-29) ──
+   줄마다 하나만(다시 누르면 풀림). 어떤 줄의 선택지 = 그 줄보다 앞 줄에서 고른 조건에 다 맞는 마디(빈 조건은 맞는 것으로)가 가진 값만 · 남은 선택지가 1개 이하면 줄째 숨김 ·
+   앞 줄을 바꿔 뒤 줄에서 고른 값이 사라지면 그 선택은 풀린다(pickRows가 고른 값을 걸러 돌려준다). 화면에 이 규칙 설명은 없다. */
+const fits=(t,st,keys)=>keys.every(k=>!st[k]||!(t.f[k]||[]).length||t.f[k].includes(st[k]));
+function pickRows(st0){const st={},rows=[];
+  D.pick.forEach((p,i)=>{const prev=D.pick.slice(0,i).map(q=>q.k),have=new Set();D.types.filter(t=>fits(t,st,prev)).forEach(t=>(t.f[p.k]||[]).forEach(v=>have.add(v)));
+    const opts=p.o.filter(o=>have.has(o[0])),show=opts.length>1;if(show&&st0[p.k]&&opts.some(o=>o[0]===st0[p.k]))st[p.k]=st0[p.k];rows.push({p,opts,show})});
+  return{rows,st}}
+function pickHtml(){const R=pickRows(SES.pick);SES.pick=R.st;const p=SES.pick;
+  return R.rows.filter(r=>r.show).map(r=>`<div class="fl">${E(r.p.l)}</div><div class="chips" data-g="${A(r.p.k)}">`+r.opts.map(([v,l])=>`<button class="ch${p[r.p.k]===v?' on':''}" data-f="${A(r.p.k)}" data-v="${A(v)}" aria-pressed="${p[r.p.k]===v?'true':'false'}" onclick="pickSet(this)">${E(l)}</button>`).join('')+`</div>`).join('')}
+function vhome(){const n=selN(SES.pick);
+  return head()+`<div class="wrap${n?' fxon':''}" id="home">${introOn()?`<div class="first" id="first"><button class="go1" id="firstgo" onclick="introGo()">▶ ${E(D.learn.intro.t)}</button><button class="x" id="firstx" aria-label="닫기" onclick="introX()">×</button></div>`:''}<div class="hero" id="hero"><b>거래처 조건을 고르면 맞는 카드를 추천해 드립니다</b><small>아는 조건만 골라도 됩니다.</small></div>
+  <div class="cd" id="pick"><div id="pickrows">${pickHtml()}</div><button class="go" id="gorec" onclick="pickGo()"${selN(SES.pick)?'':' disabled'}>추천 보기</button><div class="pkh" id="gohint"${selN(SES.pick)?' hidden':''}>조건을 하나 이상 골라 주세요</div></div>
   <div class="cd" id="qcard"><h2>질문하기 <small>승인 자료에서 찾아 그대로 보여 드립니다. 없으면 담당 PM에게 문의할 수 있습니다</small></h2><textarea class="q" id="q" maxlength="300" placeholder="궁금한 점을 적어 주세요"></textarea><button class="go" id="qgo" onclick="askGo()">찾기</button><div class="ex">${(D.examples||[]).map(x=>`<button onclick="askEx(this)">${E(x)}</button>`).join('')}</div></div></div>
-  <div class="fx" id="gofix"${n?'':' hidden'}><button class="go" id="gorec2" onclick="pickGo()">맞는 사례 보기<small id="gorecn2">${n?'고른 조건 '+n+'개':''}</small></button></div>`+tabs('home')}
-function pickSet(el){const k=el.dataset.f,v=el.dataset.v;SES.pick[k]=SES.pick[k]===v?'':v;
-  document.querySelectorAll(`#pick .ch[data-f="${k}"]`).forEach(b=>{const on=b.dataset.v===SES.pick[k];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')});
-  const n=selN(SES.pick),g=$('gorec');g.disabled=!n;$('gorecn').textContent=n?'고른 조건 '+n+'개':'조건을 1개 이상 골라 주세요';
-  $('gofix').hidden=!n;$('gorecn2').textContent=n?'고른 조건 '+n+'개':'';$('home').classList.toggle('fxon',!!n)}   // 조건이 1개 이상이면 아래 탭 바로 위에 같은 단추를 고정(스크롤 없이 누름)
+  <div class="fx" id="gofix"${selN(SES.pick)?'':' hidden'}><button class="go" id="gorec2" onclick="pickGo()">추천 보기</button></div>`+tabs('home')}
+function pickSet(el){const k=el.dataset.f,v=el.dataset.v;SES.pick[k]=SES.pick[k]===v?'':v;if(!SES.pick[k])delete SES.pick[k];
+  put($('pickrows'),pickHtml());const n=selN(SES.pick);$('gorec').disabled=!n;$('gohint').hidden=!!n;$('gofix').hidden=!n;$('home').classList.toggle('fxon',!!n)}   // 고르면 뒤 줄 선택지가 다시 계산된다
 function pickGo(){if(!selN(SES.pick))return;nav(mk('rec',SES.pick))}
 function homeAfter(){srv('atkmy',{}).then(r=>{if(r&&r.ok===1){MY=r;badges()}},()=>{});
   if(ME.can)srv('atkpm',{}).then(r=>{if(r&&r.ok===1){PMD=r;badges()}},()=>{});
@@ -535,61 +556,79 @@ async function pmAsk(el){if(el.disabled)return;const s=el.dataset.s,rec=SES.asks
   if(r&&r.ok===1){MY=null;m.className='fbm ok';m.textContent=(r.dup?'이미 접수된 질문입니다':'접수됨')+' — 문의 '+(r.id||'')+(r.mailfail?' · '+(r.msg||''):'')+" · 답이 오면 '내 질문'에 표시됩니다.";el.textContent='보냈습니다';return}
   el.disabled=false;m.className='fbm bad';m.textContent=errMsg(r,e)}
 
-/* ── 추천 결과(조건을 1개 이상 고른 때만 — 없으면 처음 화면으로) ── */
-function rstate(){const p=route().p,st={};D.filters.forEach(f=>{const v=p.get(f.key)||'';st[f.key]=f.opts.includes(v)?v:''});return st}
-function recLabel(st){return D.filters.map(f=>st[f.key]).filter(Boolean).join('·')||'조건 없음'}
-function minfo(c,st){const m=[],x=[];let s=0;D.filters.forEach(f=>{if(!st[f.key])return;if((c.f[f.key]||[]).includes(st[f.key])){m.push(f.key);s+=(D.weights[f.key]||1)}else x.push(f.key)});return{m,x,s}}
-function ranked(st){const sel=selN(st);return D.cases.map((c,i)=>Object.assign({c,i},minfo(c,st))).sort((a,b)=>b.s-a.s||a.i-b.i).map(e=>Object.assign(e,{exact:sel>0&&e.x.length===0}))}
-let REC_LAST=null;
-const NEAR_N=(ex)=>ex?3:5;   // 가까운 사례는 처음에 딱 맞는 사례가 있으면 3건, 없으면 5건만 — 나머지는 [가까운 사례 더 보기]
-function vrec(){const st=rstate(),R=ranked(st),ex=R.filter(e=>e.exact),show=ex.length+NEAR_N(ex.length);SES.lastRec=recLabel(st);REC_LAST={st,ids:R.slice(0,show).map(e=>e.c.id)};   // atkrec ks = 처음 화면에 보인 사례만
-  const lab=k=>(D.filters.find(f=>f.key===k)||{}).label||k;
-  const mt=e=>`<div class="chips mts" data-m="${A(e.m.join(','))}" data-x="${A(e.x.join(','))}">${e.m.map(k=>`<span class="mt y">✓ ${E(lab(k))}</span>`).join('')}${e.x.map(k=>`<span class="mt n">✕ ${E(lab(k))}</span>`).join('')}</div>`;
-  let h=head(1)+`<div class="wrap" id="rec"><div class="cd" id="rsum"><div class="fl">고른 조건</div><div class="chips">${D.filters.filter(f=>st[f.key]).map(f=>`<span class="tag g" data-f="${A(f.key)}">${E(f.label)} · ${E(f.key==='t'?TL(st[f.key]):st[f.key])}</span>`).join('')}</div><button class="go s" id="chg" onclick="recChange()">조건 바꾸기</button></div>`;
-  if(ex.length)h+=`<div class="note" id="rnote">조건에 딱 맞는 사례 ${ex.length}건${ex.length<R.length?' · 그 아래는 가까운 사례':''}</div>`;
-  else h+=`<div class="note" id="rnote" data-near="1">딱 맞는 사례는 없습니다 — 가까운 사례부터(${D.filters.filter(f=>f.key!=='t').sort((a,b)=>(D.weights[b.key]||0)-(D.weights[a.key]||0)).map(f=>E(f.label)+' 일치').join(' > ')})</div>`;
-  const card=(e,j)=>(ex.length&&j===ex.length?`<div class="sec" id="rnear">가까운 사례</div>`:'')+caseBtn(e.c.id,mt(e));
-  h+=`<div id="rlist">`+R.slice(0,show).map(card).join('')+(R.length>show?`<div id="rmore" hidden>${R.slice(show).map((e,j)=>card(e,j+show)).join('')}</div><button class="go s" id="rmorebtn" onclick="recMore()">가까운 사례 더 보기 (${R.length-show}건)</button>`:'')+`</div>`;
-  const pool=R.filter(e=>e.s>0).slice(0,3).map(e=>e.c),pl=pool.length?pool:R.slice(0,1).map(e=>e.c);
-  let qs=st.cp?D.qa.filter(x=>(x.fam||[]).includes(st.cp)).map(x=>x.k):[];
-  pl.forEach(c=>qs=qs.concat(c.qa||[]));qs=[...new Set(qs)].filter(notTalk).slice(0,2);
-  let bs=[];qs.forEach(k=>bs=bs.concat(qaOf(k).bd||[]));pl.forEach(c=>bs=bs.concat(c.bd||[]));bs=[...new Set(bs)].filter(k=>D.bd[k]).slice(0,3);
-  if(qs.length)h+=`<div class="cd" id="rqa"><h2>이 조건에서 나오는 질문 <small>눌러서 답 보기 · 승인 자료 원문 그대로</small></h2>${qs.map(accItem).join('')}</div>`;
-  if(bs.length)h+=`<div class="cd" id="rbd"><h2>관련 BD</h2>${bs.map((k,i)=>bdBtn(k,i,bs)).join('')}</div>`;
-  return h+`</div>`+tabs('home')}
-function recMore(){const m=$('rmore'),b=$('rmorebtn');if(m)m.hidden=false;if(b)b.remove()}
+/* ── 추천 결과(조건 1개 이상 — 없으면 처음 화면으로) · v6: 고른 조건 한 줄 + [바꾸기] → 추천 카드 1장 → 실제 사례 n건 → 가까운 상황(접힘) ──
+   순서 = 고른 조건에 다 맞는 마디 중 맞은 조건 수(빈 조건은 통과하되 세지 않음) 많은 순 → 기본틀 먼저 → 용량 순(20mg → 40mg → 길잡이, 마디 f.dose) → (같은 용량의 상황별 마디끼리만) 더 딱 맞는 마디 먼저(고른 조건들에 대해 마디가 가진 값 개수의 합이 작은 쪽, 빈 칸 = 모든 값이라 99로 셈, 11-29 저녁) → 카드 A·B·C·E → id순. 1등 = 추천 카드, 2~4등 = 가까운 상황 */
+const CARD_ORD={A:0,B:1,C:2,E:3};
+const DOSE_ORD=t=>{const q=D.pick.find(x=>x.k==='dose'),i=q?q.o.findIndex(o=>o[0]===((t.f||{}).dose||[])[0]):-1;return i<0?99:i};   // 용량 순 = 자료 '용량' 줄 선택지 순서(20mg(A) → 40mg(B·C) → 길잡이(E)) — 마디 f.dose(화면 틀에 조건 값을 쓰지 않는다)
+const tOf=id=>(D.types||[]).find(t=>t.id===id);
+function rstate(){const p=route().p,st0={};D.pick.forEach(q=>{const v=p.get(q.k)||'';if(v)st0[q.k]=v});return pickRows(st0).st}
+const optL=(k,v)=>{const q=D.pick.find(x=>x.k===k),o=q&&q.o.find(x=>x[0]===v);return o?o[1]:v};
+function recLabel(st){return D.pick.filter(q=>st[q.k]).map(q=>optL(q.k,st[q.k])).join(' · ')||'조건 없음'}
+function recCtx(st){return D.pick.filter(q=>st[q.k]).map(q=>st[q.k]).join('·')}   // atkrec ctx = 고른 값을 줄 순서대로 '·'로(v82 계약 예시 꼴)
+function ranked(st){const ks=D.pick.map(q=>q.k).filter(k=>st[k]);
+  return D.types.filter(t=>fits(t,st,ks)).map(t=>({t,s:ks.filter(k=>(t.f[k]||[]).includes(st[k])).length,n:ks.reduce((a,k)=>a+((t.f[k]||[]).length||99),0)}))
+    .sort((a,b)=>b.s-a.s||b.t.base-a.t.base||DOSE_ORD(a.t)-DOSE_ORD(b.t)||(!a.t.base&&!b.t.base?a.n-b.n:0)||CARD_ORD[a.t.card]-CARD_ORD[b.t.card]||(a.t.id<b.t.id?-1:a.t.id>b.t.id?1:0))}
+let REC_LAST=null,CUR=null;   // CUR = 지금 화면의 대상 {t:'type'|'case', k} — 전체 복사·메일·접목결과가 같은 대상을 본다
+function vrec(){const st=rstate(),R=ranked(st),u=route().p.get('u'),top=R.slice(0,4),pick=top.find(e=>e.t.id===u)||top[0];SES.lastRec=recLabel(st);
+  if(!pick)return head(1)+`<div class="msg0">맞는 카드를 찾지 못했습니다.</div>`+tabs('home');
+  const t=pick.t,near=top.filter(e=>e!==pick);CUR={t:'type',k:t.id};REC_LAST={st,ks:[t.id].concat(t.cases).slice(0,10)};
+  const cs=(t.cases||[]).filter(caseOf);
+  return head(1)+`<div class="wrap" id="rec" data-tid="${A(t.id)}"><div class="cd rsum" id="rsum"><div class="rsl" id="rcond">${E(recLabel(st))}</div><button class="btn" id="chg" onclick="recChange()">바꾸기</button></div>`
+    +typeCard(t)
+    +(cs.length?`<div class="cd" id="rcases"><h2>실제 사례 ${cs.length}건</h2>${cs.map(id=>caseBtn(id)).join('')}</div>`:'')
+    +(near.length?`<details class="cd lm" id="rnear"><summary>가까운 상황 ${near.length}개</summary>${near.map(e=>`<button class="nr" data-tid="${A(e.t.id)}" onclick="recPick(this)">${E(e.t.title)}${e.t.perf?`<small>${E(e.t.perf)}</small>`:''}</button>`).join('')}</details>`:'')
+    +`</div>`+sheets('type',t.id)+tabs('home')}
+function recPick(el){const st=rstate();replace(mk('rec',Object.assign({},st,{u:el.dataset.tid})))}   // 가까운 상황을 누르면 그 마디가 추천 카드 자리에(같은 조건)
 function recChange(){SES.pick=Object.assign({},rstate());nav('#home')}
-/* 추천 기록(atkrec) — 추천 결과가 그려질 때 1번, 이 화면 세션에서 같은 조건이면 다시 보내지 않는다. 실패해도 화면은 그대로 */
-function recLog(){if(!REC_LAST)return;const ctx=recLabel(REC_LAST.st).slice(0,80);if(SES.rec[ctx])return;SES.rec[ctx]=1;
-  try{Promise.resolve(srv('atkrec',{rid:newRid(),ks:REC_LAST.ids.slice(0,10).join(','),ctx})).catch(()=>{})}catch(e){}}
+/* 추천 기록(atkrec) — 추천 카드가 그려질 때 1번(마디 id + 그 마디 사례 id, 최대 10개), 이 화면 세션에서 같은 조건·같은 카드면 다시 보내지 않는다. 실패해도 화면은 그대로 */
+function recLog(){if(!REC_LAST)return;const ctx=recCtx(REC_LAST.st).slice(0,80),key=ctx+'|'+REC_LAST.ks[0];if(SES.rec[key])return;SES.rec[key]=1;
+  try{Promise.resolve(srv('atkrec',{rid:newRid(),ks:REC_LAST.ks.join(','),ctx})).catch(()=>{})}catch(e){}}
+/* 추천 카드 한 장: 제목 → 성과 한 줄 → [전체 복사][메일로 보내기][접목결과] → 작은 글씨 → 이렇게 말씀드립니다 + 표준대화 → 접힌 줄 3개(먼저 확인할 것 · 처방명분 n줄·주의 · 자주 받는 질문 n개) */
+const glossOf=s=>Object.keys(D.gloss||{}).filter(w=>s.includes(w));
+const glossHtml=s=>glossOf(s).map(w=>`<p class="lsm gl">${E(w)} = ${E(D.gloss[w])}</p>`).join('');
+function actBtns(t,k){const mw=mailWait(k),n=SES.fbN[k]||0;
+  return `<div class="row cpm" id="acts"><button class="btn" id="cpall" data-l="전체 복사" onclick="copyAll(this)">전체 복사</button><button class="btn" id="mailgo" onclick="mailOpen()"${mw?' disabled':''}>${mw?'보냄 ✓':'메일로 보내기'}</button><button class="btn f" id="fbgo" onclick="fbOpen()">접목결과<span class="badge${n?'':' z'}" id="fbn">${n||''}</span></button></div><div class="plz" id="plz">써 보셨다면 꼭 부탁드려요 🙏</div>`}
+function typeCard(t){const wt=t.why.map(w=>w.t+' '+w.cite).join(' ')+' '+t.caution,ft=t.faq.map(q=>[q.q,q.a,q.more||''].join(' ')).join(' ');
+  const bds=t.why.map(w=>w.bd).filter(k=>k&&D.bd[k]);
+  return `<div class="cd tc" id="tcard" data-id="${A(t.id)}" data-card="${A(t.card)}"><h2 id="ttitle">${E(t.title)}</h2>${t.perf?`<div class="tpf" id="tperf">${E(t.perf)}</div>`:''}${actBtns('type',t.id)}
+  <div class="fl" style="margin-top:14px">이렇게 말씀드립니다</div><div class="msg" id="ttalk">${E(t.talk)}</div>
+  <details class="lm tf" id="tchk"><summary>먼저 확인할 것</summary><ul class="key">${t.check.map(x=>`<li>${E(x)}</li>`).join('')}</ul>${t.pt||t.comp?`<dl class="apd">${t.pt?`<dt>타겟환자</dt><dd>${E(t.pt)}</dd>`:''}${t.comp?`<dt>경쟁품</dt><dd>${E(t.comp)}</dd>`:''}</dl>`:''}</details>
+  <details class="lm tf" id="twhy"><summary>처방명분 ${t.why.length}줄·주의</summary><ul class="why">${t.why.map(w=>`<li><span class="ck">✓</span><div class="wb"><div class="wt">${E(w.t)}</div><div class="wm"><span class="tg">${E(w.tag)}</span>${w.bd&&D.bd[w.bd]?`<button class="btn" data-bd="${A(w.bd)}" onclick="nav('${A(bdHref(w.bd,bds))}')">BD 보기</button>`:''}</div>${w.cite?`<span class="cite">${E(w.cite)}</span>`:''}</div></li>`).join('')}</ul>${t.caution?`<div class="lnote" id="tcau"><b>주의</b> ${E(t.caution)}</div>`:''}${glossHtml(wt)}</details>
+  <details class="lm tf" id="tfaq"><summary>자주 받는 질문 ${t.faq.length}개</summary>${t.faq.map(q=>`<div class="acc"><button class="acq" aria-expanded="false" onclick="accT(this)"><span class="aqt">${E(q.q)}</span><span class="chev">+</span></button><div class="aca" hidden>${E(q.a)}${q.more?`<p class="tx sm">${E(q.more)}</p>`:''}${q.cite?`<p class="lsm">근거: ${E(q.cite)}</p>`:''}</div></div>`).join('')}${glossHtml(ft)}</details></div>`}
+/* 전체 복사(계약 §3-5) = 한 덩어리 글 — 빌더 type_copy()와 같은 줄(빌드 게이트·검증이 대조) */
+const COPY_FOOT='본인 학습용 자료입니다. 의료인·일반인에게 보여주거나 전달하지 않습니다.';
+function typeText(t){const L=[t.title];if(t.perf)L.push(t.perf);
+  L.push('','이렇게 말씀드립니다',t.talk,'','먼저 확인할 것');t.check.forEach(x=>L.push('- '+x));if(t.pt)L.push('- 타겟환자: '+t.pt);if(t.comp)L.push('- 경쟁품: '+t.comp);
+  L.push('','처방명분');t.why.forEach(w=>L.push('- '+w.t+' ['+w.tag+'] '+w.cite));
+  L.push('','자주 받는 질문');t.faq.forEach(q=>{L.push('Q. '+q.q,'A. '+q.a);if(q.more)L.push(q.more);if(q.cite)L.push('근거: '+q.cite)});
+  L.push('','주의',t.caution,'',COPY_FOOT);return L.join('\n')}
+/* 메일 시트·접목결과 시트 — 사례 상세와 추천 카드가 같이 쓴다(data-t·data-k = 대상) */
+function sheets(kind,k){const mw=mailWait(k);
+  return `<div class="sh" id="fbs" hidden><div class="shb" onclick="fbClose()"></div><div class="shp fb" data-t="${A(kind)}" data-k="${A(k)}" role="dialog" aria-label="접목결과"><div class="shh"><b>접목결과</b><button class="x" onclick="fbClose()">닫기</button></div><div id="fbin">${fbForm(k)}</div></div></div>
+  <div class="sh" id="mls" hidden data-t="${A(kind)}" data-k="${A(k)}"><div class="shb" onclick="mailClose()"></div><div class="shp" role="dialog" aria-label="메일로 보내기"><div class="shh"><b>메일로 보내기</b><button class="x" onclick="mailClose()">닫기</button></div>
+  <label class="fl" for="mlto" style="margin-top:0">받는 메일 주소</label><input class="ln" id="mlto" type="email" inputmode="email" autocomplete="email" maxlength="120" spellcheck="false" oninput="mailMsg0()">
+  <p class="tx sm" id="mltx">본인이 받아 볼 주소를 넣어 주세요. ${kind==='type'?'카드 내용':'사례 내용'}과 관련 BD PDF가 첨부됩니다.</p>${ntcHead()?`<p class="ntc" id="mlntc" style="margin:8px 0 0">${E(ntcHead())}</p>`:''}<button class="go" id="mlsend" onclick="mailSend(this)"${mw?' disabled':''}>보내기</button><div class="fbm" id="mlmsg"></div></div></div>`}
 
 /* ── 요약사례 상세: ① 상황 ② 한 일 ③ 결과 ④ 처방명분 근거 ⑤ 표준대화 ⑥ 관련 BD ⑦ 여기서 나오는 질문 ⑧ 특장점(맨 아래) ── */
 function vcase(id){const c=caseOf(id);if(!c)return head(1)+`<div class="msg0">사례를 찾지 못했습니다.</div>`;
   const bds=(c.bd||[]).filter(k=>D.bd[k]),cq=caseQs(c);let n=0;const no=()=>`<i>${++n}</i>`;
   const jn=[['s-sit','상황'],['s-why','근거'],['talk','표준대화']].concat(bds.length?[['cbd','BD']]:[],cq.length?[['cqa','질문']]:[]);
-  const mw=mailWait(c.id);
-  return head(1)+`<div class="wrap" id="case" data-id="${A(c.id)}"><div class="cd ct"><h2 id="ctitle">${E(c.title)}</h2><div class="chips"><span class="tag g">${E(TL(c.type))}</span><span class="tag g">${E(c.cust)}</span>${c.dept?`<span class="tag g">${E(c.dept)}</span>`:''}</div>
-  <div class="jn" id="jn">${jn.map(([i,l])=>`<button data-go="${i}" onclick="jump(this)">${l}</button>`).join('')}</div>
-  <div class="row cpm"><button class="btn" id="cpall" data-l="전체 복사" onclick="copyAll(this)">전체 복사</button><button class="btn f" id="mailgo" onclick="mailOpen()"${mw?' disabled':''}>${mw?'보냄 ✓':'메일로 보내기'}</button></div></div>
+  CUR={t:'case',k:c.id};
+  return head(1)+`<div class="wrap" id="case" data-id="${A(c.id)}"><div class="cd ct"><h2 id="ctitle">${E(c.title)}</h2>${actBtns('case',c.id)}<div class="chips" style="margin-top:10px"><span class="tag g">${E(TL(c.type))}</span><span class="tag g">${E(c.cust)}</span>${c.dept?`<span class="tag g">${E(c.dept)}</span>`:''}</div>
+  <div class="jn" id="jn">${jn.map(([i,l])=>`<button data-go="${i}" onclick="jump(this)">${l}</button>`).join('')}</div></div>
   <section class="cd sx" id="s-sit"><h3>${no()}<span>상황</span></h3><p class="tx" id="sit">${E(c.sit)}</p></section>
   <section class="cd sx" id="s-did"><h3>${no()}<span>한 일 <small>이 순서로 따라 해 보세요</small></span></h3><ol class="did" id="did">${(c.did||[]).map(x=>`<li>${E(x)}</li>`).join('')}</ol></section>
   <section class="cd sx" id="s-res"><h3>${no()}<span>결과</span></h3>${resBig(c,1)}</section>
   <section class="cd sx" id="s-why"><h3>${no()}<span>처방명분 근거 <small>확인된 자료만 싣습니다 · 약가는 의약품안전나라 표시 상한금액 기준</small></span></h3><ul class="why" id="why">${(c.why||[]).map(w=>`<li><span class="ck">✓</span><div class="wb"><div class="wt">${E(w.t)}</div><div class="wm"><span class="tg">${E(w.tag)}</span>${w.bd&&D.bd[w.bd]?`<button class="btn" data-bd="${A(w.bd)}" onclick="nav('${A(bdHref(w.bd,bds))}')">BD 보기</button>`:''}${isTag3P(w.tag)&&hasVid(VID_3P)?`<button class="btn vgo" data-v="${VID_3P}" onclick="vidSheet('${VID_3P}')">▶ 영상</button>`:''}</div></div></li>`).join('')}</ul></section>
-  <section class="cd sx" id="talk"><h3>${no()}<span>표준대화 <small>원장님께 이렇게 말씀드립니다</small></span></h3><div class="msg" id="talkt">${E(c.talk)}</div><button class="go" id="cpy" data-l="표준대화 복사" onclick="copyTalk(this)">표준대화 복사</button></section>
+  <section class="cd sx" id="talk"><h3>${no()}<span>표준대화 <small>원장님께 이렇게 말씀드립니다</small></span></h3><div class="msg" id="talkt">${E(c.talk)}</div></section>
   ${bds.length?`<section class="cd sx" id="cbd"><h3>${no()}<span>관련 BD <small>근거를 익히는 자료입니다(본인 학습용)</small></span></h3>${bds.map((k,i)=>bdBtn(k,i,bds)).join('')}</section>`:''}
   ${cq.length?`<section class="cd sx" id="cqa"><h3>${no()}<span>여기서 나오는 질문 <small>눌러서 답 보기 · 승인 자료 원문 그대로</small></span></h3>${cq.map(accItem).join('')}</section>`:''}
-  ${featCard(++n)}</div>
-  <div class="ab" id="ab"><button class="ab1" id="cpy2" data-l="표준대화 복사" onclick="copyTalk(this)">표준대화 복사</button><button class="ab2" id="fbgo" onclick="fbOpen()">써 봤어요<span class="badge${SES.fbN[c.id]?'':' z'}" id="fbn">${SES.fbN[c.id]||''}</span></button></div>
-  <div class="sh" id="fbs" hidden><div class="shb" onclick="fbClose()"></div><div class="shp fb" data-t="case" data-k="${A(c.id)}" role="dialog" aria-label="써 봤어요"><div class="shh"><b>써 봤어요</b><button class="x" onclick="fbClose()">닫기</button></div><div id="fbin">${fbForm(c.id)}</div></div></div>
-  <div class="sh" id="mls" hidden><div class="shb" onclick="mailClose()"></div><div class="shp" role="dialog" aria-label="메일로 보내기"><div class="shh"><b>메일로 보내기</b><button class="x" onclick="mailClose()">닫기</button></div>
-  <label class="fl" for="mlto" style="margin-top:0">받는 메일 주소</label><input class="ln" id="mlto" type="email" inputmode="email" autocomplete="email" maxlength="120" spellcheck="false" oninput="mailMsg0()">
-  <p class="tx sm" id="mltx">본인이 받아 볼 주소를 넣어 주세요. 사례 내용과 관련 BD PDF가 첨부됩니다.</p>${ntcHead()?`<p class="ntc" id="mlntc" style="margin:8px 0 0">${E(ntcHead())}</p>`:''}<button class="go" id="mlsend" onclick="mailSend(this)"${mw?' disabled':''}>보내기</button><div class="fbm" id="mlmsg"></div></div></div>`}
+  ${featCard(++n)}</div>`+sheets('case',c.id)}
 const caseQs=c=>(c.qa||[]).filter(notTalk).slice(0,5);   // 사례 상세 '여기서 나오는 질문' = 전체 복사의 질문과 같은 목록
 function jump(el){const t=$(el.dataset.go);if(t)t.scrollIntoView({block:'start',behavior:'smooth'})}
 function copyText(el,s,l){const ok=()=>{el.textContent='복사됨 ✓';setTimeout(()=>{el.textContent=l},1500)};
   const old=()=>{const ta=document.createElement('textarea');ta.value=s;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(ta);ta.select();let r=false;try{r=document.execCommand('copy')}catch(e){}ta.remove();r?ok():alert('복사하지 못했습니다. 글을 길게 눌러 직접 복사해 주세요.')};
   if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(s).then(ok,old);else old()}
-function copyTalk(el){const c=caseOf(route().p.get('id'));if(!c)return;copyText(el,c.talk,el.dataset.l||'표준대화 복사')}
 /* 사례 전체 = 제목 · [상황] · [한 일](번호) · [결과] · [처방명분 근거] · [표준대화] · [여기서 나오는 질문](Q·A) — 메신저에 붙여도 읽히게 구역 이름 줄 + 빈 줄(11-28 박본님) */
 function caseText(c){const L=[c.title,[TL(c.type),c.cust,c.dept].filter(Boolean).join(' · ')],sec=t=>L.push('','['+t+']');
   sec('상황');L.push(c.sit);
@@ -599,7 +638,7 @@ function caseText(c){const L=[c.title,[TL(c.type),c.cust,c.dept].filter(Boolean)
   sec('표준대화');L.push(c.talk);
   const cq=caseQs(c);if(cq.length){sec('여기서 나오는 질문');cq.forEach((k,i)=>{const x=qaOf(k);if(i)L.push('');L.push('Q'+(i+1)+'. '+x.q,'A. '+x.a)})}
   return L.join('\n')}
-function copyAll(el){const c=caseOf(route().p.get('id'));if(!c)return;copyText(el,caseText(c),el.dataset.l||'전체 복사')}
+function copyAll(el){if(!CUR)return;const o=CUR.t==='type'?tOf(CUR.k):caseOf(CUR.k);if(!o)return;copyText(el,CUR.t==='type'?typeText(o):caseText(o),el.dataset.l||'전체 복사')}
 /* 메일로 보내기(11-28 박본님 변경) — 받는 주소 1개(기본값 = 로그인 계정 메일, 바꿀 수 있음) → 서버 atkmail(to)이 사례 내용 + 관련 BD PDF를 보낸다.
    입력한 주소는 이 화면 세션 동안만 기억(SES.mailTo — 다음 사례의 기본값), 기기 저장소에는 남기지 않는다. 같은 사례는 보낸 뒤 30초 다시 못 누름 */
 const MAIL_RE=/^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -607,7 +646,8 @@ function mailMsg0(){const m=$('mlmsg');if(m&&m.classList.contains('bad')){m.clas
 const mailWait=id=>SES.mailAt[id]&&Date.now()-SES.mailAt[id]<MAIL_GAP;
 function mailOpen(){const s=$('mls');if(!s)return;const t=$('mlto');if(t&&!t.__set){t.__set=1;t.value=SES.mailTo||ME.who||''}const m=$('mlmsg');if(m&&!m.classList.contains('ok')){m.className='fbm';m.textContent=''}s.hidden=false;document.body.style.overflow='hidden'}
 function mailClose(){const s=$('mls');if(!s)return;s.hidden=true;document.body.style.overflow=''}
-async function mailSend(el){const id=route().p.get('id'),m=$('mlmsg');if(el.disabled||!caseOf(id))return;
+async function mailSend(el){const sh=$('mls'),id=sh?sh.dataset.k:'',ty=sh&&sh.dataset.t==='type',m=$('mlmsg');if(el.disabled||!(ty?tOf(id):caseOf(id)))return;
+  const here=()=>{const s2=$('mls');return !!s2&&s2.dataset.k===id};
   if(mailWait(id)){m.className='fbm bad';m.textContent='방금 보냈습니다. 30초 뒤 다시 누를 수 있습니다.';return}
   const ti=$('mlto'),to=(ti?ti.value:'').trim();
   if(/[,;\s]/.test(to)){m.className='fbm bad';m.textContent='메일 주소는 한 곳만 넣어 주세요.';return}
@@ -618,13 +658,13 @@ async function mailSend(el){const id=route().p.get('id'),m=$('mlmsg');if(el.disa
   if(ti)ti.readOnly=false;
   if(r&&r.ok===1){el.__id=null;SES.mailTo=to;SES.mailAt[id]=Date.now();m.className='fbm ok';m.textContent='보냈습니다 — '+(r.to||to)+' (첨부 '+(+r.n||0)+'개)';
     const g=$('mailgo');if(g){g.disabled=true;g.textContent='보냄 ✓'}
-    setTimeout(()=>{if(route().p.get('id')!==id)return;const g2=$('mailgo'),s2=$('mlsend');if(g2){g2.disabled=false;g2.textContent='메일로 보내기'}if(s2)s2.disabled=false},MAIL_GAP);return}
+    setTimeout(()=>{if(!here())return;const g2=$('mailgo'),s2=$('mlsend');if(g2){g2.disabled=false;g2.textContent='메일로 보내기'}if(s2)s2.disabled=false},MAIL_GAP);return}
   if(r&&r.ok===0)el.__id=null;   // 서버의 분명한 답(한도 등) — 다음 누름은 새 요청
   el.disabled=false;m.className='fbm bad';
-  m.textContent=r&&r.err==='bad_to'?(r.msg||'메일 주소를 다시 확인해 주세요.'):r&&r.err==='quota'?(r.msg||'오늘 보낼 수 있는 메일 수를 넘었습니다. 내일 다시 눌러 주세요.'):r&&r.err==='no_case'?(r.msg||'사례를 찾지 못했습니다. 새로고침한 뒤 다시 눌러 주세요.'):errMsg(r,e)}
+  m.textContent=r&&r.err==='bad_to'?(r.msg||'메일 주소를 다시 확인해 주세요.'):r&&r.err==='quota'?(r.msg||'오늘 보낼 수 있는 메일 수를 넘었습니다. 내일 다시 눌러 주세요.'):r&&(r.err==='no_case'||r.err==='no_id')?(r.msg||'찾지 못했습니다. 새로고침한 뒤 다시 눌러 주세요.'):errMsg(r,e)}
 
-/* ── 써 봤어요(사례 상세에만) — 같은 사례에 다른 거래처 결과를 여러 번(새 rid) ── */
-function fbForm(id){const n=SES.fbN[id]||0;return `<p class="tx sm" style="margin-top:0">이 사례를 거래처에 써 본 결과를 골라 주세요.${n?' (이 사례로 남긴 결과 '+n+'건)':''}</p><div class="opts">${['처방 약속 받음','검토 중','거절'].map((s,i)=>`<button class="opt" data-r="${i+1}" onclick="fbPick(this)">${s}</button>`).join('')}</div><input class="ln" maxlength="100" placeholder="한 줄(선택 · 100자)"><button class="go" id="fbsend" onclick="fbSend(this)">남기기</button><div class="fbm st0"></div>`}
+/* ── 접목결과(추천 카드·사례 상세) — 같은 대상에 다른 거래처 결과를 여러 번(새 rid) · atkfb t = 'type'(마디) | 'case'(사례) ── */
+function fbForm(id){const n=SES.fbN[id]||0;return `<p class="tx sm" style="margin-top:0">거래처에 접목한 결과를 골라 주세요.${n?' (여기서 남긴 접목결과 '+n+'건)':''}</p><div class="opts">${['처방 약속 받음','검토 중','거절'].map((s,i)=>`<button class="opt" data-r="${i+1}" onclick="fbPick(this)">${s}</button>`).join('')}</div><input class="ln" maxlength="100" placeholder="한 줄(선택 · 100자)"><button class="go" id="fbsend" onclick="fbSend(this)">남기기</button><div class="fbm st0"></div>`}
 function fbOpen(){const s=$('fbs');if(!s)return;s.hidden=false;document.body.style.overflow='hidden'}
 function fbClose(){const s=$('fbs');if(!s)return;s.hidden=true;document.body.style.overflow=''}
 function fbPick(el){el.parentNode.querySelectorAll('.opt').forEach(x=>x.classList.toggle('on',x===el));const w=el.closest('.fb'),m=w&&w.querySelector('.st0');if(m&&m.classList.contains('bad')){m.className='fbm st0';m.textContent=''}}   // 고르면 '결과를 골라 주세요' 지움
@@ -635,7 +675,7 @@ async function fbSend(el){const w=el.closest('.fb'),o=w.querySelector('.opt.on')
   try{r=await srv('atkfb',Object.assign({rid:w.__rid},p))}catch(x){e=x}
   if(r&&r.ok===1){const n=SES.fbN[p.k]=(SES.fbN[p.k]||0)+1;w.__sig=null;w.__rid=null;
     const b=$('fbn');if(b){b.textContent=String(n);b.classList.remove('z')}
-    put($('fbin'),`<div class="done" id="fbdone">결과를 남겼습니다 ✓</div><p class="tx sm">이 사례로 남긴 결과 ${n}건 · 다른 거래처에서 써 보셨다면 한 번 더 남길 수 있습니다.</p><button class="go s" id="fbmore" onclick="fbMore()">다른 거래처 결과 더 남기기</button><button class="go" onclick="fbClose()">닫기</button>`);return}
+    put($('fbin'),`<div class="done" id="fbdone">접목결과를 남겼습니다 ✓</div><p class="tx sm">여기서 남긴 접목결과 ${n}건 · 다른 거래처 접목결과도 남길 수 있습니다.</p><button class="go s" id="fbmore" onclick="fbMore()">다른 거래처 접목결과 더 남기기</button><button class="go" onclick="fbClose()">닫기</button>`);return}
   el.disabled=false;m.className='fbm st0 bad';m.textContent=errMsg(r,e)}
 function fbMore(){const w=document.querySelector('#fbs .fb');if(!w)return;w.__sig=null;w.__rid=null;put($('fbin'),fbForm(w.dataset.k))}
 
@@ -675,7 +715,7 @@ function mySeen(x){if(!x.a||x.seen||x.__seeing)return;x.__seeing=1;srv('atkseen'
 /* ── PM 화면(답할 수 있는 계정만 — 아니면 atkpm을 부르지 않는다) ── */
 let PMOPEN='';
 function vpm(){if(!ME.can)return head(1)+`<div class="wrap"><div class="msg0" id="nopm">답할 수 있는 계정이 아닙니다.</div></div>`+tabs('pm');
-  return head(1)+`<div class="wrap" id="pm"><div class="cd"><h2>받은 문의 <small>대기 먼저</small></h2><div id="pmlist"><div class="msg0">불러오는 중…</div></div></div><div class="cd"><h2>들어온 결과 <small>사례별 '써 봤어요'</small></h2><div id="fblist"></div></div></div>`+tabs('pm')}
+  return head(1)+`<div class="wrap" id="pm"><div class="cd"><h2>받은 문의 <small>대기 먼저</small></h2><div id="pmlist"><div class="msg0">불러오는 중…</div></div></div><div class="cd"><h2>들어온 접목결과 <small>추천 카드·사례별</small></h2><div id="fblist"></div></div></div>`+tabs('pm')}
 function pmItem(x,open){return `<div class="it${open?' open':''}" data-id="${A(x.id)}"><button class="ih" onclick="pmOpen(this)"><div class="iq">${stLab(x)}${U(x.q)}</div><div class="im">${E(x.id)} · ${U(x.name||x.email)}${x.org?' · '+U(x.org,'org'):''} · ${U(x.at)}${x.ctx?' · '+U(x.ctx):''}</div></button>
   ${open?`<div class="ib">${roleKey(x.role)==='업체'?`<div class="note vq">업체 질문 — 답이 그대로 업체 화면에 보입니다</div>`:''}${x.a?`<div class="ans">${U(x.a)}</div><div class="im">답: ${U(x.by)} · ${U(x.aAt)}</div>`:''}<textarea class="ta" maxlength="2000" placeholder="답을 적어 주세요(질문자 화면에 그대로 보입니다 — 사내 정보·사람 이름은 적지 않습니다)"${PMSEND[x.id]?' readonly':''}></textarea><div class="row"><button class="btn f" onclick="pmSend(this)"${PMSEND[x.id]?' disabled':''}>${x.a?'답 고치기':'답 보내기'}</button></div><div class="fbm pmm">${PMSEND[x.id]?'보내는 중… 반영을 확인하고 있습니다':''}</div></div>`:''}</div>`}
 /* 목록을 다시 그려도(늦게 온 atkpm 등) 쓰던 답 글·보내는 중 상태는 그대로 — PMDRAFT[문의 번호] = 쓰던 글, PMSEND[문의 번호] = 보내는 중 */
@@ -685,7 +725,7 @@ function pmDraw(){const L=$('pmlist'),F=$('fblist');if(!L)return;L.querySelector
   if(!PMD.items.length)put(L,`<div class="msg0">받은 문의가 없습니다.</div>`);else put(L,PMD.items.map(x=>pmItem(x,x.id===PMOPEN)).join(''));
   const o=L.querySelector('.it.open');if(o){const t=o.querySelector('textarea'),x=PMD.items.find(y=>y.id===PMOPEN);if(t&&x)t.value=PMDRAFT[x.id]!=null?PMDRAFT[x.id]:(x.a||'');if(route().p.get('id'))o.scrollIntoView({block:'center'})}
   else if(PMOPEN&&route().p.get('id')===PMOPEN)L.insertAdjacentHTML('afterbegin',`<div class="note" id="pmnf">문의 ${E(PMOPEN)}를 목록에서 찾지 못했습니다.</div>`);
-  if(F)put(F,(PMD.fb||[]).length?PMD.fb.map(f=>{const c=f.t==='case'?caseOf(f.k):null;return `<div class="fbl" data-k="${A(f.k)}"><b>${U(f.rl)}</b> · ${c?E(c.title):U(f.t+' '+f.k)}${f.m?' — '+U(f.m):''}<div class="im">${U(f.name||f.email)}${f.org?' · '+U(f.org,'org'):''} · ${U(f.at)}${f.ctx?' · '+U(f.ctx):''}</div></div>`}).join(''):`<div class="msg0">아직 없습니다.</div>`)}
+  if(F)put(F,(PMD.fb||[]).length?PMD.fb.map(f=>{const c=f.t==='case'?caseOf(f.k):f.t==='type'?tOf(f.k):null;return `<div class="fbl" data-k="${A(f.k)}"><b>${U(f.rl)}</b> · ${c?E(c.title):U(f.t+' '+f.k)}${f.m?' — '+U(f.m):''}<div class="im">${U(f.name||f.email)}${f.org?' · '+U(f.org,'org'):''} · ${U(f.at)}${f.ctx?' · '+U(f.ctx):''}</div></div>`}).join(''):`<div class="msg0">아직 없습니다.</div>`)}
 function pmLoad(){if(!ME.can)return Promise.resolve();return srv('atkpm',{}).then(r=>{PMD=r},()=>{PMD=null}).then(()=>{const id=route().p.get('id');if(id&&!PMOPEN)PMOPEN=id;pmDraw()})}
 function pmOpen(el){const id=el.closest('.it').dataset.id;PMOPEN=PMOPEN===id?'':id;pmDraw()}
 const cleanA=v=>String(v==null?'':v).replace(/\r\n?/g,'\n').replace(/[\x00-\x09\x0b-\x1f\x7f]+/g,' ').replace(/\n{3,}/g,'\n\n').trim().slice(0,2000);   // 서버(atkAnsText_)와 같은 정리
@@ -947,14 +987,14 @@ async function brSend(el){if(el.disabled)return;const w=el.closest('.brq'),t=$('
   if(r&&r.ok===0)el.__sig=null;m.className='fbm bad';
   m.textContent=r&&r.err==='limit'?(r.msg||'1분에 한 번 신청할 수 있습니다. 잠시 뒤 다시 신청해 주세요.'):r&&(r.err==='quota'||r.err==='mailfail')?(r.msg||'지금은 메일을 보낼 수 없습니다. 잠시 뒤 다시 신청해 주세요.'):r&&r.err==='bad_req'?(r.msg||'필요한 자료를 2~500자로 적어 주세요.'):errMsg(r,e)}
 
-/* ══ v81(11-29) 통계 — 본부장만(탭·화면·요청 모두). 서버 atkstat(p 'w'|'m' · o '0'~'12') →
+/* ══ v81(11-29) 통계 — v82: 본부장·마케팅팀장·지부장(탭·화면·요청 모두, 셋 다 같은 전체 화면). 서버 atkstat(p 'w'|'m' · o '0'~'12') →
    {ok,p,o,from,to,at,tot:{cso,mr},cso:[{g,…,orgs:[{org,…}]}],mr:[{b,…,offices:[{g,…}]}]} · 숫자 묶음 n·act·recu·fbu·fb·r1·r2·r3·q·mail·vidu·rec.
    이름·숫자는 전부 서버 응답(화면 틀에 0) · 순서는 서버가 정한 그대로 · 사람 이름이 든 줄에 빨강 없음(낮은 값은 회색 '기록 없음') ══ */
 const STS={k:'mr',p:'w',o:0},STC={};let STOPEN='',STSEQ=0;
 const stN=v=>{v=Number(v);return Number.isFinite(v)&&v>0?Math.round(v):0};
 const stPct=(a,b)=>stN(b)>0?Math.round(stN(a)*100/stN(b))+'%':'—';
 const stKey=()=>STS.p+'|'+STS.o;
-function vstat(){if(!isBoss())return head(1)+`<div class="wrap"><div class="msg0" id="nost">통계는 본부장만 볼 수 있습니다.</div></div>`+tabs('stat');
+function vstat(){if(!canStat())return head(1)+`<div class="wrap"><div class="msg0" id="nost">통계를 볼 수 있는 계정이 아닙니다.</div></div>`+tabs('stat');
   const q=route().p,o=parseInt(q.get('o')||'0',10);STS.k=q.get('k')==='cso'?'cso':'mr';STS.p=q.get('p')==='m'?'m':'w';STS.o=o>=0&&o<=12?o:0;
   return head(1)+`<div class="wrap" id="stat"><div class="cd" id="sttop">
   <div class="chips" id="stk"><button class="ch" data-k="mr" onclick="stGo({k:'mr'})">MR</button><button class="ch" data-k="cso" onclick="stGo({k:'cso'})">CSO</button></div>
@@ -970,16 +1010,16 @@ function stLoad(){const k=stKey(),s=++STSEQ;return srv('atkstat',{p:STS.p,o:Stri
 function stNil(t){return stN(t.act)?'':` · <span class="nil">기록 없음</span>`}
 function stLine(t){return stN(t.n)?`쓰는 사람 ${stN(t.act)}/${stN(t.n)}명 · ${stPct(t.act,t.n)}${stNil(t)}`:`인원 0명 · <span class="nil">기록 없음</span>`}
 function stGroup(g,i,cso){const id=STS.k+'|'+i,open=STOPEN===id,subs=(cso?g.orgs:g.offices)||[];
-  return `<div class="it stg${open?' open':''}" data-i="${i}"><button class="ih" onclick="stOpen(this)"><div class="stgh"><span class="stgn">${U(cso?g.g:g.b)}</span><span class="stgf">'써 봤어요' ${stN(g.fbu)}명</span></div><div class="im stga">${stLine(g)}</div></button>
-  ${open?`<div class="ib"><dl class="apd stx"><dt>추천받은 사람</dt><dd>${stN(g.recu)}명</dd><dt>추천 기록</dt><dd>${stN(g.rec)}건</dd><dt>'써 봤어요'</dt><dd>${stN(g.fb)}건(처방 약속 ${stN(g.r1)} · 검토 중 ${stN(g.r2)} · 거절 ${stN(g.r3)})</dd><dt>질문</dt><dd>${stN(g.q)}건</dd><dt>메일</dt><dd>${stN(g.mail)}건</dd><dt>영상 본 사람</dt><dd>${stN(g.vidu)}명</dd></dl>
-  <div class="sec">${cso?'업체별':'사무소별'}</div>${subs.length?subs.map(s=>`<div class="fbl stsub"><b>${U(cso?s.org:s.g)}</b><div class="im">'써 봤어요' ${stN(s.fbu)}명 · ${stLine(s)}</div></div>`).join(''):`<div class="hint stsub0">기록 없음</div>`}</div>`:''}</div>`}
+  return `<div class="it stg${open?' open':''}" data-i="${i}"><button class="ih" onclick="stOpen(this)"><div class="stgh"><span class="stgn">${U(cso?g.g:g.b)}</span><span class="stgf">'접목결과' ${stN(g.fbu)}명</span></div><div class="im stga">${stLine(g)}</div></button>
+  ${open?`<div class="ib"><dl class="apd stx"><dt>추천받은 사람</dt><dd>${stN(g.recu)}명</dd><dt>추천 기록</dt><dd>${stN(g.rec)}건</dd><dt>'접목결과'</dt><dd>${stN(g.fb)}건(처방 약속 ${stN(g.r1)} · 검토 중 ${stN(g.r2)} · 거절 ${stN(g.r3)})</dd><dt>질문</dt><dd>${stN(g.q)}건</dd><dt>메일</dt><dd>${stN(g.mail)}건</dd><dt>영상 본 사람</dt><dd>${stN(g.vidu)}명</dd></dl>
+  <div class="sec">${cso?'업체별':'사무소별'}</div>${subs.length?subs.map(s=>`<div class="fbl stsub"><b>${U(cso?s.org:s.g)}</b><div class="im">'접목결과' ${stN(s.fbu)}명 · ${stLine(s)}</div></div>`).join(''):`<div class="hint stsub0">기록 없음</div>`}</div>`:''}</div>`}
 function stDraw(r){const B=$('stbody');if(!B)return;
-  if(!r||r.ok!==1){$('stper').textContent='';put(B,`<div class="msg0" id="sterr">${r&&r.err==='no_role'?'통계는 본부장만 볼 수 있습니다.':'통계를 불러오지 못했습니다.'} <button class="btn" onclick="stLoad()">다시</button></div>`);return}
+  if(!r||r.ok!==1){$('stper').textContent='';put(B,`<div class="msg0" id="sterr">${r&&r.err==='no_role'?'통계를 볼 수 있는 계정이 아닙니다.':'통계를 불러오지 못했습니다.'} <button class="btn" onclick="stLoad()">다시</button></div>`);return}
   const cso=STS.k==='cso',t=((r.tot||{})[STS.k])||{},L=(cso?r.cso:r.mr)||[];
   $('stper').textContent=String(r.from||'')+' ~ '+String(r.to||'');
   const zero=!['act','recu','fbu','fb','q','mail','vidu','rec'].some(k=>stN(t[k]));
   put(B,`<div class="sts" id="stsum"><div class="stc" id="st_act"><div class="stl">쓰는 사람</div><b>${stN(t.act)}/${stN(t.n)}명</b><small>비율 ${stPct(t.act,t.n)}</small></div>
-  <div class="stc" id="st_fbu"><div class="stl">'써 봤어요' 남긴 사람</div><b>${stN(t.fbu)}명</b><small>추천받은 ${stN(t.recu)}명 중 ${stPct(t.fbu,t.recu)}</small></div>
+  <div class="stc" id="st_fbu"><div class="stl">'접목결과' 남긴 사람</div><b>${stN(t.fbu)}명</b><small>추천받은 ${stN(t.recu)}명 중 ${stPct(t.fbu,t.recu)}</small></div>
   <div class="stc" id="st_r1"><div class="stl">처방 약속</div><b>${stN(t.r1)}건</b><small>검토 중 ${stN(t.r2)} · 거절 ${stN(t.r3)}</small></div></div>
   ${zero?`<div class="note" id="stnil">이 기간에는 기록 없음</div>`:''}
   <div class="sec">${cso?'지부장별 — 누르면 업체별':'사업부별 — 누르면 사무소별'}</div>
@@ -998,7 +1038,7 @@ function render(){
   else if(r.v==='my'){MYOPEN=r.p.get('id')||MYOPEN;put(app,vmy());if(MY&&MY.ok===1)myDraw();myLoad()}
   else if(r.v==='pm'){PMOPEN=r.p.get('id')||PMOPEN;put(app,vpm());if(ME.can){if(PMD&&PMD.ok===1)pmDraw();pmLoad()}}
   else if(r.v==='learn'){put(app,vlearn());learnAfter()}
-  else if(r.v==='stat'){put(app,vstat());if(isBoss())stShow()}
+  else if(r.v==='stat'){put(app,vstat());if(canStat())stShow()}
   else if(r.v==='apply'){APOPEN=r.p.get('id')||APOPEN;APMSG=null;put(app,vapply());if(isAppr()){if(APD&&APD.ok===1)apDraw();apLoad()}}
   else{put(app,vhome());homeAfter()}
   window.scrollTo(0,0)}
