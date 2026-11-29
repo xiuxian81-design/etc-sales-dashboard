@@ -58,7 +58,8 @@ window.__introDone=function(){ls("atk_intro","1");};
 <!-- 화면 틀만 둔다. 자료(요약사례·답·BD 제목·동의어·특장점)는 loadData()로 받는다 — 이 파일에 자료 글자를 넣지 않는다(빌드 게이트가 검사).
      사용자가 친 글(질문·답·한 줄·이름·조건)은 전부 textContent로 그린다(U() 자리표 → put()이 채움). 기기·탭 저장소는 쓰지 않는다.
      11-27 v2(휴대폰 우선): 사례 상세 = 상황 → 한 일 → 결과 → 처방명분 근거 → 표준대화 → BD → 질문 → 특장점.
-     11-29 v6(서버 v82): 처음 화면 = 조건 5줄(자료 D.pick) → 추천 카드 1장(자료 D.types 마디) + 실제 사례 + 가까운 상황(접힘) · 카드·사례 제목 아래 [전체 복사][메일로 보내기][접목결과](같은 마디·사례 여러 번). -->
+     11-29 v6(서버 v82): 처음 화면 = 조건 5줄(자료 D.pick) → 추천 카드 1장(자료 D.types 마디) + 실제 사례 + 가까운 상황(접힘) · 카드·사례 제목 아래 [전체 복사][메일로 보내기][접목결과](같은 마디·사례 여러 번).
+     11-30 v7(서버 v82 그대로): 처음 화면 안내 문구 · 추천 화면 맨 위 [대표명분](+사례 있을 때만 '하단에 사례 확인하세요') · 접힌 줄 3개 이름(먼저 확인할 것·처방명분·자주 받는 질문) + 펼치기/접기 표시. -->
 <style>
 :root{--nv:#262C73;--nv2:#1B2058;--nvl:#EEF0FA;--bg:#F3F5F9;--ln:#D5DAE3;--mut:#556070;--am:#FFE9C7;--amb:#E5B769;--amt:#5A3A00;--br:#8A4B00;--ok:#1E6B45;--okl:#E3F2EA;--tx:#1B2430}
 *{box-sizing:border-box}html,body{margin:0}
@@ -302,6 +303,22 @@ select.ln{width:100%;min-height:48px;border:1.5px solid var(--ln);border-radius:
 .tpf{font-size:15.5px;font-weight:800;color:var(--ok);margin:-2px 0 4px}
 .rsum{display:flex;align-items:center;gap:8px}.rsum .rsl{flex:1;min-width:0;font-weight:800;color:var(--nv);font-size:15px;line-height:1.45}.rsum .btn{flex:none}
 details.lm.tf{margin-top:8px}details.lm.tf+details.lm.tf{margin-top:0}
+/* v7(11-30) 추천 카드 접힌 줄 3개(.tf)만 오른쪽 끝 [펼치기 ▾]/[접기 ▴] 알약 — 장식이라 읽는 글은 빈 값(content 뒤 / "") */
+details.lm.tf>summary{gap:8px;list-style:none}details.lm.tf>summary::-webkit-details-marker{display:none}
+details.lm.tf>summary::after{content:"펼치기 ▾";content:"펼치기 ▾"/"";margin-left:auto;flex:none;border:1.5px solid var(--nv);color:var(--nv);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800;line-height:1.5;white-space:nowrap}
+details.lm.tf[open]>summary::after{content:"접기 ▴";content:"접기 ▴"/""}
+/* v7(11-30) 처음 안내 상자 맨 아래 '약 알아보기' 줄 — 보이는 높이 40px(위아래 투명 테두리 2px) · 누르는 영역 44px · › 만 한 번 살짝 */
+.hlw{margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.18)}
+.lrn{display:flex;align-items:center;gap:4px;width:calc(100% + 20px);margin:0 -10px;min-height:44px;padding:0 6px 0 9px;letter-spacing:-.2px;border:2px solid transparent;background:rgba(255,255,255,.12);background-clip:padding-box;border-radius:12px;color:#fff;font-size:14px;line-height:1.2;text-align:left;white-space:nowrap}
+.lrn i{font-style:normal;flex:none;font-size:11px;opacity:.9}.lrn .hlt{flex:1;min-width:0}.hero .lrn b{display:inline;font-size:inherit;line-height:inherit;color:#FFD27A;font-weight:900}
+.lrn .ar{width:14px;height:20px;position:relative;opacity:1;animation:hlnudge 1.2s ease-in-out .4s 1}
+.lrn .ar::before{content:"";position:absolute;left:2px;top:6px;width:7px;height:7px;border-top:2px solid #fff;border-right:2px solid #fff;transform:rotate(45deg)}   /* › 모양(글꼴에 따라 › 글자가 비어 그려져 선으로 그림) */
+@keyframes hlnudge{0%,50%,100%{transform:translateX(0)}25%,75%{transform:translateX(4px)}}
+@media (prefers-reduced-motion:reduce){.lrn .ar{animation:none}}
+@media (max-width:370px){.lrn{font-size:13.5px}}
+@media (max-width:350px){.lrn{white-space:normal;line-height:1.3;padding-top:4px;padding-bottom:4px}}   /* 360 미만(320 등)만 두 줄 허용 — 가로 넘침 0 */
+/* v7(11-30) 추천 화면 맨 위 제목 [대표명분] + 사례가 있을 때만 작은 글씨 */
+.rtop{margin:4px 2px 10px}.rtop h2{margin:0;font-size:21px;line-height:1.4;color:var(--nv)}.rtop p{margin:2px 0 0;font-size:14px;color:var(--mut);line-height:1.5}
 .tf .key li{font-size:15.5px}
 .tf .why .wt{font-size:16px}.tf .cite{display:block;font-size:13px;color:var(--mut);line-height:1.45;margin-top:2px}
 .tf .acc .lsm{margin-top:6px}
@@ -519,7 +536,7 @@ function pickRows(st0){const st={},rows=[];
 function pickHtml(){const R=pickRows(SES.pick);SES.pick=R.st;const p=SES.pick;
   return R.rows.filter(r=>r.show).map(r=>`<div class="fl">${E(r.p.l)}</div><div class="chips" data-g="${A(r.p.k)}">`+r.opts.map(([v,l])=>`<button class="ch${p[r.p.k]===v?' on':''}" data-f="${A(r.p.k)}" data-v="${A(v)}" aria-pressed="${p[r.p.k]===v?'true':'false'}" onclick="pickSet(this)">${E(l)}</button>`).join('')+`</div>`).join('')}
 function vhome(){const n=selN(SES.pick);
-  return head()+`<div class="wrap${n?' fxon':''}" id="home">${introOn()?`<div class="first" id="first"><button class="go1" id="firstgo" onclick="introGo()">▶ ${E(D.learn.intro.t)}</button><button class="x" id="firstx" aria-label="닫기" onclick="introX()">×</button></div>`:''}<div class="hero" id="hero"><b>거래처 조건을 고르면 맞는 카드를 추천해 드립니다</b><small>아는 조건만 골라도 됩니다.</small></div>
+  return head()+`<div class="wrap${n?' fxon':''}" id="home">${introOn()?`<div class="first" id="first"><button class="go1" id="firstgo" onclick="introGo()">▶ ${E(D.learn.intro.t)}</button><button class="x" id="firstx" aria-label="닫기" onclick="introX()">×</button></div>`:''}<div class="hero" id="hero"><b>거래처 조건을 고르면 활용할 수 있는 처방명분과 사례를 추천해 드립니다</b><small>모든 조건을 다 고르지 않아도 됩니다<br>(하나만 골라도 추천 가능해요)</small>${D.learn?`<div class="hlw" id="hlw"${introOn()?' hidden':''}><button class="lrn" id="hlearn" onclick="tabGo('learn')"><i aria-hidden="true">▶</i><span class="hlt" id="hlt">${E(prodName())}성분이 궁금하다면 <b>약 알아보기부터</b></span><i class="ar" aria-hidden="true"></i></button></div>`:''}</div>
   <div class="cd" id="pick"><div id="pickrows">${pickHtml()}</div><button class="go" id="gorec" onclick="pickGo()"${selN(SES.pick)?'':' disabled'}>추천 보기</button><div class="pkh" id="gohint"${selN(SES.pick)?' hidden':''}>조건을 하나 이상 골라 주세요</div></div>
   <div class="cd" id="qcard"><h2>질문하기 <small>승인 자료에서 찾아 그대로 보여 드립니다. 없으면 담당 PM에게 문의할 수 있습니다</small></h2><textarea class="q" id="q" maxlength="300" placeholder="궁금한 점을 적어 주세요"></textarea><button class="go" id="qgo" onclick="askGo()">찾기</button><div class="ex">${(D.examples||[]).map(x=>`<button onclick="askEx(this)">${E(x)}</button>`).join('')}</div></div></div>
   <div class="fx" id="gofix"${selN(SES.pick)?'':' hidden'}><button class="go" id="gorec2" onclick="pickGo()">추천 보기</button></div>`+tabs('home')}
@@ -574,6 +591,7 @@ function vrec(){const st=rstate(),R=ranked(st),u=route().p.get('u'),top=R.slice(
   const t=pick.t,near=top.filter(e=>e!==pick);CUR={t:'type',k:t.id};REC_LAST={st,ks:[t.id].concat(t.cases).slice(0,10)};
   const cs=(t.cases||[]).filter(caseOf);
   return head(1)+`<div class="wrap" id="rec" data-tid="${A(t.id)}"><div class="cd rsum" id="rsum"><div class="rsl" id="rcond">${E(recLabel(st))}</div><button class="btn" id="chg" onclick="recChange()">바꾸기</button></div>`
+    +`<div class="rtop" id="rhead"><h2 id="rtop">[대표명분]</h2>${cs.length?`<p id="rtopsub">하단에 사례 확인하세요</p>`:''}</div>`   // v7(11-30) 제목 — 작은 글씨는 실제 사례가 있을 때만
     +typeCard(t)
     +(cs.length?`<div class="cd" id="rcases"><h2>실제 사례 ${cs.length}건</h2>${cs.map(id=>caseBtn(id)).join('')}</div>`:'')
     +(near.length?`<details class="cd lm" id="rnear"><summary>가까운 상황 ${near.length}개</summary>${near.map(e=>`<button class="nr" data-tid="${A(e.t.id)}" onclick="recPick(this)">${E(e.t.title)}${e.t.perf?`<small>${E(e.t.perf)}</small>`:''}</button>`).join('')}</details>`:'')
@@ -583,7 +601,7 @@ function recChange(){SES.pick=Object.assign({},rstate());nav('#home')}
 /* 추천 기록(atkrec) — 추천 카드가 그려질 때 1번(마디 id + 그 마디 사례 id, 최대 10개), 이 화면 세션에서 같은 조건·같은 카드면 다시 보내지 않는다. 실패해도 화면은 그대로 */
 function recLog(){if(!REC_LAST)return;const ctx=recCtx(REC_LAST.st).slice(0,80),key=ctx+'|'+REC_LAST.ks[0];if(SES.rec[key])return;SES.rec[key]=1;
   try{Promise.resolve(srv('atkrec',{rid:newRid(),ks:REC_LAST.ks.join(','),ctx})).catch(()=>{})}catch(e){}}
-/* 추천 카드 한 장: 제목 → 성과 한 줄 → [전체 복사][메일로 보내기][접목결과] → 작은 글씨 → 이렇게 말씀드립니다 + 표준대화 → 접힌 줄 3개(먼저 확인할 것 · 처방명분 n줄·주의 · 자주 받는 질문 n개) */
+/* 추천 카드 한 장: 제목 → 성과 한 줄 → [전체 복사][메일로 보내기][접목결과] → 작은 글씨 → 이렇게 말씀드립니다 + 표준대화 → 접힌 줄 3개(먼저 확인할 것 · 처방명분 · 자주 받는 질문 — v7: 오른쪽 끝 펼치기/접기 표시) */
 const glossOf=s=>Object.keys(D.gloss||{}).filter(w=>s.includes(w));
 const glossHtml=s=>glossOf(s).map(w=>`<p class="lsm gl">${E(w)} = ${E(D.gloss[w])}</p>`).join('');
 function actBtns(t,k){const mw=mailWait(k),n=SES.fbN[k]||0;
@@ -593,8 +611,8 @@ function typeCard(t){const wt=t.why.map(w=>w.t+' '+w.cite).join(' ')+' '+t.cauti
   return `<div class="cd tc" id="tcard" data-id="${A(t.id)}" data-card="${A(t.card)}"><h2 id="ttitle">${E(t.title)}</h2>${t.perf?`<div class="tpf" id="tperf">${E(t.perf)}</div>`:''}${actBtns('type',t.id)}
   <div class="fl" style="margin-top:14px">이렇게 말씀드립니다</div><div class="msg" id="ttalk">${E(t.talk)}</div>
   <details class="lm tf" id="tchk"><summary>먼저 확인할 것</summary><ul class="key">${t.check.map(x=>`<li>${E(x)}</li>`).join('')}</ul>${t.pt||t.comp?`<dl class="apd">${t.pt?`<dt>타겟환자</dt><dd>${E(t.pt)}</dd>`:''}${t.comp?`<dt>경쟁품</dt><dd>${E(t.comp)}</dd>`:''}</dl>`:''}</details>
-  <details class="lm tf" id="twhy"><summary>처방명분 ${t.why.length}줄·주의</summary><ul class="why">${t.why.map(w=>`<li><span class="ck">✓</span><div class="wb"><div class="wt">${E(w.t)}</div><div class="wm"><span class="tg">${E(w.tag)}</span>${w.bd&&D.bd[w.bd]?`<button class="btn" data-bd="${A(w.bd)}" onclick="nav('${A(bdHref(w.bd,bds))}')">BD 보기</button>`:''}</div>${w.cite?`<span class="cite">${E(w.cite)}</span>`:''}</div></li>`).join('')}</ul>${t.caution?`<div class="lnote" id="tcau"><b>주의</b> ${E(t.caution)}</div>`:''}${glossHtml(wt)}</details>
-  <details class="lm tf" id="tfaq"><summary>자주 받는 질문 ${t.faq.length}개</summary>${t.faq.map(q=>`<div class="acc"><button class="acq" aria-expanded="false" onclick="accT(this)"><span class="aqt">${E(q.q)}</span><span class="chev">+</span></button><div class="aca" hidden>${E(q.a)}${q.more?`<p class="tx sm">${E(q.more)}</p>`:''}${q.cite?`<p class="lsm">근거: ${E(q.cite)}</p>`:''}</div></div>`).join('')}${glossHtml(ft)}</details></div>`}
+  <details class="lm tf" id="twhy"><summary>처방명분</summary><ul class="why">${t.why.map(w=>`<li><span class="ck">✓</span><div class="wb"><div class="wt">${E(w.t)}</div><div class="wm"><span class="tg">${E(w.tag)}</span>${w.bd&&D.bd[w.bd]?`<button class="btn" data-bd="${A(w.bd)}" onclick="nav('${A(bdHref(w.bd,bds))}')">BD 보기</button>`:''}</div>${w.cite?`<span class="cite">${E(w.cite)}</span>`:''}</div></li>`).join('')}</ul>${t.caution?`<div class="lnote" id="tcau"><b>주의</b> ${E(t.caution)}</div>`:''}${glossHtml(wt)}</details>
+  <details class="lm tf" id="tfaq"><summary>자주 받는 질문</summary>${t.faq.map(q=>`<div class="acc"><button class="acq" aria-expanded="false" onclick="accT(this)"><span class="aqt">${E(q.q)}</span><span class="chev">+</span></button><div class="aca" hidden>${E(q.a)}${q.more?`<p class="tx sm">${E(q.more)}</p>`:''}${q.cite?`<p class="lsm">근거: ${E(q.cite)}</p>`:''}</div></div>`).join('')}${glossHtml(ft)}</details></div>`}
 /* 전체 복사(계약 §3-5) = 한 덩어리 글 — 빌더 type_copy()와 같은 줄(빌드 게이트·검증이 대조) */
 const COPY_FOOT='본인 학습용 자료입니다. 의료인·일반인에게 보여주거나 전달하지 않습니다.';
 function typeText(t){const L=[t.title];if(t.perf)L.push(t.perf);
@@ -938,7 +956,8 @@ function vidSheetClose(){const s=$('vsh');if(!s)return;s.querySelectorAll('video
 /* 처음 한 줄(처음 들어온 사람만 — 누르거나 ×면 다시 안 보임, 기억은 adapter) */
 const introOn=()=>!!(D&&D.learn&&D.learn.intro&&hasVid(D.learn.intro.vid))&&!introSeen();
 function introGo(){introDone();nav(mk('learn',{v:D.learn.intro.vid}))}
-function introX(){introDone();const f=$('first');if(f)f.remove()}
+function introX(){introDone();const f=$('first');if(f)f.remove();const h=$('hlw');if(h)h.hidden=false}   // v7: 띠를 닫으면 안내 상자 안 '약 알아보기' 줄이 그 자리에서 나타남
+const prodName=()=>{const p=((D&&D.meta&&D.meta.product)||'').split(' ')[0];return p?p+' ':''};   // 성분 이름은 자료에서(화면 틀에 제품·성분 글자를 넣지 않는다) — 없으면 '성분이 궁금하다면 …'
 /* ── 약 알아보기 탭 — 카드(그림·핵심·[▶ 영상]·자세히)·표기·출처·브로슈어 신청. 그림 svg는 빌더가 검사한 것만 자료에 있다 ── */
 const lTag=t=>`<span class="ltag${((D.learn.tags_muted)||[]).includes(t)?' g':''}">${E(t)}</span>`;
 const DOI_RE=/^10\.\d{4,9}\/[^\s"'<>]+$/;
