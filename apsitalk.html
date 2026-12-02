@@ -298,7 +298,8 @@ details.lm summary{min-height:44px;display:flex;align-items:center;cursor:pointe
 .sr .sb{flex:1;min-width:0;text-align:left;border:0;background:none;padding:2px 0;color:var(--tx);min-height:44px;font-size:16px;line-height:1.45}
 .srs{font-size:19px;font-weight:900;color:var(--ok);line-height:1.35}
 .srt{font-weight:800;color:var(--nv);margin-top:4px}
-.srm,.srb{color:var(--mut);margin-top:2px}
+.srm{color:var(--mut);margin-top:2px}
+.srk{display:inline-block;margin-bottom:6px;background:var(--nvl);color:var(--nv);border:1px solid #B9C0E4;border-radius:999px;padding:0 10px;font-size:15px;font-weight:800;line-height:28px;white-space:nowrap}
 .gotb{display:inline-block;margin-top:6px;background:var(--okl);color:var(--ok);border:1px solid #9CCFB3;border-radius:999px;padding:0 10px;font-size:14px;font-weight:800;line-height:26px}
 .fx.sfx .sbx{display:flex;align-items:center;gap:12px;max-width:688px;margin:0 auto;background:#fff;border:1.5px solid var(--nv);border-radius:14px;padding:8px 8px 8px 14px;box-shadow:0 4px 14px rgba(27,32,88,.25)}
 .fx.sfx .sbt{flex:1;min-width:0}.fx.sfx .sbt b{font-size:16px;color:var(--nv)}.fx.sfx .fbm{margin-top:2px;font-size:14px}
@@ -1071,7 +1072,7 @@ function stOpen(el){const i=el.closest('.stg').dataset.i,id=STS.k+'|'+i;STOPEN=S
 /* ══ v8(12-02) 사례 보내기 — 지부장 페이지(박본님 12-01 "사례를 유형별로 정리 · 카톡에 공유할 이미지파일 · BD와 함께 · 성과가 큰 순서 · 다운로드 받은 사례는 표시").
    본부장·마케팅팀장·지부장만(canShare — 서버 v83 ATK_SHARE_ROLES와 같음). 지부장은 처음 화면이 여기(shareFirst — 주소에 다른 화면이 있으면 그 화면).
    함량 줄(D.share.dose, 처음 = 첫 값) → 유형 탭(D.share.t 순서·이름은 TL, 건수) → 거래처 칩(전체 + D.pick 'cu' 값 중 사례에 있는 것) →
-   사례 목록 = 성과 큰 순(ps 내림차순, 0은 맨 뒤, 같으면 id 숫자 순). 한 줄 = 고르기 · 성과 줄(res) · 제목 · 거래처·과 · BD 짧은 이름(t2) · '받음 MM-DD'.
+   사례 목록 = 성과 큰 순(ps 내림차순, 0은 맨 뒤, 같으면 id 숫자 순). 한 줄 = 고르기 · 대표 키워드(kw, 12-02) · 성과 줄(res) · 제목 · 거래처·과 · '받음 MM-DD'(BD 이름 줄은 12-02에 뺌 — BD는 미리보기·아래 줄에).
    [받기] = 사례 이미지(atkci, 쪽 전부) + BD 그림(atkbd 1~pages쪽, 고른 사례들의 BD 합침·겹침 1장) → 파일 공유 가능하면 공유 창, 아니면 파일 내려받기 → atkgot 기록 → '받음'.
    한 번에 최대 D.share.max건. 파일 이름 = 사례 '앱시톡_사례_<id>_<쪽>.png' · BD '<자료 file>.png'(여러 쪽이면 _쪽). 화면 틀에 성분·제품·유형·과·약 이름 글자 0. ══ */
 let GOT=null,SHOPEN='',SHBUSY=0;const SHS={z:'',t:'',u:'',sel:[]};const CIC=new Map();
@@ -1106,8 +1107,8 @@ function shOn(sel,key,val){document.querySelectorAll(sel).forEach(b=>{const on=b
 function shDraw(){const L=$('shlist');if(!L)return;shOn('#shz .ch','z',SHS.z);shOn('#sht .stab','t',SHS.t);shOn('#shu .ch','cu',SHS.u);
   document.querySelectorAll('#sht .stab').forEach(b=>{b.querySelector('.shc').textContent=String(D.cases.filter(c=>shIn(c,SHS.z,b.dataset.t,SHS.u)).length)});
   const R=shList();put(L,R.length?R.map(shRow).join(''):`<div class="msg0" id="shnone">이 조건의 사례가 아직 없습니다</div>`);shBar()}
-function shRow(c){const on=SHS.sel.includes(c.id),g=GOT&&GOT[c.id],bn=(c.bd||[]).filter(k=>D.bd[k]).map(k=>D.bd[k].t2||D.bd[k].title);
-  return `<div class="sr${on?' on':''}" data-case="${A(c.id)}"><button class="sel" aria-label="고르기" aria-pressed="${on?'true':'false'}" onclick="shPick(this)">${on?'✓':''}</button><button class="sb" onclick="pvOpen(this)"><div class="srs">${E(c.res)}</div><div class="srt">${E(c.title)}</div><div class="srm">${E([c.cust,c.dept].filter(Boolean).join(' · '))}</div>${bn.length?`<div class="srb">BD · ${E(bn.join(' · '))}</div>`:''}${g?`<span class="gotb">받음 ${E(shDate(g))}</span>`:''}</button></div>`}
+function shRow(c){const on=SHS.sel.includes(c.id),g=GOT&&GOT[c.id];
+  return `<div class="sr${on?' on':''}" data-case="${A(c.id)}"><button class="sel" aria-label="고르기" aria-pressed="${on?'true':'false'}" onclick="shPick(this)">${on?'✓':''}</button><button class="sb" onclick="pvOpen(this)">${c.kw?`<span class="srk">${E(c.kw)}</span>`:''}<div class="srs">${E(c.res)}</div><div class="srt">${E(c.title)}</div><div class="srm">${E([c.cust,c.dept].filter(Boolean).join(' · '))}</div>${g?`<span class="gotb">받음 ${E(shDate(g))}</span>`:''}</button></div>`}
 function shBar(msg){const b=$('shbar');if(!b)return;const n=SHS.sel.length;b.hidden=!n;$('shnum').textContent='사례 '+n+'건 · BD '+shBds(SHS.sel).length+'장 · 파일 '+shNf(SHS.sel)+'개';
   if(msg!=null){const m=$('shmsg');m.className='fbm'+(msg.bad?' bad':msg.ok?' ok':'');m.textContent=msg.t||''}}
 function shPick(el){const id=el.closest('.sr').dataset.case,i=SHS.sel.indexOf(id),mx=(D.share&&D.share.max)||5;
