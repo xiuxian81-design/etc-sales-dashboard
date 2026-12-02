@@ -1083,6 +1083,10 @@ const shOrd=(a,b)=>{const x=Number(a.ps)||0,y=Number(b.ps)||0;if((x>0)!==(y>0))r
 const shList=()=>D.cases.filter(c=>shIn(c,SHS.z,SHS.t,SHS.u)).sort(shOrd);
 const shBds=ids=>{const o=[];ids.forEach(id=>{const c=caseOf(id);((c&&c.bd)||[]).forEach(k=>{if(D.bd[k]&&!o.includes(k))o.push(k)})});return o};
 const shDate=d=>{const m=String(d||'').match(/^\d{4}-(\d{2})-(\d{2})$/);return m?m[1]+'-'+m[2]:''};
+const SH_FMAX=10;   // 공유 창 파일 수 상한(브라우저 엔진 10개) — 내려받기도 같은 상한
+const shNf=ids=>ids.map(caseOf).filter(c=>c&&c.img).reduce((a,c)=>a+c.img.n,0)+shBds(ids).reduce((a,k)=>a+(D.bd[k].pages||1),0);
+const shNfMsg=ids=>'한 번에 파일 '+SH_FMAX+'개까지 받을 수 있습니다(지금 '+shNf(ids)+'개)';
+function shMob(){const n=navigator,u=n.userAgent||'';return !!(n.userAgentData&&n.userAgentData.mobile===true)||/Android|iPhone|iPad|iPod/i.test(u)||(/Macintosh/.test(u)&&n.maxTouchPoints>1)}   // 공유 창은 휴대폰·태블릿만, PC는 늘 내려받기
 function u8of(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 function dlSave(u,name){const x=document.createElement('a');x.href=u;x.download=name;document.body.appendChild(x);x.click();setTimeout(()=>x.remove(),1000)}
 function shareFirst(){if(ME.role!=='지부장'||!canShare())return false;const r=route();if(r.v!=='home'||r.p.toString())return false;replace('#share');return true}
@@ -1104,10 +1108,11 @@ function shDraw(){const L=$('shlist');if(!L)return;shOn('#shz .ch','z',SHS.z);sh
   const R=shList();put(L,R.length?R.map(shRow).join(''):`<div class="msg0" id="shnone">이 조건의 사례가 아직 없습니다</div>`);shBar()}
 function shRow(c){const on=SHS.sel.includes(c.id),g=GOT&&GOT[c.id],bn=(c.bd||[]).filter(k=>D.bd[k]).map(k=>D.bd[k].t2||D.bd[k].title);
   return `<div class="sr${on?' on':''}" data-case="${A(c.id)}"><button class="sel" aria-label="고르기" aria-pressed="${on?'true':'false'}" onclick="shPick(this)">${on?'✓':''}</button><button class="sb" onclick="pvOpen(this)"><div class="srs">${E(c.res)}</div><div class="srt">${E(c.title)}</div><div class="srm">${E([c.cust,c.dept].filter(Boolean).join(' · '))}</div>${bn.length?`<div class="srb">BD · ${E(bn.join(' · '))}</div>`:''}${g?`<span class="gotb">받음 ${E(shDate(g))}</span>`:''}</button></div>`}
-function shBar(msg){const b=$('shbar');if(!b)return;const n=SHS.sel.length;b.hidden=!n;$('shnum').textContent='사례 '+n+'건 · BD '+shBds(SHS.sel).length+'장';
+function shBar(msg){const b=$('shbar');if(!b)return;const n=SHS.sel.length;b.hidden=!n;$('shnum').textContent='사례 '+n+'건 · BD '+shBds(SHS.sel).length+'장 · 파일 '+shNf(SHS.sel)+'개';
   if(msg!=null){const m=$('shmsg');m.className='fbm'+(msg.bad?' bad':msg.ok?' ok':'');m.textContent=msg.t||''}}
 function shPick(el){const id=el.closest('.sr').dataset.case,i=SHS.sel.indexOf(id),mx=(D.share&&D.share.max)||5;
-  if(i>=0)SHS.sel.splice(i,1);else if(SHS.sel.length>=mx){shBar({bad:1,t:'한 번에 '+mx+'건까지 받을 수 있습니다'});return}else SHS.sel.push(id);
+  if(i>=0)SHS.sel.splice(i,1);else if(SHS.sel.length>=mx){shBar({bad:1,t:'한 번에 '+mx+'건까지 받을 수 있습니다'});return}
+  else if(shNf(SHS.sel.concat(id))>SH_FMAX){shBar({bad:1,t:shNfMsg(SHS.sel)});return}else SHS.sel.push(id);
   const g=$('shget');if(g&&!SHBUSY){g.__files=null;g.__rec=null;g.textContent='받기'}
   shDraw();shBar({t:''})}
 function gotLoad(){return srv('atkgotmy',{}).then(r=>{if(r&&r.ok===1){GOT=r.got||{};if($('shlist'))shDraw()}},()=>{})}
@@ -1127,7 +1132,8 @@ function shGetSel(el){shGet(SHS.sel.slice(),el,$('shmsg'))}
 function shGetOne(el){shGet([el.dataset.id],el,$('pvmsg'))}
 async function shGet(ids,el,m){if(el.disabled||SHBUSY||!ids.length)return;
   if(el.__rec&&el.__rec.sig===ids.join(','))return shRec(ids,el,m,el.__rec.how);
-  if(el.__files&&el.__files.sig===ids.join(',')){const fs=el.__files.f;el.__files=null;return shOut(fs,ids,el,m)}
+  if(el.__files&&el.__files.sig===ids.join(',')){const x=el.__files;el.__files=null;return shOut(x.f,ids,el,m,x.save)}
+  if(shNf(ids)>SH_FMAX){m.className='fbm bad';m.textContent=shNfMsg(ids);return}
   const L=ids.map(caseOf).filter(c=>c&&c.img),bks=shBds(ids),tot=L.reduce((a,c)=>a+c.img.n,0)+bks.reduce((a,k)=>a+(D.bd[k].pages||1),0);let done=0;
   SHBUSY=1;el.disabled=true;const show=()=>{el.textContent=(window.__atkRetrying?'다시 받는 중 ':'받는 중 ')+done+'/'+tot};el.__show=show;el.setAttribute('data-busy','1');show();m.className='fbm';m.textContent='';
   const files=[];
@@ -1139,14 +1145,16 @@ async function shGet(ids,el,m){if(el.disabled||SHBUSY||!ids.length)return;
   SHBUSY=0;el.disabled=false;el.removeAttribute('data-busy');el.__show=null;
   if(navigator.userActivation&&!navigator.userActivation.isActive){el.__files={sig:ids.join(','),f:files};el.textContent='눌러서 보내기';m.className='fbm';m.textContent='파일 '+files.length+'개를 다 받았습니다. 한 번 더 눌러 주세요';return}
   return shOut(files,ids,el,m)}
-async function shOut(files,ids,el,m){let how='';
-  try{if(navigator.canShare&&navigator.share&&navigator.canShare({files})){await navigator.share({files});how='share'}
-    else{files.forEach((f,i)=>setTimeout(()=>dlSave(URL.createObjectURL(f),f.name),i*300));how='save'}}
+async function shOut(files,ids,el,m,save){let how='';const dl=()=>files.forEach((f,i)=>setTimeout(()=>dlSave(URL.createObjectURL(f),f.name),i*300));
+  try{if(!save&&shMob()&&navigator.canShare&&navigator.share&&navigator.canShare({files})){await navigator.share({files});how='share'}
+    else{dl();how=save?'fb':'save'}}
   catch(e){if(e&&e.name==='AbortError'){el.textContent='받기';m.className='fbm';m.textContent='보내기를 취소했습니다';return}
-    el.textContent='다시';m.className='fbm bad';m.textContent='파일을 보내지 못했습니다'+(e&&e.message?' — '+e.message:'');return}
+    // 공유 창 실패(권한·파일 수 등) → 같은 파일을 내려받기로. 누른 효력이 사라졌으면 한 번 더 누르게
+    if(navigator.userActivation&&!navigator.userActivation.isActive){el.__files={sig:ids.join(','),f:files,save:1};el.textContent='눌러서 저장';m.className='fbm';m.textContent='공유 창을 열지 못했습니다. 한 번 더 누르면 파일로 저장합니다';return}
+    dl();how='fb'}
   return shRec(ids,el,m,how,files.length)}
 async function shRec(ids,el,m,how,nf){const sig=ids.join(',');if(el.__sig!==sig){el.__sig=sig;el.__rid=newRid()}
-  const done=how==='share'?'보냈습니다':'파일 '+(nf||'')+'개를 저장했습니다';el.disabled=true;m.className='fbm';m.textContent=done+' · 받음 기록 중…';let r=null,e=null;
+  const done=how==='share'?'보냈습니다':how==='fb'?'공유 창을 열지 못해 파일 '+(nf||'')+'개로 저장했습니다':'파일 '+(nf||'')+'개를 저장했습니다';el.disabled=true;m.className='fbm';m.textContent=done+' · 받음 기록 중…';let r=null,e=null;
   try{r=await srv('atkgot',{rid:el.__rid,cs:sig,bd:shBds(ids).join(',')})}catch(x){e=x}
   el.disabled=false;
   if(r&&r.ok===1){el.__sig=null;el.__rec=null;el.textContent='받기';GOT=r.got||GOT||{};SHS.sel=SHS.sel.filter(x=>!ids.includes(x));
