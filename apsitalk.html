@@ -36,12 +36,30 @@ window.__gateGuard=function(res,used){if(!res||res.auth!=="required")return fals
 /* 11-28 '약 알아보기' — 한 번 받은 영상(fid → Blob)을 이 기기 IndexedDB에 두어 다음부터 서버 호출 없이 재생. 모든 읽기·쓰기는 try — 사생활 보호 창·공간 부족이면 저장 없이 재생만.
    처음 한 줄(영상 안내)을 봤는지 = localStorage atk_intro(실패하면 매번 보임) */
 var VDB="atk_vid";
-var vdb=function(){return new Promise(function(res,rej){try{var r=indexedDB.open(VDB,1);r.onupgradeneeded=function(){try{r.result.createObjectStore("v");}catch(e){}};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};r.onblocked=function(){rej(new Error("blocked"));};}catch(e){rej(e);}});};
-var vtx=function(mode,fn){return vdb().then(function(db){return new Promise(function(res){var done=function(v){try{db.close();}catch(e){}res(v);};try{var t=db.transaction("v",mode),st=t.objectStore("v");fn(st,done);t.onerror=function(){done(null);};t.onabort=function(){done(null);};}catch(e){done(null);}});}).catch(function(){return null;});};
+var vdb=function(n){return new Promise(function(res,rej){try{var r=indexedDB.open(n||VDB,1);r.onupgradeneeded=function(){try{r.result.createObjectStore("v");}catch(e){}};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};r.onblocked=function(){rej(new Error("blocked"));};}catch(e){rej(e);}});};
+var vtx=function(mode,fn,n){return vdb(n).then(function(db){return new Promise(function(res){var done=function(v){try{db.close();}catch(e){}res(v);};try{var t=db.transaction("v",mode),st=t.objectStore("v");fn(st,done);t.onerror=function(){done(null);};t.onabort=function(){done(null);};}catch(e){done(null);}});}).catch(function(){return null;});};
 window.__vidGet=function(fid){return vtx("readonly",function(st,done){var q=st.get(fid);q.onsuccess=function(){done(q.result||null);};});};
 window.__vidPut=function(fid,blob){return vtx("readwrite",function(st,done){var q=st.put(blob,fid);q.onsuccess=function(){done(true);};});};
 window.__vidKeep=function(fids){return vtx("readwrite",function(st,done){var q=st.getAllKeys();q.onsuccess=function(){(q.result||[]).forEach(function(k){if(fids.indexOf(k)<0){try{st.delete(k);}catch(e){}}});done(true);};});};
-window.__vidClear=function(){return new Promise(function(res){var t=setTimeout(res,800);try{var r=indexedDB.deleteDatabase(VDB);r.onsuccess=r.onerror=r.onblocked=function(){clearTimeout(t);res();};}catch(e){clearTimeout(t);res();}});};
+/* 12-02 사례 보내기 — 받은 사례 이미지('ci:<fid>' → [{p,b}])·BD 그림('bd:<fid>:<쪽>' → Blob)도 같은 방식으로 IndexedDB atk_ci에. fid가 내용 해시라 같은 키 = 같은 바이트.
+   자료에 없는 키는 지우고(__ciKeep), 합계가 CI_CAP을 넘으면 더 넣지 않는다(서버에서 받아 쓰기만). 계정 확인으로 갈 때 영상과 함께 지운다(__vidClear) */
+var CDB="atk_ci",CI_CAP=60*1024*1024;
+var csz=function(v){if(!v)return 0;if(v.size!=null)return v.size;if(Array.isArray(v))return v.reduce(function(a,x){return a+((x&&x.b&&x.b.size)||0);},0);return 0;};
+window.__ciGet=function(k){return vtx("readonly",function(st,done){var q=st.get(k);q.onsuccess=function(){done(q.result||null);};},CDB);};
+window.__ciPut=function(k,v){return vtx("readwrite",function(st,done){var q=st.getAll();q.onsuccess=function(){var t=0;(q.result||[]).forEach(function(x){t+=csz(x);});if(t+csz(v)>CI_CAP)return done(false);var w=st.put(v,k);w.onsuccess=function(){done(true);};};},CDB);};
+window.__ciKeep=function(ks){return vtx("readwrite",function(st,done){var q=st.getAllKeys();q.onsuccess=function(){(q.result||[]).forEach(function(k){if(ks.indexOf(k)<0){try{st.delete(k);}catch(e){}}});done(true);};},CDB);};
+var dbDel=function(n){return new Promise(function(res){var t=setTimeout(res,800);try{var r=indexedDB.deleteDatabase(n);r.onsuccess=r.onerror=r.onblocked=function(){clearTimeout(t);res();};}catch(e){clearTimeout(t);res();}});};
+/* 12-02 박본님 '그렇게 해' — 들어갈 때 보관본 먼저: 성공한 atk 응답(자료 d + who·name·role·canAnswer)과 워터마크·역할 정보(me: wm·dir·kind)를 IndexedDB atk_dat 'snap'에.
+   계정에 묶음(지금 쓸 토큰의 메일과 다르면 쓰지 않고 지움) · 쓸 토큰이 없으면 보여 주지 않음 · 서버에 마지막으로 확인된 뒤 7일 지나면 지움. 토큰은 보관하지 않는다 */
+var SDB="atk_dat",SNAP_MS=7*864e5;
+var who=function(){var i=window.__gateInfo(window.__gateTok());return i&&i.email?String(i.email).toLowerCase():"";};
+window.__snapDel=function(){return Promise.all([dbDel(SDB),dbDel(CDB)]);};   /* 보관본 + 사례 이미지·BD 그림 보관 */
+window.__snapGet=function(){var a=who();if(!a)return Promise.resolve(null);
+  return vtx("readonly",function(st,done){var q=st.get("snap");q.onsuccess=function(){done(q.result||null);};},SDB).then(function(r){if(!r)return null;
+    var age=Date.now()-Number(r.t||0);if(r.acct!==a||!(age>=0&&age<SNAP_MS)){window.__snapDel();return null;}return r;});};
+window.__snapPut=function(v){var a=who();if(!a||!v||!v.o)return Promise.resolve(false);
+  return vtx("readwrite",function(st,done){var q=st.put({acct:a,t:Date.now(),o:v.o,me:v.me||null},"snap");q.onsuccess=function(){done(true);};},SDB);};
+window.__vidClear=function(){return Promise.all([dbDel(VDB),dbDel(CDB),dbDel(SDB)]);};   /* 계정 확인으로 갈 때·권한 거절 때 — 영상·그림·자료 보관 모두 */
 window.__introSeen=function(){return ls("atk_intro")==="1";};
 window.__introDone=function(){ls("atk_intro","1");};
 })();</script>
@@ -222,6 +240,8 @@ dl.apd{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:10px 0 0;
 /* 11-28 본인 학습용: 열람자 워터마크(화면 전체·영상 상자 안 — 누름을 막지 않음) · 확정 표기 · 이용 서약 · 브로슈어 신청 */
 .wmk{position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.10;background-repeat:repeat}
 .vpl .wmk{position:absolute;z-index:3}
+.vsr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}.vsr .fbm{margin-top:0}
+.snapn{position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:40;max-width:calc(100% - 24px);background:#FFF4E5;color:var(--br);border:1px solid var(--amb);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;line-height:1.4;text-align:center;white-space:nowrap}
 .ntc{background:#FFF4E2;border:1px solid var(--amb);color:var(--amt);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:800;line-height:1.5;margin:0 0 12px}
 .vw .ntc{flex:none;margin:0;border-radius:0;border-width:1px 0;text-align:center;font-size:13.5px;padding:6px 10px}
 .vwb{background:var(--bg);color:var(--tx);padding:12px 16px calc(24px + env(safe-area-inset-bottom))}
@@ -337,6 +357,7 @@ details.lm.tf[open]>summary::after{content:"접기 ▴";content:"접기 ▴"/""}
 .lrn .ar::before{content:"";position:absolute;left:2px;top:6px;width:7px;height:7px;border-top:2px solid #fff;border-right:2px solid #fff;transform:rotate(45deg)}   /* › 모양(글꼴에 따라 › 글자가 비어 그려져 선으로 그림) */
 @keyframes hlnudge{0%,50%,100%{transform:translateX(0)}25%,75%{transform:translateX(4px)}}
 @media (prefers-reduced-motion:reduce){.lrn .ar{animation:none}}
+.shl{background:var(--nv);border-radius:14px;padding:6px 10px;margin-bottom:12px}.shl .lrn{width:100%;margin:0}.shl .lrn b{display:inline;font-size:inherit;line-height:inherit;color:#FFD27A;font-weight:900}   /* v9 사례 보내기 맨 위 — 처음 화면 안내 상자 속 줄과 같은 모양 */
 @media (max-width:370px){.lrn{font-size:13.5px}}
 @media (max-width:350px){.lrn{white-space:normal;line-height:1.3;padding-top:4px;padding-bottom:4px}}   /* 360 미만(320 등)만 두 줄 허용 — 가로 넘침 0 */
 /* v7(11-30) 추천 화면 맨 위 제목 [대표명분] + 사례가 있을 때만 작은 글씨 */
@@ -461,6 +482,14 @@ function vidGet(key,prog){const v=((D&&D.vid)||{})[key];if(!v)return Promise.rej
   return Promise.resolve(window.__vidGet?window.__vidGet(v.fid):null).catch(()=>null).then(b=>{if(b&&b.size===v.size)return b;   // 기기에 같은 fid가 있으면 서버 호출 0
     return vidFetch(v,prog,key).then(b2=>{try{if(window.__vidPut)window.__vidPut(v.fid,b2)}catch(e){}return b2})})}
 function vidKeep(fids){try{if(window.__vidKeep)window.__vidKeep(fids)}catch(e){}}   // 자료 json에 없는 fid(지난판)는 지움
+/* 12-02 사례 보내기 — 받은 사례 이미지·BD 그림을 기기에(머리의 __ci* = IndexedDB atk_ci). 실패하면 보관 없이 서버에서 받는다 */
+function imgStGet(k){return Promise.resolve(window.__ciGet?window.__ciGet(k):null).catch(()=>null)}
+function imgStPut(k,v){try{if(window.__ciPut)window.__ciPut(k,v)}catch(e){}}
+function imgStKeep(ks){try{if(window.__ciKeep)window.__ciKeep(ks)}catch(e){}}
+/* 12-02 들어갈 때 보관본 먼저(머리의 __snap* = IndexedDB atk_dat — 계정·7일 규칙은 머리가 본다) */
+function snapLoad(){return Promise.resolve(window.__snapGet?window.__snapGet():null).catch(()=>null)}
+function snapSave(o,me){try{if(window.__snapPut)window.__snapPut({o,me})}catch(e){}}
+function snapDrop(){try{if(window.__snapDel)window.__snapDel()}catch(e){}}
 function introSeen(){try{return !!(window.__introSeen&&window.__introSeen())}catch(e){return false}}
 function introDone(){try{if(window.__introDone)window.__introDone()}catch(e){}}
 /*[ADAPTER:END]*/
@@ -473,7 +502,11 @@ const meOf=o=>({who:o.who||'',name:o.name||'',role:roleKey(o.role),can:o.canAnsw
 const isAppr=()=>ME.role==='지부장'||ME.role==='본부장';   // 사용 신청 승인 = 지부장·본부장만(서버 atkapplylist·atkapprove도 같은 역할만 — 겹 막기)
 const isMR=()=>ME.kind==='mr'||ME.role==='MR';   // v81: MR 계정 = 브로슈어 신청 카드·'담당 지부장' 문구 없음(atkme.kind 'mr' — 받기 전에는 atk role)
 const isBoss=()=>ME.role==='본부장';   // 본부장만인 판정(지금 화면에서 쓰는 곳 없음 — 통계는 canStat)
-const canShare=()=>ME.role==='본부장'||ME.role==='마케팅팀장'||ME.role==='지부장';   // v8(12-02 박본님 '지부장, 임범성팀장, 나만'): 사례 보내기 탭·화면 = 서버 v83 ATK_SHARE_ROLES와 같음
+/* v9(12-02 저녁 박본님 "'사례찾기'는 일단 숨겨두자. 지금 너무 뭐가 많아") — 사례 찾기(조건 고르기·추천) 들어가는 길을 숨기는 스위치. false = 숨김: 아래 탭에서 빠지고 처음 화면 = 모든 계정 사례 보내기 ·
+   '질문하기'(#home?f=q)는 질문 칸만 · 기본 돌아갈 곳 #share. 예전 주소 #rec·#case·#bd는 그대로 열린다(들어가는 길만 숨김). true로 바꾸면 v9 이전 모양 그대로(검증은 두 쪽 다) */
+const FIND_ON=false;
+const HOME=()=>FIND_ON?'#home':'#share';
+const canShare=()=>true;   // v9(12-02 박본님 '사례보내기 기능은 모두에게 오픈') — 자료를 받은 계정이면 누구나(서버 v84도 atk와 같은 조건). 처음 화면이 사례 보내기인 것은 지부장만(shareFirst)
 const canStat=()=>ME.role==='본부장'||ME.role==='마케팅팀장'||ME.role==='지부장';   // v82(11-29 저녁 박본님): 통계 탭·화면 = 본부장·마케팅팀장·지부장(서버 atkstat ATK_STAT_ROLES와 같음 — 셋 다 같은 전체 화면)
 /* 이 화면이 열려 있는 동안만(저장소에 남기지 않음): asks 질문 기록 · pick 처음 화면에서 고른 조건 · rec 보낸 추천 기록(같은 조건 1번) · fbN 사례별 남긴 결과 수 · mailAt 사례별 메일 보낸 시각(30초 다시 못 누름) */
 const SES={asks:{},seq:0,pick:{},rec:{},fbN:{},lastRec:'',mailAt:{}};
@@ -490,11 +523,11 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function newRid(){return (Date.now().toString(36)+Math.random().toString(36).slice(2,10)).slice(0,20).replace(/[^0-9a-z]/g,'0').padEnd(10,'0')}
 function route(){const h=location.hash.slice(1)||'home';const i=h.indexOf('?');return{v:i<0?h:h.slice(0,i),p:new URLSearchParams(i<0?'':h.slice(i+1))}}
 function mk(v,o){const p=new URLSearchParams();Object.keys(o||{}).forEach(k=>{if(o[k]!==''&&o[k]!=null)p.set(k,o[k])});const s=p.toString();return '#'+v+(s?'?'+s:'')}
-function nav(h){stack.push(location.hash||'#home');location.hash=h}
-function backTo(fb){if(stack.length)history.back();else location.hash=fb||'#home'}
+function nav(h){stack.push(location.hash||HOME());location.hash=h}
+function backTo(fb){if(stack.length)history.back();else location.hash=fb||HOME()}
 function replace(h){history.replaceState(null,'',h);render()}
 addEventListener('hashchange',()=>{if(stack.length&&stack[stack.length-1]===location.hash)stack.pop();render()});
-function head(back){return `<div class="hd">${back?`<button class="bk" aria-label="뒤로" onclick="backTo('#home')">←</button>`:''}<b>${D?E(D.meta.title):'앱시톡'}</b><small class="chn" id="chn">[펙수프라잔 학습채널]</small><span class="sp"></span><span class="who">${U(!D&&AP&&AP.who?AP.who:whoText())}</span></div>`+devBar()}
+function head(back){return `<div class="hd">${back?`<button class="bk" aria-label="뒤로" onclick="backTo(HOME())">←</button>`:''}<b>${D?E(D.meta.title):'앱시톡'}</b><small class="chn" id="chn">[펙수프라잔 학습채널]</small><span class="sp"></span><span class="who">${U(!D&&AP&&AP.who?AP.who:whoText())}</span></div>`+devBar()}
 const caseOf=id=>D.cases.find(c=>c.id===id);
 const qaOf=k=>D.qa.find(x=>x.k===k);
 const notTalk=k=>{const x=qaOf(k);return !!x&&x.t!=='talk'};   // '나오는 질문' 칸에는 FAQ·현장 답만 — 표준대화는 사례 상세의 표준대화 칸에 따로 있어 두 번 보이지 않게(11-27 박본님)
@@ -533,8 +566,8 @@ const bdHref=(k,ls)=>mk('bd',{k,ls:ls&&ls.length>1&&ls.includes(k)?ls.join(','):
 function bdBtn(k,i,ls){const b=D.bd[k];if(!b)return '';return `<button class="bdi" data-bd="${A(k)}" onclick="nav('${A(bdHref(k,ls))}')"><span class="no">${i+1}</span><span class="sp">${E(b.title)}</span><span class="btn f">보기</span></button>`}
 function featCard(n){const f=D.feat||[];if(!f.length)return '';return `<section class="cd sx" id="feat"><h3>${n?`<i>${n}</i>`:''}<span>${E(D.meta.feat_title)}</span></h3><ul class="why">${f.map(x=>`<li><span class="ck">✓</span><div class="wb"><div class="wt">${E(x.t)}</div><div class="wm"><span class="tg">${E(x.tag)}</span>${x.bd&&D.bd[x.bd]?`<button class="btn" data-bd="${A(x.bd)}" onclick="nav('${mk('bd',{k:x.bd})}')">BD 보기</button>`:''}</div></div></li>`).join('')}</ul>${hasVid(VID_MOA)?`<div class="row"><button class="btn" id="featvid" data-v="${VID_MOA}" onclick="vidSheet('${VID_MOA}')">▶ 작용기전 영상</button></div>`:''}</section>`}
 /* 아래 고정 탭 — 사례 찾기 · 질문하기 · 내 질문(새 답 배지) · PM(답할 수 있는 계정만) */
-function tabs(cur){const nb=MY&&MY.ok===1?MY.unseen||0:0,pw=PMD&&PMD.ok===1?PMD.wait||0:0,aw=APD&&APD.ok===1?APD.wait||0:0,lt=!!(D&&D.learn),nt=3+(lt?1:0)+(ME.can?1:0)+(isAppr()?1:0)+(canStat()?1:0)+(canShare()?1:0);
-  return `<nav class="tb n${nt}" id="tb">${canShare()?`<button id="goshare" class="${cur==='share'?'on':''}" onclick="tabGo('share')"><i>↗</i>사례 보내기</button>`:''}<button id="tbhome" class="${cur==='home'?'on':''}" onclick="tabGo('home')"><i>⌕</i>사례 찾기</button><button id="tbask" class="${cur==='ask'?'on':''}" onclick="tabGo('q')"><i>?</i>질문하기</button>`
+function tabs(cur){const nb=MY&&MY.ok===1?MY.unseen||0:0,pw=PMD&&PMD.ok===1?PMD.wait||0:0,aw=APD&&APD.ok===1?APD.wait||0:0,lt=!!(D&&D.learn),nt=(FIND_ON?3:2)+(lt?1:0)+(ME.can?1:0)+(isAppr()?1:0)+(canStat()?1:0)+(canShare()?1:0);
+  return `<nav class="tb n${nt}" id="tb">${canShare()?`<button id="goshare" class="${cur==='share'?'on':''}" onclick="tabGo('share')"><i>↗</i>사례 보내기</button>`:''}${FIND_ON?`<button id="tbhome" class="${cur==='home'?'on':''}" onclick="tabGo('home')"><i>⌕</i>사례 찾기</button>`:''}<button id="tbask" class="${cur==='ask'?'on':''}" onclick="tabGo('q')"><i>?</i>질문하기</button>`
   +`<button id="gomy" class="${cur==='my'?'on':''}" onclick="tabGo('my')"><i>✉</i>내 질문<span class="badge${nb?'':' z'}" id="myn">${nb||''}</span></button>`
   +(lt?`<button id="golearn" class="${cur==='learn'?'on':''}" onclick="tabGo('learn')"><i>▶</i>약 알아보기</button>`:'')
   +(ME.can?`<button id="gopm" class="${cur==='pm'?'on':''}" onclick="tabGo('pm')"><i>✎</i>PM 화면<span class="badge${pw?'':' z'}" id="pmn">${pw||''}</span></button>`:'')
@@ -543,7 +576,7 @@ function tabs(cur){const nb=MY&&MY.ok===1?MY.unseen||0:0,pw=PMD&&PMD.ok===1?PMD.
 function badges(){const n=$('myn');if(n&&MY&&MY.ok===1){n.textContent=MY.unseen?String(MY.unseen):'';n.classList.toggle('z',!MY.unseen)}
   const p=$('pmn');if(p&&PMD&&PMD.ok===1){p.textContent=PMD.wait?String(PMD.wait):'';p.classList.toggle('z',!PMD.wait)}
   const a=$('apn');if(a&&APD&&APD.ok===1){a.textContent=APD.wait?String(APD.wait):'';a.classList.toggle('z',!APD.wait)}}
-function tabGo(t){const r=route();if(t==='share'){if(r.v!=='share')nav('#share');else window.scrollTo(0,0);return}if(t==='home'){if(r.v==='home'){window.scrollTo(0,0);return}nav('#home');return}
+function tabGo(t){const r=route();if(t==='home'&&!FIND_ON)t='share';if(t==='share'){if(r.v!=='share')nav('#share');else window.scrollTo(0,0);return}if(t==='home'){if(r.v==='home'){window.scrollTo(0,0);return}nav('#home');return}
   if(t==='q'){if(r.v==='home'){qFocus();return}nav('#home?f=q');return}
   if(t==='my'){if(r.v!=='my')nav('#my');return}if(t==='learn'){if(r.v!=='learn')nav('#learn');else window.scrollTo(0,0);return}if(t==='pm'&&r.v!=='pm'){nav('#pm');return}if(t==='stat'){if(r.v!=='stat')nav('#stat');return}if(t==='apply'&&r.v!=='apply')nav('#apply')}
 function qFocus(){const c=$('qcard');if(c){c.scrollIntoView({block:'start'});const q=$('q');if(q)q.focus({preventScroll:true})}}
@@ -563,6 +596,7 @@ function vhome(){const n=selN(SES.pick);
   <div class="cd" id="pick"><div id="pickrows">${pickHtml()}</div><button class="go" id="gorec" onclick="pickGo()"${selN(SES.pick)?'':' disabled'}>추천 보기</button><div class="pkh" id="gohint"${selN(SES.pick)?' hidden':''}>조건을 하나 이상 골라 주세요</div></div>
   <div class="cd" id="qcard"><h2>질문하기 <small>승인 자료에서 찾아 그대로 보여 드립니다. 없으면 담당 PM에게 문의할 수 있습니다</small></h2><textarea class="q" id="q" maxlength="300" placeholder="궁금한 점을 적어 주세요"></textarea><button class="go" id="qgo" onclick="askGo()">찾기</button><div class="ex">${(D.examples||[]).map(x=>`<button onclick="askEx(this)">${E(x)}</button>`).join('')}</div></div></div>
   <div class="fx" id="gofix"${selN(SES.pick)?'':' hidden'}><button class="go" id="gorec2" onclick="pickGo()">추천 보기</button></div>`+tabs('home')}
+function vqonly(){return head()+`<div class="wrap" id="home"><div class="cd" id="qcard"><h2>질문하기 <small>승인 자료에서 찾아 그대로 보여 드립니다. 없으면 담당 PM에게 문의할 수 있습니다</small></h2><textarea class="q" id="q" maxlength="300" placeholder="궁금한 점을 적어 주세요"></textarea><button class="go" id="qgo" onclick="askGo()">찾기</button><div class="ex">${(D.examples||[]).map(x=>`<button onclick="askEx(this)">${E(x)}</button>`).join('')}</div></div></div>`+tabs('ask')}   // 사례 찾기 숨김(FIND_ON false) 동안의 '질문하기' — 첫 방문 띠·안내 상자·조건 고르기·추천 보기 없이 질문 칸만
 function pickSet(el){const k=el.dataset.f,v=el.dataset.v;SES.pick[k]=SES.pick[k]===v?'':v;if(!SES.pick[k])delete SES.pick[k];
   put($('pickrows'),pickHtml());const n=selN(SES.pick);$('gorec').disabled=!n;$('gohint').hidden=!!n;$('gofix').hidden=!n;$('home').classList.toggle('fxon',!!n)}   // 고르면 뒤 줄 선택지가 다시 계산된다
 function pickGo(){if(!selN(SES.pick))return;nav(mk('rec',SES.pick))}
@@ -613,7 +647,7 @@ function vrec(){const st=rstate(),R=ranked(st),u=route().p.get('u'),top=R.slice(
   if(!pick)return head(1)+`<div class="msg0">맞는 카드를 찾지 못했습니다.</div>`+tabs('home');
   const t=pick.t,near=top.filter(e=>e!==pick);CUR={t:'type',k:t.id};REC_LAST={st,ks:[t.id].concat(t.cases).slice(0,10)};
   const cs=(t.cases||[]).filter(caseOf);
-  return head(1)+`<div class="wrap" id="rec" data-tid="${A(t.id)}"><div class="cd rsum" id="rsum"><div class="rsl" id="rcond">${E(recLabel(st))}</div><button class="btn" id="chg" onclick="recChange()">바꾸기</button></div>`
+  return head(1)+`<div class="wrap" id="rec" data-tid="${A(t.id)}"><div class="cd rsum" id="rsum"><div class="rsl" id="rcond">${E(recLabel(st))}</div>${FIND_ON?`<button class="btn" id="chg" onclick="recChange()">바꾸기</button>`:''}</div>`
     +`<div class="rtop" id="rhead"><h2 id="rtop">[대표명분]</h2>${cs.length?`<p id="rtopsub">하단에 사례 확인하세요</p>`:''}</div>`   // v7(11-30) 제목 — 작은 글씨는 실제 사례가 있을 때만
     +typeCard(t)
     +(cs.length?`<div class="cd" id="rcases"><h2>실제 사례 ${cs.length}건</h2>${cs.map(id=>caseBtn(id)).join('')}</div>`:'')
@@ -727,7 +761,7 @@ function vbd(){const p=route().p,k=p.get('k'),b=D.bd[k];if(!b)return head(1)+`<d
   const L=[...new Set((p.get('ls')||'').split(','))].filter(x=>D.bd[x]),li=L.indexOf(k),many=L.length>1&&li>=0;   // 들어온 목록(사례·질문 답·추천의 관련 BD) 안에서 몇 번째
   VB={k,pg,n,L:many?L:[],li:many?li:0};
   const pdis=pg<=1&&!(many&&li>0),ndis=pg>=n&&!(many&&li<L.length-1);
-  return `<div class="vw" id="viewer" data-key="${A(k)}">${ntcHead()?`<p class="ntc" id="bdntc">${E(ntcHead())}</p>`:''}<div class="vt"><button class="b" aria-label="뒤로" onclick="backTo('#home')">←</button><b>${E(b.title)}</b>${many?`<span class="bdn" id="bdn">${li+1} / ${L.length}</span>`:''}<a class="b f" id="pdf" href="${A(bdPdfHref(k))}" download="${A(b.file||k)}.pdf" data-k="${A(k)}" onclick="return bdPdf(this)">PDF 받기</a></div>
+  return `<div class="vw" id="viewer" data-key="${A(k)}">${ntcHead()?`<p class="ntc" id="bdntc">${E(ntcHead())}</p>`:''}<div class="vt"><button class="b" aria-label="뒤로" onclick="backTo(HOME())">←</button><b>${E(b.title)}</b>${many?`<span class="bdn" id="bdn">${li+1} / ${L.length}</span>`:''}<a class="b f" id="pdf" href="${A(bdPdfHref(k))}" download="${A(b.file||k)}.pdf" data-k="${A(k)}" onclick="return bdPdf(this)">PDF 받기</a></div>
   <div class="vb" id="vb"><div class="ld" id="bdld"><i></i>BD를 불러오는 중…</div><img id="bdimg" alt="${A(b.title)}" onclick="bdZoom()" onload="this.dataset.ok='1';bdDone()" onerror="bdFail(this)"></div>
   <div class="vf"><button id="bprev" onclick="step(-1)"${pdis?' disabled':''}>← 이전</button><button class="f" id="zoom" onclick="bdZoom()">크게 보기</button><button id="bnext" onclick="step(1)"${ndis?' disabled':''}>다음 →</button></div>${isMR()?'':`<div class="vwb">${brqCard(k,'')}</div>`}</div>`}
 function bdZoom(){const v=$('vb'),z=$('zoom');if(!v)return;const on=!v.classList.contains('zm');v.classList.toggle('zm',on);if(z)z.textContent=on?'화면에 맞추기':'크게 보기'}
@@ -904,7 +938,7 @@ function wmURL(){const t=[ME.wm||'',today()].filter(Boolean).join(' · ');
   return 'url("data:image/svg+xml,'+encodeURIComponent(s)+'")'}
 function wmDraw(){if(!D)return;let w=$('wmk');if(!w){w=document.createElement('div');w.id='wmk';w.className='wmk';w.setAttribute('aria-hidden','true');document.body.appendChild(w)}
   const u=wmURL();w.style.backgroundImage=u;w.dataset.t=[ME.wm||'',today()].filter(Boolean).join(' · ');document.querySelectorAll('.vpl .wmk').forEach(x=>{x.style.backgroundImage=u;x.dataset.t=w.dataset.t})}
-function meAfter(){Promise.resolve().then(()=>meLoad()).then(r=>{if(!r||r.ok!==1)return;if(r.wm)ME.wm=String(r.wm);ME.dir=String(r.dir||'');if(r.kind!=null)ME.kind=String(r.kind);wmDraw();
+function meAfter(){Promise.resolve().then(()=>meLoad()).then(r=>{if(!r||r.ok!==1)return;if(r.wm)ME.wm=String(r.wm);ME.dir=String(r.dir||'');if(r.kind!=null)ME.kind=String(r.kind);wmDraw();if(!SNAPON)snapMe();
   if(isMR())document.querySelectorAll('.brq,.vwb,[data-go="brq"]').forEach(x=>x.remove());   // v81: MR 계정 = 브로슈어 신청 카드 없음(서버도 atkbrochure no_role)
   const t=$('brto');if(t)t.textContent='받는 사람: '+brTo()},()=>{})}
 /* 이용 서약(업체 계정만 — 서버가 서약 전이면 {ok:0,err:'pledge',pv}) */
@@ -998,7 +1032,7 @@ function lMore(c){const cmp=(c.cmp||[]).length?`<div class="cmp">${c.cmp.map(r=>
 function lCard(c){const more=lMore(c);
   return `<section class="cd sx lc" id="${A(c.id)}" data-card="${A(c.id)}"><div class="kick">${E(c.kicker)}</div><h2>${E(c.h)}</h2>${lFig(c.fig)}
   <ul class="key">${(c.key||[]).map(x=>`<li>${E(x.t)}${(x.tags||[]).map(lTag).join('')}</li>`).join('')}</ul>
-  ${c.vid&&hasVid(c.vid)?`<button class="vbtn" data-v="${A(c.vid)}" onclick="vidBtn(this)">▶ ${E(c.vbtn||vidTitle(c.vid))}</button><div class="vbox"></div>`:''}
+  ${c.vid&&hasVid(c.vid)?`<button class="vbtn" data-v="${A(c.vid)}" onclick="vidBtn(this)">▶ ${E(c.vbtn||vidTitle(c.vid))}</button><div class="vbox"></div><div class="vsr"><button class="btn vshr" data-v="${A(c.vid)}" onclick="vidShare(this)">공유</button><span class="fbm"></span></div>`:''}
   ${more?`<details class="lm" data-c="${A(c.id)}" ontoggle="lmT(this)"><summary>${E(c.more_t||'자세히')}</summary>${more}</details>`:''}${lCite(c)}</section>`}
 function vlearn(){const L=D.learn;if(!L)return head(1)+`<div class="msg0">자료를 찾지 못했습니다.</div>`+tabs('learn');const nt=L.notice||{};
   return head()+`<div class="wrap" id="learn"><div class="lh" id="lhead"><span class="aud" id="lntc">${E(nt.head)}</span><b>${E(L.title)}</b><small>${E(L.sub)}</small></div>
@@ -1009,6 +1043,17 @@ function learnAfter(){logEv('tab','learn','open');const p=route().p,v=p.get('v')
   if(v){const b=document.querySelector(`#learn .vbtn[data-v="${CSS.escape(v)}"]`);if(b){setTimeout(()=>{b.scrollIntoView({block:'center'});vidBtn(b)},0)}}
   else if(c){const t=$(c);if(t)setTimeout(()=>t.scrollIntoView({block:'start'}),0)}}
 function vidBtn(b){vidOpen(b.nextElementSibling,b.dataset.v)}
+/* v9(12-02 박본님 '약알아보기에서 영상도 공유') — 영상 mp4 1개를 사례 [받기]와 같은 규칙으로(fileOut). 영상은 기기 보관본(vidGet) 그대로, 없으면 받은 뒤.
+   파일 이름 = 성분명(자료 meta.product 첫 낱말) + 영상 제목(자료 learn.vids) · 공유·저장이 끝나면 학습 기록 1줄(atklog ev 'share' — 실패해도 공유는 그대로, 취소면 없음) */
+function vidFile(k){const t=((D.learn&&D.learn.vids&&D.learn.vids[k])||{}).title||k,ing=String((D.meta&&D.meta.product)||'').split(' ')[0];return ([ing,t].filter(Boolean).join('_')).replace(/[\\/:*?"<>|\s]+/g,'_')+'.mp4'}
+async function vidShare(el){const k=el.dataset.v,m=el.parentNode.querySelector('.fbm'),lab='공유';if(el.disabled||!D.vid||!D.vid[k])return;
+  const after=how=>{logEv('vid',k,'share');el.textContent=lab;m.className='fbm ok';m.textContent=how==='share'?'보냈습니다':how==='fb'?'공유 창을 열지 못해 파일로 저장했습니다':'파일로 저장했습니다'};
+  if(el.__files&&el.__files.sig===k){const x=el.__files;el.__files=null;return fileOut(x.f,el,m,x.save,lab,k,after)}
+  el.disabled=true;el.textContent='영상 받는 중…';m.className='fbm';m.textContent='';let b;
+  try{b=await vidGet(k,(d,n)=>{el.textContent='영상 받는 중 '+d+'/'+n})}catch(e){el.disabled=false;el.textContent='다시';m.className='fbm bad';m.textContent=(e&&e.message)||'영상을 받지 못했습니다';return}
+  el.disabled=false;el.textContent=lab;const f=new File([b],vidFile(k),{type:'video/mp4'});
+  if(navigator.userActivation&&!navigator.userActivation.isActive){el.__files={sig:k,f:[f]};el.textContent='눌러서 보내기';m.className='fbm';m.textContent='영상을 다 받았습니다. 한 번 더 눌러 주세요';return}
+  return fileOut([f],el,m,0,lab,k,after)}
 function lmT(d){if(d.open&&!d.__lg){d.__lg=1;logEv('card',d.dataset.c,'more')}}
 /* 브로슈어 신청 — 받는 사람은 이름만(atkme.dir, 없으면 본사). 지부장 메일 주소는 화면에 없다. 1분에 1번 */
 const BR_GAP=60000;
@@ -1090,12 +1135,13 @@ const shNfMsg=ids=>'한 번에 파일 '+SH_FMAX+'개까지 받을 수 있습니�
 function shMob(){const n=navigator,u=n.userAgent||'';return !!(n.userAgentData&&n.userAgentData.mobile===true)||/Android|iPhone|iPad|iPod/i.test(u)||(/Macintosh/.test(u)&&n.maxTouchPoints>1)}   // 공유 창은 휴대폰·태블릿만, PC는 늘 내려받기
 function u8of(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 function dlSave(u,name){const x=document.createElement('a');x.href=u;x.download=name;document.body.appendChild(x);x.click();setTimeout(()=>x.remove(),1000)}
-function shareFirst(){if(ME.role!=='지부장'||!canShare())return false;const r=route();if(r.v!=='home'||r.p.toString())return false;replace('#share');return true}
+function shareFirst(){if((FIND_ON&&ME.role!=='지부장')||!canShare())return false;   // 숨김 상태 = 모든 계정 처음 화면이 사례 보내기
+  const r=route();if(r.v!=='home'||r.p.toString())return false;replace('#share');return true}
 function shState(){const p=route().p,ds=((D.share&&D.share.dose)||[]).map(x=>x[0]),ts=shTypes(),cs=shCust();
   SHS.z=ds.includes(p.get('z'))?p.get('z'):ds[0]||'';SHS.t=ts.includes(p.get('t'))?p.get('t'):ts[0]||'';SHS.u=cs.includes(p.get('u'))?p.get('u'):''}
 function vshare(){if(!canShare()||!D.share)return head(1)+`<div class="wrap"><div class="msg0" id="noshare">사례 보내기를 쓸 수 있는 계정이 아닙니다.</div></div>`+tabs('share');
   shState();
-  return head()+`<div class="wrap shw" id="share"><div class="cd" id="shtop"><h2>업체에 보낼 사례를 고르세요</h2><span class="ntc shn" id="shaud">사내교육용</span>
+  return head()+`<div class="wrap shw" id="share">${D.learn?`<div class="shl" id="shlw"><button class="lrn" id="shlearn" onclick="tabGo('learn')"><i aria-hidden="true">▶</i><span class="hlt" id="shlt">${E(prodName())}성분이 궁금하다면 <b>약 알아보기부터</b></span><i class="ar" aria-hidden="true"></i></button></div>`:''}<div class="cd" id="shtop"><h2>실행해볼 사례를 골라보세요</h2><span class="ntc shn" id="shaud">사내교육용</span>
   <div class="chips" id="shz">${(D.share.dose||[]).map(([v,l])=>`<button class="ch" data-z="${A(v)}" onclick="shGo({z:this.dataset.z})">${E(l)}</button>`).join('')}</div>
   <div class="sht" id="sht">${shTypes().map(t=>`<button class="stab" data-t="${A(t)}" onclick="shGo({t:this.dataset.t})"><span>${E(TL(t))}</span><span class="shc"></span></button>`).join('')}</div>
   <div class="chips" id="shu"><button class="ch" data-cu="" onclick="shGo({u:''})">전체</button>${shCust().map(v=>`<button class="ch" data-cu="${A(v)}" onclick="shGo({u:this.dataset.cu})">${E(v)}</button>`).join('')}</div></div>
@@ -1113,20 +1159,33 @@ function shBar(msg){const b=$('shbar');if(!b)return;const n=SHS.sel.length;b.hid
   if(msg!=null){const m=$('shmsg');m.className='fbm'+(msg.bad?' bad':msg.ok?' ok':'');m.textContent=msg.t||''}}
 function shPick(el){const id=el.closest('.sr').dataset.case,i=SHS.sel.indexOf(id),mx=(D.share&&D.share.max)||5;
   if(i>=0)SHS.sel.splice(i,1);else if(SHS.sel.length>=mx){shBar({bad:1,t:'한 번에 '+mx+'건까지 받을 수 있습니다'});return}
-  else if(shNf(SHS.sel.concat(id))>SH_FMAX){shBar({bad:1,t:shNfMsg(SHS.sel)});return}else SHS.sel.push(id);
+  else if(shNf(SHS.sel.concat(id))>SH_FMAX){shBar({bad:1,t:shNfMsg(SHS.sel)});return}else{SHS.sel.push(id);shPre(id)}
   const g=$('shget');if(g&&!SHBUSY){g.__files=null;g.__rec=null;g.textContent='받기'}
   shDraw();shBar({t:''})}
 function gotLoad(){return srv('atkgotmy',{}).then(r=>{if(r&&r.ok===1){GOT=r.got||{};if($('shlist'))shDraw()}},()=>{})}
+/* 12-02 속도 — 사례 이미지·BD 그림 요청은 화면 전체에서 동시 SH_CONC개까지(받기·고를 때 미리 받기·미리보기가 같은 줄을 선다).
+   받은 것은 이 화면 메모리(CIC·BDC) + 기기 보관(imgSt* — 게이트판 IndexedDB, 키 = 내용 해시 fid)에 두어 다음에는 서버 요청 0 */
+const SH_CONC=4,shQ=[],BDC=new Map();let shAct=0;
+function shNext(){while(shAct<SH_CONC&&shQ.length)shQ.shift()()}
+function shLim(fn){return new Promise((res,rej)=>{shQ.push(()=>{shAct++;let p;try{p=Promise.resolve(fn())}catch(e){p=Promise.reject(e)}p.then(res,rej).then(()=>{shAct--;shNext()})});shNext()})}
 function ciGet(c){const k=c.img.fid;if(CIC.has(k))return CIC.get(k);
-  const pr=srv('atkci',{f:k}).then(r=>{if(r&&r.err==='no_file')throw new Error(SH_STALE);if(!r||r.ok!==1||!Array.isArray(r.items)||r.items.length!==c.img.n)throw new Error(r&&r.err?r.err:'이미지 없음');
-    return r.items.map(x=>{const b=new Blob([u8of(x.b64)],{type:x.mime||'image/png'});return{p:x.p,b,u:URL.createObjectURL(b)}})});
+  const pr=imgStGet('ci:'+k).then(v=>Array.isArray(v)&&v.length===c.img.n&&v.every(x=>x&&x.b&&x.b.size)?v:shLim(()=>srv('atkci',{f:k})).then(r=>{if(r&&r.err==='no_file')throw new Error(SH_STALE);if(!r||r.ok!==1||!Array.isArray(r.items)||r.items.length!==c.img.n)throw new Error(r&&r.err?r.err:'이미지 없음');
+    const L=r.items.map(x=>({p:x.p,b:new Blob([u8of(x.b64)],{type:x.mime||'image/png'})}));imgStPut('ci:'+k,L);return L}))
+    .then(L=>L.map(x=>({p:x.p,b:x.b,u:URL.createObjectURL(x.b)})));
   CIC.set(k,pr);pr.catch(()=>{if(CIC.get(k)===pr)CIC.delete(k)});return pr}
+function bdGet(k,p){const b=D.bd[k]||{},id=k+'|'+p,sk='bd:'+b.fid+':'+p;if(BDC.has(id))return BDC.get(id);
+  const pr=imgStGet(sk).then(v=>v&&v.size?v:shLim(()=>bdImg(k,p).then(u=>fetch(u)).then(rs=>{if(!rs.ok)throw new Error('HTTP '+rs.status);return rs.blob()})).then(bl=>{imgStPut(sk,bl);return bl}))
+    .then(bl=>({b:bl,u:URL.createObjectURL(bl)}));
+  BDC.set(id,pr);pr.catch(()=>{if(BDC.get(id)===pr)BDC.delete(id)});return pr}
+function shPre(id){const c=caseOf(id);if(!c||!c.img)return;ciGet(c).catch(()=>{});   // 고르는 순간 뒤에서 받기 — 실패해도 조용히([받기] 때 다시)
+  shBds([id]).forEach(k=>{for(let p=1;p<=(D.bd[k].pages||1);p++)bdGet(k,p).catch(()=>{})})}
+const shStKeys=()=>D.cases.filter(c=>c.img).map(c=>'ci:'+c.img.fid).concat(Object.values(D.bd||{}).filter(b=>b.fid).flatMap(b=>Array.from({length:b.pages||1},(_,i)=>'bd:'+b.fid+':'+(i+1))));
 function pvOpen(el){const id=el.closest('.sr').dataset.case,c=caseOf(id);if(!c)return;SHOPEN=id;const bks=shBds([id]);
   put($('pvin'),`<div class="pvt">${E(c.title)}</div><div class="pvimg" id="pvimg"><div class="msg0">불러오는 중…</div></div>${bks.length?`<div class="sec">함께 받는 BD</div><div class="pvimg" id="pvbd">${bks.map(k=>`<figure><img alt="" data-k="${A(k)}"><figcaption>${E(D.bd[k].title)}</figcaption></figure>`).join('')}</div>`:''}<button class="go" id="pvget" data-id="${A(id)}" onclick="shGetOne(this)">받기</button><div class="fbm" id="pvmsg"></div>`);
   $('shpv').hidden=false;document.body.style.overflow='hidden';pvFill(c)}
 function pvFill(c){const id=c.id;ciGet(c).then(list=>{if(SHOPEN===id&&$('pvimg'))put($('pvimg'),list.map(x=>`<img alt="" data-p="${x.p}" src="${A(x.u)}">`).join(''))},
   e=>{if(SHOPEN===id&&$('pvimg'))put($('pvimg'),`<div class="err" id="pverr">사례 이미지를 받지 못했습니다(${E(e&&e.message||'')}). <button class="btn" onclick="pvFill(caseOf('${A(id)}'))">다시</button></div>`)});
-  document.querySelectorAll('#pvbd img[data-k]').forEach(im=>bdImg(im.dataset.k,1).then(u=>{if(SHOPEN===id)im.src=u},()=>{}))}
+  document.querySelectorAll('#pvbd img[data-k]').forEach(im=>bdGet(im.dataset.k,1).then(x=>{if(SHOPEN===id)im.src=x.u},()=>{}))}
 function pvClose(){const s=$('shpv');if(s)s.hidden=true;SHOPEN='';document.body.style.overflow=''}
 function shErr(what,e){return new Error(what+'을(를) 받지 못했습니다'+(e&&e.message?' — '+e.message:''))}
 function shGetSel(el){shGet(SHS.sel.slice(),el,$('shmsg'))}
@@ -1135,25 +1194,27 @@ async function shGet(ids,el,m){if(el.disabled||SHBUSY||!ids.length)return;
   if(el.__rec&&el.__rec.sig===ids.join(','))return shRec(ids,el,m,el.__rec.how);
   if(el.__files&&el.__files.sig===ids.join(',')){const x=el.__files;el.__files=null;return shOut(x.f,ids,el,m,x.save)}
   if(shNf(ids)>SH_FMAX){m.className='fbm bad';m.textContent=shNfMsg(ids);return}
-  const L=ids.map(caseOf).filter(c=>c&&c.img),bks=shBds(ids),tot=L.reduce((a,c)=>a+c.img.n,0)+bks.reduce((a,k)=>a+(D.bd[k].pages||1),0);let done=0;
-  SHBUSY=1;el.disabled=true;const show=()=>{el.textContent=(window.__atkRetrying?'다시 받는 중 ':'받는 중 ')+done+'/'+tot};el.__show=show;el.setAttribute('data-busy','1');show();m.className='fbm';m.textContent='';
-  const files=[];
-  try{for(const c of L){let list;try{list=await ciGet(c)}catch(e){throw shErr('사례 이미지('+c.title+')',e)}
-      list.forEach(x=>{files.push(new File([x.b],'앱시톡_사례_'+c.id+'_'+x.p+'.png',{type:'image/png'}));done++;show()})}
-    for(const k of bks){const b=D.bd[k],n=b.pages||1;for(let p=1;p<=n;p++){let blob;try{const u=await bdImg(k,p);const rs=await fetch(u);if(!rs.ok)throw new Error('HTTP '+rs.status);blob=await rs.blob()}catch(e){throw shErr('BD 그림('+(b.title||k)+')',e)}
-      files.push(new File([blob],(b.file||k)+(n>1?'_'+p:'')+'.png',{type:'image/png'}));done++;show()}}}
-  catch(e){SHBUSY=0;el.disabled=false;el.removeAttribute('data-busy');el.__show=null;el.textContent='다시';m.className='fbm bad';m.textContent=e.message||'받지 못했습니다';return}
+  const L=ids.map(caseOf).filter(c=>c&&c.img),bks=shBds(ids),tot=L.reduce((a,c)=>a+c.img.n,0)+bks.reduce((a,k)=>a+(D.bd[k].pages||1),0);let done=0,dead=0;
+  SHBUSY=1;el.disabled=true;const show=()=>{if(!dead)el.textContent=(window.__atkRetrying?'다시 받는 중 ':'받는 중 ')+done+'/'+tot};el.__show=show;el.setAttribute('data-busy','1');show();m.className='fbm';m.textContent='';
+  // 12-02 속도: 사례 이미지·BD 그림을 동시에(shLim 상한 4) — 파일 순서는 그대로(사례 차례 → BD 차례)
+  const jobs=L.map(c=>ciGet(c).then(list=>{done+=list.length;show();return list.map(x=>new File([x.b],'앱시톡_사례_'+c.id+'_'+x.p+'.png',{type:'image/png'}))},e=>{throw shErr('사례 이미지('+c.title+')',e)}));
+  bks.forEach(k=>{const b=D.bd[k],n=b.pages||1;for(let p=1;p<=n;p++)jobs.push(bdGet(k,p).then(x=>{done++;show();return [new File([x.b],(b.file||k)+(n>1?'_'+p:'')+'.png',{type:'image/png'})]},e=>{throw shErr('BD 그림('+(b.title||k)+')',e)}))});
+  let files;
+  try{files=(await Promise.all(jobs)).flat()}
+  catch(e){dead=1;SHBUSY=0;el.disabled=false;el.removeAttribute('data-busy');el.__show=null;el.textContent='다시';m.className='fbm bad';m.textContent=e.message||'받지 못했습니다';return}
   SHBUSY=0;el.disabled=false;el.removeAttribute('data-busy');el.__show=null;
   if(navigator.userActivation&&!navigator.userActivation.isActive){el.__files={sig:ids.join(','),f:files};el.textContent='눌러서 보내기';m.className='fbm';m.textContent='파일 '+files.length+'개를 다 받았습니다. 한 번 더 눌러 주세요';return}
   return shOut(files,ids,el,m)}
-async function shOut(files,ids,el,m,save){let how='';const dl=()=>files.forEach((f,i)=>setTimeout(()=>dlSave(URL.createObjectURL(f),f.name),i*300));
+/* 파일 내보내기 공통(사례 [받기]·영상 [공유], v9) — 휴대폰·태블릿 = 공유 창, PC = 내려받기 · 공유 실패(취소 말고) = 같은 파일 내려받기 · 누른 효력이 사라졌으면 한 번 더 누르게 · 끝나면 after(how) */
+async function fileOut(files,el,m,save,lab,sig,after){let how='';const dl=()=>files.forEach((f,i)=>setTimeout(()=>dlSave(URL.createObjectURL(f),f.name),i*300));
   try{if(!save&&shMob()&&navigator.canShare&&navigator.share&&navigator.canShare({files})){await navigator.share({files});how='share'}
     else{dl();how=save?'fb':'save'}}
-  catch(e){if(e&&e.name==='AbortError'){el.textContent='받기';m.className='fbm';m.textContent='보내기를 취소했습니다';return}
+  catch(e){if(e&&e.name==='AbortError'){el.textContent=lab;m.className='fbm';m.textContent='보내기를 취소했습니다';return}
     // 공유 창 실패(권한·파일 수 등) → 같은 파일을 내려받기로. 누른 효력이 사라졌으면 한 번 더 누르게
-    if(navigator.userActivation&&!navigator.userActivation.isActive){el.__files={sig:ids.join(','),f:files,save:1};el.textContent='눌러서 저장';m.className='fbm';m.textContent='공유 창을 열지 못했습니다. 한 번 더 누르면 파일로 저장합니다';return}
+    if(navigator.userActivation&&!navigator.userActivation.isActive){el.__files={sig,f:files,save:1};el.textContent='눌러서 저장';m.className='fbm';m.textContent='공유 창을 열지 못했습니다. 한 번 더 누르면 파일로 저장합니다';return}
     dl();how='fb'}
-  return shRec(ids,el,m,how,files.length)}
+  return after(how,files.length)}
+function shOut(files,ids,el,m,save){return fileOut(files,el,m,save,'받기',ids.join(','),(how,n)=>shRec(ids,el,m,how,n))}
 async function shRec(ids,el,m,how,nf){const sig=ids.join(',');if(el.__sig!==sig){el.__sig=sig;el.__rid=newRid()}
   const done=how==='share'?'보냈습니다':how==='fb'?'공유 창을 열지 못해 파일 '+(nf||'')+'개로 저장했습니다':'파일 '+(nf||'')+'개를 저장했습니다';el.disabled=true;m.className='fbm';m.textContent=done+' · 받음 기록 중…';let r=null,e=null;
   try{r=await srv('atkgot',{rid:el.__rid,cs:sig,bd:shBds(ids).join(',')})}catch(x){e=x}
@@ -1165,7 +1226,8 @@ async function shRec(ids,el,m,how,nf){const sig=ids.join(',');if(el.__sig!==sig)
 function render(){
   if(!D)return;const r=route(),app=$('app');VB=null;document.body.style.overflow='';vidStopAll();
   document.title=D.meta.title;
-  if(r.v==='rec'&&!selN(rstate())){replace('#home');return}   // 조건 없이 추천 화면으로 오면 처음 화면(사례를 미리 보여 주지 않는다)
+  if(!FIND_ON&&r.v==='home'&&r.p.get('f')!=='q'){replace('#share');return}   // 사례 찾기 숨김 — 처음 화면은 사례 보내기(질문하기 #home?f=q만 연다)
+  if(r.v==='rec'&&!selN(rstate())){replace(HOME());return}   // 조건 없이 추천 화면으로 오면 처음 화면(사례를 미리 보여 주지 않는다)
   if(r.v==='ask'){put(app,vask());askAfter()}
   else if(r.v==='rec'){put(app,vrec());recLog()}
   else if(r.v==='case')put(app,vcase(r.p.get('id')));
@@ -1176,14 +1238,34 @@ function render(){
   else if(r.v==='stat'){put(app,vstat());if(canStat())stShow()}
   else if(r.v==='share'){SHOPEN='';put(app,vshare());if(canShare()){shDraw();gotLoad();homeAfter()}}   // homeAfter = 탭 배지(내 질문·PM·신청) — 지부장 처음 화면이 여기여도 신청 배지가 처음 화면과 같게
   else if(r.v==='apply'){APOPEN=r.p.get('id')||APOPEN;APMSG=null;put(app,vapply());if(isAppr()){if(APD&&APD.ok===1)apDraw();apLoad()}}
-  else{put(app,vhome());homeAfter()}
+  else{put(app,FIND_ON?vhome():vqonly());homeAfter()}
   window.scrollTo(0,0)}
 if(!location.hash)history.replaceState(null,'','#home');
 /* 시작 — 미등록 계정(atk 열람 거절 중 '미등록')이면 사용 신청 화면으로. 네트워크 오류는 아래 안내, 토큰 만료·없음은 adapter가 계정 확인으로 보낸다 */
-function boot(){D=null;
-  loadData().then(o=>{D=o.d;ME=meOf(o);AP=null;APRE=0;SYN=(D.syn||[]).map(([p,f,v])=>[new RegExp(p,f),v]);STOP=new RegExp(D.stop||'$^','g');index();if(!shareFirst())render();wmDraw();meAfter();
-    try{vidKeep(Object.values(D.vid||{}).map(v=>v.fid))}catch(e){}})
-  .catch(e=>{if(e&&e.pledge){pledgeScreen(e.pv);return}if(e&&e.apply){applyBoot();return}if(e&&e.gate)return;const a=$('app');a.textContent='';const d=document.createElement('div');d.className='msg0';d.textContent='자료를 불러오지 못했습니다 ('+(e&&e.message||'')+'). '+LOAD_HELP;a.appendChild(d)})}
+/* 12-02 박본님 '그렇게 해' — 들어갈 때 보관본 먼저: 지난번 성공한 atk 응답(같은 계정·7일 안)을 먼저 그리고 동시에 atk를 보낸다.
+   응답이 같으면 그대로 · 다르면 새 자료로 바꿔 지금 화면(주소·고른 조건·고른 사례)을 다시 그림 · 거절(계정 확인·역할·서약·신청)이면 보관본을 지우고 그 화면으로 ·
+   네트워크 오류·서버 바쁨이면 보관본 화면에 작은 표시만. 영상·그림 정리(vidKeep·imgStKeep)와 보관 시각 갱신은 서버가 준 새 자료로만 */
+let BOOTN=0,SNAPO=null,SNAPON=0;
+function dataUse(o,me){D=o.d;ME=meOf(o);if(me){if(me.wm)ME.wm=String(me.wm);ME.dir=String(me.dir||'');if(me.kind)ME.kind=String(me.kind)}AP=null;APRE=0;
+  SYN=(D.syn||[]).map(([p,f,v])=>[new RegExp(p,f),v]);STOP=new RegExp(D.stop||'$^','g');index();
+  const ok=new Set(D.cases.filter(c=>c.img).map(c=>c.id));SHS.sel=SHS.sel.filter(x=>ok.has(x))}
+function snapMe(){if(SNAPO)snapSave(SNAPO,{wm:ME.wm||'',dir:ME.dir||'',kind:ME.kind||''})}
+function snapNote(on){let n=$('snapold');if(!on){if(n)n.remove();return}
+  if(!n){n=document.createElement('div');n.id='snapold';n.className='snapn';n.setAttribute('role','status');document.body.appendChild(n)}n.textContent='새 자료를 확인하지 못했습니다'}
+function boot(){D=null;SNAPON=0;snapNote(0);const bn=++BOOTN;let fin=0,meOn=0;const me1=()=>{if(!meOn){meOn=1;meAfter()}};
+  snapLoad().then(s=>{if(bn!==BOOTN||fin||D||!s||!s.o||!s.o.d)return;
+    try{dataUse(s.o,s.me);SNAPON=1;SNAPO=s.o;if(!shareFirst())render();wmDraw();me1()}catch(e){D=null;SNAPON=0}},()=>{});
+  loadData().then(o=>{if(bn!==BOOTN)return;fin=1;snapNote(0);const was=SNAPON&&!!D;SNAPON=0;
+    if(!(was&&JSON.stringify(o)===JSON.stringify(SNAPO))){   // 보관본과 다르면(또는 보관본 없이 처음이면) 새 자료로 그림
+      const keep=was&&SNAPO&&o.who===SNAPO.who&&roleKey(o.role)===roleKey(SNAPO.role)?{wm:ME.wm,dir:ME.dir,kind:ME.kind}:null;
+      dataUse(o,keep);if(was)render();else if(!shareFirst())render();wmDraw()}
+    SNAPO=o;me1();snapMe();
+    try{vidKeep(Object.values(D.vid||{}).map(v=>v.fid))}catch(e){}try{imgStKeep(shStKeys())}catch(e){}})
+  .catch(e=>{if(bn!==BOOTN)return;fin=1;
+    if(e&&(e.pledge||e.apply||e.gate)){snapDrop();SNAPO=null;if(SNAPON){SNAPON=0;D=null;snapNote(0);const w=$('wmk');if(w)w.remove()}}   // 서버 거절 = 보관본(자료·그림) 지움
+    if(e&&e.pledge){pledgeScreen(e.pv);return}if(e&&e.apply){applyBoot();return}if(e&&e.gate)return;
+    if(SNAPON&&D){snapNote(1);return}   // 네트워크 오류·서버 바쁨 — 보관본 그대로(보관 시각은 그대로 둠 → 7일 기한은 마지막 확인부터)
+    const a=$('app');a.textContent='';const d=document.createElement('div');d.className='msg0';d.textContent='자료를 불러오지 못했습니다 ('+(e&&e.message||'')+'). '+LOAD_HELP;a.appendChild(d)})}
 boot();
 </script>
 </body>
