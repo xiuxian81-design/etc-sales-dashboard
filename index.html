@@ -323,6 +323,7 @@ body{font-family:'MaruBuri','Malgun Gothic',serif;background:var(--bg);color:var
 .col-toggle input{display:none}
 .preset-btn{padding:5px 10px;border:1px solid var(--gray2);background:#fff;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;color:var(--gray4);font-family:inherit}
 .preset-btn:hover{background:var(--blue-lt);color:var(--blue);border-color:var(--blue)}
+.preset-btn.h110-sort.active{background:var(--blue);color:#fff;border-color:var(--blue)}
 /* 110대 요약 (D안) */
 .sum-tbl{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
 .sum-tbl th{background:var(--blue);color:#fff;font-size:12px;font-weight:700;padding:10px 8px;text-align:center;border-right:1px solid rgba(255,255,255,.2)}
@@ -605,6 +606,12 @@ body{font-family:'MaruBuri','Malgun Gothic',serif;background:var(--bg);color:var
       <button class="prod-tab tab-bio" onclick="setH110Prod('바이오탑')">🟣 바이오탑</button>
       <button class="prod-tab tab-alpha" onclick="setH110Prod('알파본')">🟠 알파본</button>
       <button class="prod-tab tab-enzal" onclick="setH110Prod('엔잘루타')">🔴 엔잘루타</button>
+      <span style="margin-left:auto;display:inline-flex;align-items:center;gap:6px" title="정렬 기준 = 표에 보이는 품목의 최근 3개월 매출 합계(품목 탭을 고르면 그 품목만)">
+        <span style="font-size:12px;font-weight:700;color:var(--gray4)">정렬:</span>
+        <button class="preset-btn h110-sort active" data-s="" onclick="setH110Sort('')">가나다순</button>
+        <button class="preset-btn h110-sort" data-s="desc" onclick="setH110Sort('desc')">▼ 매출 상위</button>
+        <button class="preset-btn h110-sort" data-s="asc" onclick="setH110Sort('asc')">▲ 매출 하위</button>
+      </span>
     </div>
     <div class="col-toggle-bar" id="col-toggle-bar">
       <span style="font-size:12px;font-weight:700;color:var(--gray4)">컬럼 표시:</span>
@@ -806,6 +813,14 @@ function toggleLoc(){
   h110ShowLoc=h110ShowLoc?0:1;
   const el=document.getElementById('ct-loc');
   if(el){ if(h110ShowLoc) el.classList.add('on'); else el.classList.remove('on'); }
+  if(typeof render110==='function') render110();
+}
+/* [12-02 박본님 "110대 매출상위/하위 순 토글"] '' = 가나다순 · desc = 매출 상위 · asc = 매출 하위.
+   매출 = 표에 보이는 품목(품목 탭이면 그 품목)의 최근 3개월(r1+r2+r3) 합계, 같으면 가나다순 */
+let h110Sort='';
+function setH110Sort(s){
+  h110Sort=s;
+  document.querySelectorAll('.h110-sort').forEach(b=>b.classList.toggle('active',b.dataset.s===s));
   if(typeof render110==='function') render110();
 }
 function setH110Prod(p){
@@ -2189,6 +2204,13 @@ function render110(){
 
   // 표시할 제품: 탭 필터 적용
   const visibleProds = h110ProdFilter ? [h110ProdFilter] : PROD_KEYS;
+
+  /* 매출 상위/하위 정렬 — 최근 3개월 합계(보이는 품목), 같으면 위의 가나다순 유지(안정 정렬) */
+  if(h110Sort){
+    const s3=h=>{const sd=getSales(hospMap[h].bizNo,h);if(!sd)return 0;return visibleProds.reduce((s,k)=>{const p=sd[k];return s+(p?(p.r1||0)+(p.r2||0)+(p.r3||0):0);},0);};
+    const sv={}; hospNames.forEach(h=>sv[h]=s3(h));
+    hospNames.sort((a,b)=>h110Sort==='desc'?sv[b]-sv[a]:sv[a]-sv[b]);
+  }
   // 표시할 컬럼 수
   const colCnt=COL_KEYS.filter(c=>h110Cols[c]).length||1;
 
