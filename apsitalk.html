@@ -8,7 +8,7 @@
 (function(){var GATE="https://script.google.com/macros/s/AKfycbwTXL5bRBDXXoEN06x2OSMLq1Wqh1CFJWjYAPSWjhYAZZFxJqx30bwwgdpSFT2SndDL/exec",DOC="apsitalk";
 /* D = 사례 맵 머리의 __ASK와 같은 주소(성과보드·사례 맵 문의가 쓰는 D 웹앱) — 앱시톡은 읽기·쓰기 모두 여기 */
 window.__ASK="https://script.google.com/macros/s/AKfycbyhk2el3kwGMStCvyUr-8B-PWS-6aKwcf5EVfvpryqlj3jEeLw5pnttHMEokrpQXO33dQ/exec";window.__gateT="";
-var ROUTES=/^#(home|ask|rec|case|bd|my|pm|apply|learn|stat)\b/;
+var ROUTES=/^#(home|ask|rec|case|bd|my|pm|apply|learn|stat|share)\b/;
 var norm=function(t){t=String(t||"");if(/%[0-9A-Fa-f]{2}/.test(t)){try{t=decodeURIComponent(t);}catch(e){}}return t;};
 var ss=function(k,v){try{if(v===undefined)return sessionStorage.getItem(k)||"";if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v);}catch(e){}return "";};
 var ls=function(k,v){try{if(v===undefined)return localStorage.getItem(k)||"";if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}return "";};
@@ -285,6 +285,27 @@ details.lm summary{min-height:44px;display:flex;align-items:center;cursor:pointe
 .lf{font-size:14px;color:var(--mut);line-height:1.6}.lf ol{padding-left:20px;margin:8px 0 0}.lf li{margin-top:4px;overflow-wrap:anywhere}
 .lf .dno{margin-top:8px;font-weight:800;color:var(--tx)}
 .tb.n5 button,.tb.n6 button{font-size:13px;line-height:1.2}.tb.n7 button{font-size:12px;line-height:1.2}
+/* v8(12-02) 사례 보내기(본부장·마케팅팀장·지부장) — 탭 8개(본부장)일 때 글자 · 함량 칩·유형 탭·거래처 칩·사례 줄·아래 받기 줄·미리보기 */
+.tb.n8 button{font-size:11px;line-height:1.15}.tb.n7 button,.tb.n8 button{padding:0 1px;letter-spacing:-.3px;overflow-wrap:normal}
+.shw{padding-bottom:190px}
+.shn{display:inline-block;margin:0 0 12px}
+.sht{display:flex;gap:4px;margin:14px 0 12px;border-bottom:1.5px solid var(--ln)}
+.stab{flex:1;min-width:0;min-height:48px;border:0;background:none;border-bottom:3px solid transparent;margin-bottom:-1.5px;font-size:16px;font-weight:800;color:var(--mut);padding:4px 2px;line-height:1.25}
+.stab.on{color:var(--nv);border-bottom-color:var(--nv)}.stab .shc{margin-left:4px;font-weight:800}
+.sr{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1.2px solid var(--ln);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.sr.on{border-color:var(--nv);box-shadow:inset 0 0 0 1px var(--nv)}
+.sr .sel{flex:none;width:44px;height:44px;border-radius:10px;border:1.5px solid var(--ln);background:#fff;font-size:20px;font-weight:900;color:#fff;margin-top:2px}.sr.on .sel{background:var(--nv);border-color:var(--nv)}
+.sr .sb{flex:1;min-width:0;text-align:left;border:0;background:none;padding:2px 0;color:var(--tx);min-height:44px;font-size:16px;line-height:1.45}
+.srs{font-size:19px;font-weight:900;color:var(--ok);line-height:1.35}
+.srt{font-weight:800;color:var(--nv);margin-top:4px}
+.srm,.srb{color:var(--mut);margin-top:2px}
+.gotb{display:inline-block;margin-top:6px;background:var(--okl);color:var(--ok);border:1px solid #9CCFB3;border-radius:999px;padding:0 10px;font-size:14px;font-weight:800;line-height:26px}
+.fx.sfx .sbx{display:flex;align-items:center;gap:12px;max-width:688px;margin:0 auto;background:#fff;border:1.5px solid var(--nv);border-radius:14px;padding:8px 8px 8px 14px;box-shadow:0 4px 14px rgba(27,32,88,.25)}
+.fx.sfx .sbt{flex:1;min-width:0}.fx.sfx .sbt b{font-size:16px;color:var(--nv)}.fx.sfx .fbm{margin-top:2px;font-size:14px}
+.fx.sfx .go{margin:0;width:auto;max-width:none;flex:none;padding:6px 24px;box-shadow:none}
+.pvt{font-size:17px;font-weight:800;color:var(--nv);line-height:1.45;margin-bottom:10px}
+.pvimg img{display:block;width:100%;height:auto;border:1px solid var(--ln);border-radius:10px;margin-bottom:10px;background:#F4F5F7}
+.pvimg figure{margin:0 0 10px}.pvimg figcaption{font-size:15px;color:var(--mut)}
 /* v81(11-29) MR 신청 · 통계(v82: 본부장·마케팅팀장·지부장) — 기존 칩·카드·목록 모양을 그대로 쓴다 */
 select.ln{width:100%;min-height:48px;border:1.5px solid var(--ln);border-radius:12px;padding:8px 12px;font-size:16px;font-family:inherit;color:inherit;background:#fff}select.ln[disabled]{background:#F6F7FB;color:var(--mut)}
 .st.g{background:var(--nvl);color:var(--nv)}
@@ -451,6 +472,7 @@ const meOf=o=>({who:o.who||'',name:o.name||'',role:roleKey(o.role),can:o.canAnsw
 const isAppr=()=>ME.role==='지부장'||ME.role==='본부장';   // 사용 신청 승인 = 지부장·본부장만(서버 atkapplylist·atkapprove도 같은 역할만 — 겹 막기)
 const isMR=()=>ME.kind==='mr'||ME.role==='MR';   // v81: MR 계정 = 브로슈어 신청 카드·'담당 지부장' 문구 없음(atkme.kind 'mr' — 받기 전에는 atk role)
 const isBoss=()=>ME.role==='본부장';   // 본부장만인 판정(지금 화면에서 쓰는 곳 없음 — 통계는 canStat)
+const canShare=()=>ME.role==='본부장'||ME.role==='마케팅팀장'||ME.role==='지부장';   // v8(12-02 박본님 '지부장, 임범성팀장, 나만'): 사례 보내기 탭·화면 = 서버 v83 ATK_SHARE_ROLES와 같음
 const canStat=()=>ME.role==='본부장'||ME.role==='마케팅팀장'||ME.role==='지부장';   // v82(11-29 저녁 박본님): 통계 탭·화면 = 본부장·마케팅팀장·지부장(서버 atkstat ATK_STAT_ROLES와 같음 — 셋 다 같은 전체 화면)
 /* 이 화면이 열려 있는 동안만(저장소에 남기지 않음): asks 질문 기록 · pick 처음 화면에서 고른 조건 · rec 보낸 추천 기록(같은 조건 1번) · fbN 사례별 남긴 결과 수 · mailAt 사례별 메일 보낸 시각(30초 다시 못 누름) */
 const SES={asks:{},seq:0,pick:{},rec:{},fbN:{},lastRec:'',mailAt:{}};
@@ -510,8 +532,8 @@ const bdHref=(k,ls)=>mk('bd',{k,ls:ls&&ls.length>1&&ls.includes(k)?ls.join(','):
 function bdBtn(k,i,ls){const b=D.bd[k];if(!b)return '';return `<button class="bdi" data-bd="${A(k)}" onclick="nav('${A(bdHref(k,ls))}')"><span class="no">${i+1}</span><span class="sp">${E(b.title)}</span><span class="btn f">보기</span></button>`}
 function featCard(n){const f=D.feat||[];if(!f.length)return '';return `<section class="cd sx" id="feat"><h3>${n?`<i>${n}</i>`:''}<span>${E(D.meta.feat_title)}</span></h3><ul class="why">${f.map(x=>`<li><span class="ck">✓</span><div class="wb"><div class="wt">${E(x.t)}</div><div class="wm"><span class="tg">${E(x.tag)}</span>${x.bd&&D.bd[x.bd]?`<button class="btn" data-bd="${A(x.bd)}" onclick="nav('${mk('bd',{k:x.bd})}')">BD 보기</button>`:''}</div></div></li>`).join('')}</ul>${hasVid(VID_MOA)?`<div class="row"><button class="btn" id="featvid" data-v="${VID_MOA}" onclick="vidSheet('${VID_MOA}')">▶ 작용기전 영상</button></div>`:''}</section>`}
 /* 아래 고정 탭 — 사례 찾기 · 질문하기 · 내 질문(새 답 배지) · PM(답할 수 있는 계정만) */
-function tabs(cur){const nb=MY&&MY.ok===1?MY.unseen||0:0,pw=PMD&&PMD.ok===1?PMD.wait||0:0,aw=APD&&APD.ok===1?APD.wait||0:0,lt=!!(D&&D.learn),nt=3+(lt?1:0)+(ME.can?1:0)+(isAppr()?1:0)+(canStat()?1:0);
-  return `<nav class="tb n${nt}" id="tb"><button id="tbhome" class="${cur==='home'?'on':''}" onclick="tabGo('home')"><i>⌕</i>사례 찾기</button><button id="tbask" class="${cur==='ask'?'on':''}" onclick="tabGo('q')"><i>?</i>질문하기</button>`
+function tabs(cur){const nb=MY&&MY.ok===1?MY.unseen||0:0,pw=PMD&&PMD.ok===1?PMD.wait||0:0,aw=APD&&APD.ok===1?APD.wait||0:0,lt=!!(D&&D.learn),nt=3+(lt?1:0)+(ME.can?1:0)+(isAppr()?1:0)+(canStat()?1:0)+(canShare()?1:0);
+  return `<nav class="tb n${nt}" id="tb">${canShare()?`<button id="goshare" class="${cur==='share'?'on':''}" onclick="tabGo('share')"><i>↗</i>사례 보내기</button>`:''}<button id="tbhome" class="${cur==='home'?'on':''}" onclick="tabGo('home')"><i>⌕</i>사례 찾기</button><button id="tbask" class="${cur==='ask'?'on':''}" onclick="tabGo('q')"><i>?</i>질문하기</button>`
   +`<button id="gomy" class="${cur==='my'?'on':''}" onclick="tabGo('my')"><i>✉</i>내 질문<span class="badge${nb?'':' z'}" id="myn">${nb||''}</span></button>`
   +(lt?`<button id="golearn" class="${cur==='learn'?'on':''}" onclick="tabGo('learn')"><i>▶</i>약 알아보기</button>`:'')
   +(ME.can?`<button id="gopm" class="${cur==='pm'?'on':''}" onclick="tabGo('pm')"><i>✎</i>PM 화면<span class="badge${pw?'':' z'}" id="pmn">${pw||''}</span></button>`:'')
@@ -520,7 +542,7 @@ function tabs(cur){const nb=MY&&MY.ok===1?MY.unseen||0:0,pw=PMD&&PMD.ok===1?PMD.
 function badges(){const n=$('myn');if(n&&MY&&MY.ok===1){n.textContent=MY.unseen?String(MY.unseen):'';n.classList.toggle('z',!MY.unseen)}
   const p=$('pmn');if(p&&PMD&&PMD.ok===1){p.textContent=PMD.wait?String(PMD.wait):'';p.classList.toggle('z',!PMD.wait)}
   const a=$('apn');if(a&&APD&&APD.ok===1){a.textContent=APD.wait?String(APD.wait):'';a.classList.toggle('z',!APD.wait)}}
-function tabGo(t){const r=route();if(t==='home'){if(r.v==='home'){window.scrollTo(0,0);return}nav('#home');return}
+function tabGo(t){const r=route();if(t==='share'){if(r.v!=='share')nav('#share');else window.scrollTo(0,0);return}if(t==='home'){if(r.v==='home'){window.scrollTo(0,0);return}nav('#home');return}
   if(t==='q'){if(r.v==='home'){qFocus();return}nav('#home?f=q');return}
   if(t==='my'){if(r.v!=='my')nav('#my');return}if(t==='learn'){if(r.v!=='learn')nav('#learn');else window.scrollTo(0,0);return}if(t==='pm'&&r.v!=='pm'){nav('#pm');return}if(t==='stat'){if(r.v!=='stat')nav('#stat');return}if(t==='apply'&&r.v!=='apply')nav('#apply')}
 function qFocus(){const c=$('qcard');if(c){c.scrollIntoView({block:'start'});const q=$('q');if(q)q.focus({preventScroll:true})}}
@@ -641,7 +663,7 @@ function vcase(id){const c=caseOf(id);if(!c)return head(1)+`<div class="msg0">�
   <section class="cd sx" id="talk"><h3>${no()}<span>표준대화 <small>원장님께 이렇게 말씀드립니다</small></span></h3><div class="msg" id="talkt">${E(c.talk)}</div></section>
   ${bds.length?`<section class="cd sx" id="cbd"><h3>${no()}<span>관련 BD <small>근거를 익히는 자료입니다(본인 학습용)</small></span></h3>${bds.map((k,i)=>bdBtn(k,i,bds)).join('')}</section>`:''}
   ${cq.length?`<section class="cd sx" id="cqa"><h3>${no()}<span>여기서 나오는 질문 <small>눌러서 답 보기 · 승인 자료 원문 그대로</small></span></h3>${cq.map(accItem).join('')}</section>`:''}
-  ${featCard(++n)}</div>`+sheets('case',c.id)}
+  ${!c.dz||c.dz.includes('20')?featCard(++n):''}</div>`+sheets('case',c.id)}   // v8(12-02 규격 §5 덧붙임): 특장점 카드는 20mg 기준 고정 문구(20mg 허가·20mg 약가) — 20mg 묶음이 아닌 사례(40mg·전 함량만)에서는 숨김(새 문구 없음)
 const caseQs=c=>(c.qa||[]).filter(notTalk).slice(0,5);   // 사례 상세 '여기서 나오는 질문' = 전체 복사의 질문과 같은 목록
 function jump(el){const t=$(el.dataset.go);if(t)t.scrollIntoView({block:'start',behavior:'smooth'})}
 function copyText(el,s,l){const ok=()=>{el.textContent='복사됨 ✓';setTimeout(()=>{el.textContent=l},1500)};
@@ -1046,6 +1068,91 @@ function stDraw(r){const B=$('stbody');if(!B)return;
   ${r.at?`<p class="hint" id="stat_at">계산 시각 ${U(r.at)}</p>`:''}`)}
 function stOpen(el){const i=el.closest('.stg').dataset.i,id=STS.k+'|'+i;STOPEN=STOPEN===id?'':id;const c=STC[stKey()];if(c)stDraw(c)}
 
+/* ══ v8(12-02) 사례 보내기 — 지부장 페이지(박본님 12-01 "사례를 유형별로 정리 · 카톡에 공유할 이미지파일 · BD와 함께 · 성과가 큰 순서 · 다운로드 받은 사례는 표시").
+   본부장·마케팅팀장·지부장만(canShare — 서버 v83 ATK_SHARE_ROLES와 같음). 지부장은 처음 화면이 여기(shareFirst — 주소에 다른 화면이 있으면 그 화면).
+   함량 줄(D.share.dose, 처음 = 첫 값) → 유형 탭(D.share.t 순서·이름은 TL, 건수) → 거래처 칩(전체 + D.pick 'cu' 값 중 사례에 있는 것) →
+   사례 목록 = 성과 큰 순(ps 내림차순, 0은 맨 뒤, 같으면 id 숫자 순). 한 줄 = 고르기 · 성과 줄(res) · 제목 · 거래처·과 · BD 짧은 이름(t2) · '받음 MM-DD'.
+   [받기] = 사례 이미지(atkci, 쪽 전부) + BD 그림(atkbd 1~pages쪽, 고른 사례들의 BD 합침·겹침 1장) → 파일 공유 가능하면 공유 창, 아니면 파일 내려받기 → atkgot 기록 → '받음'.
+   한 번에 최대 D.share.max건. 파일 이름 = 사례 '앱시톡_사례_<id>_<쪽>.png' · BD '<자료 file>.png'(여러 쪽이면 _쪽). 화면 틀에 성분·제품·유형·과·약 이름 글자 0. ══ */
+let GOT=null,SHOPEN='',SHBUSY=0;const SHS={z:'',t:'',u:'',sel:[]};const CIC=new Map();
+const SH_STALE='자료가 막 갱신되었거나 갱신 중입니다. 화면을 새로고침한 뒤 다시 받아 주세요';
+const shTypes=()=>(D.share&&D.share.t)||[];
+const shCust=()=>{const q=D.pick.find(x=>x.k==='cu'),have=new Set(D.cases.map(c=>c.cust));return (q?q.o.map(o=>o[0]):[...have]).filter(v=>have.has(v))};
+const shIn=(c,z,t,u)=>!!c.img&&(c.dz||[]).includes(z)&&(!t||c.type===t)&&(!u||c.cust===u);
+const shOrd=(a,b)=>{const x=Number(a.ps)||0,y=Number(b.ps)||0;if((x>0)!==(y>0))return x>0?-1:1;if(x!==y)return y-x;return Number(a.id.slice(1))-Number(b.id.slice(1))};
+const shList=()=>D.cases.filter(c=>shIn(c,SHS.z,SHS.t,SHS.u)).sort(shOrd);
+const shBds=ids=>{const o=[];ids.forEach(id=>{const c=caseOf(id);((c&&c.bd)||[]).forEach(k=>{if(D.bd[k]&&!o.includes(k))o.push(k)})});return o};
+const shDate=d=>{const m=String(d||'').match(/^\d{4}-(\d{2})-(\d{2})$/);return m?m[1]+'-'+m[2]:''};
+function u8of(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+function dlSave(u,name){const x=document.createElement('a');x.href=u;x.download=name;document.body.appendChild(x);x.click();setTimeout(()=>x.remove(),1000)}
+function shareFirst(){if(ME.role!=='지부장'||!canShare())return false;const r=route();if(r.v!=='home'||r.p.toString())return false;replace('#share');return true}
+function shState(){const p=route().p,ds=((D.share&&D.share.dose)||[]).map(x=>x[0]),ts=shTypes(),cs=shCust();
+  SHS.z=ds.includes(p.get('z'))?p.get('z'):ds[0]||'';SHS.t=ts.includes(p.get('t'))?p.get('t'):ts[0]||'';SHS.u=cs.includes(p.get('u'))?p.get('u'):''}
+function vshare(){if(!canShare()||!D.share)return head(1)+`<div class="wrap"><div class="msg0" id="noshare">사례 보내기를 쓸 수 있는 계정이 아닙니다.</div></div>`+tabs('share');
+  shState();
+  return head()+`<div class="wrap shw" id="share"><div class="cd" id="shtop"><h2>업체에 보낼 사례를 고르세요</h2><span class="ntc shn" id="shaud">사내교육용</span>
+  <div class="chips" id="shz">${(D.share.dose||[]).map(([v,l])=>`<button class="ch" data-z="${A(v)}" onclick="shGo({z:this.dataset.z})">${E(l)}</button>`).join('')}</div>
+  <div class="sht" id="sht">${shTypes().map(t=>`<button class="stab" data-t="${A(t)}" onclick="shGo({t:this.dataset.t})"><span>${E(TL(t))}</span><span class="shc"></span></button>`).join('')}</div>
+  <div class="chips" id="shu"><button class="ch" data-cu="" onclick="shGo({u:''})">전체</button>${shCust().map(v=>`<button class="ch" data-cu="${A(v)}" onclick="shGo({u:this.dataset.cu})">${E(v)}</button>`).join('')}</div></div>
+  <div id="shlist"></div></div>
+  <div class="fx sfx" id="shbar" hidden><div class="sbx"><div class="sbt"><b id="shnum"></b><div class="fbm" id="shmsg"></div></div><button class="go" id="shget" onclick="shGetSel(this)">받기</button></div></div>
+  <div class="sh" id="shpv" hidden><div class="shb" onclick="pvClose()"></div><div class="shp" role="dialog" aria-label="미리보기"><div class="shh"><b>미리보기</b><button class="x" onclick="pvClose()">닫기</button></div><div id="pvin"></div></div></div>`+tabs('share')}
+function shGo(x){Object.assign(SHS,x);history.replaceState(null,'',mk('share',{z:SHS.z,t:SHS.t,u:SHS.u}));shDraw()}
+function shOn(sel,key,val){document.querySelectorAll(sel).forEach(b=>{const on=b.dataset[key]===val;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')})}
+function shDraw(){const L=$('shlist');if(!L)return;shOn('#shz .ch','z',SHS.z);shOn('#sht .stab','t',SHS.t);shOn('#shu .ch','cu',SHS.u);
+  document.querySelectorAll('#sht .stab').forEach(b=>{b.querySelector('.shc').textContent=String(D.cases.filter(c=>shIn(c,SHS.z,b.dataset.t,SHS.u)).length)});
+  const R=shList();put(L,R.length?R.map(shRow).join(''):`<div class="msg0" id="shnone">이 조건의 사례가 아직 없습니다</div>`);shBar()}
+function shRow(c){const on=SHS.sel.includes(c.id),g=GOT&&GOT[c.id],bn=(c.bd||[]).filter(k=>D.bd[k]).map(k=>D.bd[k].t2||D.bd[k].title);
+  return `<div class="sr${on?' on':''}" data-case="${A(c.id)}"><button class="sel" aria-label="고르기" aria-pressed="${on?'true':'false'}" onclick="shPick(this)">${on?'✓':''}</button><button class="sb" onclick="pvOpen(this)"><div class="srs">${E(c.res)}</div><div class="srt">${E(c.title)}</div><div class="srm">${E([c.cust,c.dept].filter(Boolean).join(' · '))}</div>${bn.length?`<div class="srb">BD · ${E(bn.join(' · '))}</div>`:''}${g?`<span class="gotb">받음 ${E(shDate(g))}</span>`:''}</button></div>`}
+function shBar(msg){const b=$('shbar');if(!b)return;const n=SHS.sel.length;b.hidden=!n;$('shnum').textContent='사례 '+n+'건 · BD '+shBds(SHS.sel).length+'장';
+  if(msg!=null){const m=$('shmsg');m.className='fbm'+(msg.bad?' bad':msg.ok?' ok':'');m.textContent=msg.t||''}}
+function shPick(el){const id=el.closest('.sr').dataset.case,i=SHS.sel.indexOf(id),mx=(D.share&&D.share.max)||5;
+  if(i>=0)SHS.sel.splice(i,1);else if(SHS.sel.length>=mx){shBar({bad:1,t:'한 번에 '+mx+'건까지 받을 수 있습니다'});return}else SHS.sel.push(id);
+  const g=$('shget');if(g&&!SHBUSY){g.__files=null;g.__rec=null;g.textContent='받기'}
+  shDraw();shBar({t:''})}
+function gotLoad(){return srv('atkgotmy',{}).then(r=>{if(r&&r.ok===1){GOT=r.got||{};if($('shlist'))shDraw()}},()=>{})}
+function ciGet(c){const k=c.img.fid;if(CIC.has(k))return CIC.get(k);
+  const pr=srv('atkci',{f:k}).then(r=>{if(r&&r.err==='no_file')throw new Error(SH_STALE);if(!r||r.ok!==1||!Array.isArray(r.items)||r.items.length!==c.img.n)throw new Error(r&&r.err?r.err:'이미지 없음');
+    return r.items.map(x=>{const b=new Blob([u8of(x.b64)],{type:x.mime||'image/png'});return{p:x.p,b,u:URL.createObjectURL(b)}})});
+  CIC.set(k,pr);pr.catch(()=>{if(CIC.get(k)===pr)CIC.delete(k)});return pr}
+function pvOpen(el){const id=el.closest('.sr').dataset.case,c=caseOf(id);if(!c)return;SHOPEN=id;const bks=shBds([id]);
+  put($('pvin'),`<div class="pvt">${E(c.title)}</div><div class="pvimg" id="pvimg"><div class="msg0">불러오는 중…</div></div>${bks.length?`<div class="sec">함께 받는 BD</div><div class="pvimg" id="pvbd">${bks.map(k=>`<figure><img alt="" data-k="${A(k)}"><figcaption>${E(D.bd[k].title)}</figcaption></figure>`).join('')}</div>`:''}<button class="go" id="pvget" data-id="${A(id)}" onclick="shGetOne(this)">받기</button><div class="fbm" id="pvmsg"></div>`);
+  $('shpv').hidden=false;document.body.style.overflow='hidden';pvFill(c)}
+function pvFill(c){const id=c.id;ciGet(c).then(list=>{if(SHOPEN===id&&$('pvimg'))put($('pvimg'),list.map(x=>`<img alt="" data-p="${x.p}" src="${A(x.u)}">`).join(''))},
+  e=>{if(SHOPEN===id&&$('pvimg'))put($('pvimg'),`<div class="err" id="pverr">사례 이미지를 받지 못했습니다(${E(e&&e.message||'')}). <button class="btn" onclick="pvFill(caseOf('${A(id)}'))">다시</button></div>`)});
+  document.querySelectorAll('#pvbd img[data-k]').forEach(im=>bdImg(im.dataset.k,1).then(u=>{if(SHOPEN===id)im.src=u},()=>{}))}
+function pvClose(){const s=$('shpv');if(s)s.hidden=true;SHOPEN='';document.body.style.overflow=''}
+function shErr(what,e){return new Error(what+'을(를) 받지 못했습니다'+(e&&e.message?' — '+e.message:''))}
+function shGetSel(el){shGet(SHS.sel.slice(),el,$('shmsg'))}
+function shGetOne(el){shGet([el.dataset.id],el,$('pvmsg'))}
+async function shGet(ids,el,m){if(el.disabled||SHBUSY||!ids.length)return;
+  if(el.__rec&&el.__rec.sig===ids.join(','))return shRec(ids,el,m,el.__rec.how);
+  if(el.__files&&el.__files.sig===ids.join(',')){const fs=el.__files.f;el.__files=null;return shOut(fs,ids,el,m)}
+  const L=ids.map(caseOf).filter(c=>c&&c.img),bks=shBds(ids),tot=L.reduce((a,c)=>a+c.img.n,0)+bks.reduce((a,k)=>a+(D.bd[k].pages||1),0);let done=0;
+  SHBUSY=1;el.disabled=true;const show=()=>{el.textContent=(window.__atkRetrying?'다시 받는 중 ':'받는 중 ')+done+'/'+tot};el.__show=show;el.setAttribute('data-busy','1');show();m.className='fbm';m.textContent='';
+  const files=[];
+  try{for(const c of L){let list;try{list=await ciGet(c)}catch(e){throw shErr('사례 이미지('+c.title+')',e)}
+      list.forEach(x=>{files.push(new File([x.b],'앱시톡_사례_'+c.id+'_'+x.p+'.png',{type:'image/png'}));done++;show()})}
+    for(const k of bks){const b=D.bd[k],n=b.pages||1;for(let p=1;p<=n;p++){let blob;try{const u=await bdImg(k,p);const rs=await fetch(u);if(!rs.ok)throw new Error('HTTP '+rs.status);blob=await rs.blob()}catch(e){throw shErr('BD 그림('+(b.title||k)+')',e)}
+      files.push(new File([blob],(b.file||k)+(n>1?'_'+p:'')+'.png',{type:'image/png'}));done++;show()}}}
+  catch(e){SHBUSY=0;el.disabled=false;el.removeAttribute('data-busy');el.__show=null;el.textContent='다시';m.className='fbm bad';m.textContent=e.message||'받지 못했습니다';return}
+  SHBUSY=0;el.disabled=false;el.removeAttribute('data-busy');el.__show=null;
+  if(navigator.userActivation&&!navigator.userActivation.isActive){el.__files={sig:ids.join(','),f:files};el.textContent='눌러서 보내기';m.className='fbm';m.textContent='파일 '+files.length+'개를 다 받았습니다. 한 번 더 눌러 주세요';return}
+  return shOut(files,ids,el,m)}
+async function shOut(files,ids,el,m){let how='';
+  try{if(navigator.canShare&&navigator.share&&navigator.canShare({files})){await navigator.share({files});how='share'}
+    else{files.forEach((f,i)=>setTimeout(()=>dlSave(URL.createObjectURL(f),f.name),i*300));how='save'}}
+  catch(e){if(e&&e.name==='AbortError'){el.textContent='받기';m.className='fbm';m.textContent='보내기를 취소했습니다';return}
+    el.textContent='다시';m.className='fbm bad';m.textContent='파일을 보내지 못했습니다'+(e&&e.message?' — '+e.message:'');return}
+  return shRec(ids,el,m,how,files.length)}
+async function shRec(ids,el,m,how,nf){const sig=ids.join(',');if(el.__sig!==sig){el.__sig=sig;el.__rid=newRid()}
+  const done=how==='share'?'보냈습니다':'파일 '+(nf||'')+'개를 저장했습니다';el.disabled=true;m.className='fbm';m.textContent=done+' · 받음 기록 중…';let r=null,e=null;
+  try{r=await srv('atkgot',{rid:el.__rid,cs:sig,bd:shBds(ids).join(',')})}catch(x){e=x}
+  el.disabled=false;
+  if(r&&r.ok===1){el.__sig=null;el.__rec=null;el.textContent='받기';GOT=r.got||GOT||{};SHS.sel=SHS.sel.filter(x=>!ids.includes(x));
+    m.className='fbm ok';m.textContent=done+' · 받음으로 표시했습니다';const keep={c:m.className,t:m.textContent};shDraw();const m2=$(m.id);if(m2){m2.className=keep.c;m2.textContent=keep.t}if($('shbar')&&m.id!=='shmsg')shBar();return}
+  if(r&&r.ok===0)el.__sig=null;el.__rec={sig,how};el.textContent='기록 다시';m.className='fbm bad';m.textContent=done+'. 받음 기록은 남기지 못했습니다('+errMsg(r,e)+') — [기록 다시]를 눌러 주세요'}
+
 function render(){
   if(!D)return;const r=route(),app=$('app');VB=null;document.body.style.overflow='';vidStopAll();
   document.title=D.meta.title;
@@ -1058,13 +1165,14 @@ function render(){
   else if(r.v==='pm'){PMOPEN=r.p.get('id')||PMOPEN;put(app,vpm());if(ME.can){if(PMD&&PMD.ok===1)pmDraw();pmLoad()}}
   else if(r.v==='learn'){put(app,vlearn());learnAfter()}
   else if(r.v==='stat'){put(app,vstat());if(canStat())stShow()}
+  else if(r.v==='share'){SHOPEN='';put(app,vshare());if(canShare()){shDraw();gotLoad();homeAfter()}}   // homeAfter = 탭 배지(내 질문·PM·신청) — 지부장 처음 화면이 여기여도 신청 배지가 처음 화면과 같게
   else if(r.v==='apply'){APOPEN=r.p.get('id')||APOPEN;APMSG=null;put(app,vapply());if(isAppr()){if(APD&&APD.ok===1)apDraw();apLoad()}}
   else{put(app,vhome());homeAfter()}
   window.scrollTo(0,0)}
 if(!location.hash)history.replaceState(null,'','#home');
 /* 시작 — 미등록 계정(atk 열람 거절 중 '미등록')이면 사용 신청 화면으로. 네트워크 오류는 아래 안내, 토큰 만료·없음은 adapter가 계정 확인으로 보낸다 */
 function boot(){D=null;
-  loadData().then(o=>{D=o.d;ME=meOf(o);AP=null;APRE=0;SYN=(D.syn||[]).map(([p,f,v])=>[new RegExp(p,f),v]);STOP=new RegExp(D.stop||'$^','g');index();render();wmDraw();meAfter();
+  loadData().then(o=>{D=o.d;ME=meOf(o);AP=null;APRE=0;SYN=(D.syn||[]).map(([p,f,v])=>[new RegExp(p,f),v]);STOP=new RegExp(D.stop||'$^','g');index();if(!shareFirst())render();wmDraw();meAfter();
     try{vidKeep(Object.values(D.vid||{}).map(v=>v.fid))}catch(e){}})
   .catch(e=>{if(e&&e.pledge){pledgeScreen(e.pv);return}if(e&&e.apply){applyBoot();return}if(e&&e.gate)return;const a=$('app');a.textContent='';const d=document.createElement('div');d.className='msg0';d.textContent='자료를 불러오지 못했습니다 ('+(e&&e.message||'')+'). '+LOAD_HELP;a.appendChild(d)})}
 boot();
