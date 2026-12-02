@@ -384,7 +384,7 @@ details.lm.tf[open]>summary::after{content:"접기 ▴";content:"접기 ▴"/""}
    atkrec = 추천 기록(GET JSONP) rid · ks(보여 준 사례 id 'c12' 형식을 쉼표로, 앞에서부터 최대 10개 — 하나라도 형식이 틀리면 bad_req) · ctx(고른 조건 라벨 80자) → {ok:1}. 화면이 같은 조건은 세션에 1번만 부르고, 실패는 조용히 넘긴다. */
 const LOAD_HELP='새로고침해도 같으면 담당자에게 알려 주세요.';
 let WHO_T='계정 확인 중';
-function whoText(){return WHO_T}
+function whoText(){return D&&ME&&(ME.name||ME.who)?(ME.name||ME.who):WHO_T}   // 12-02 라이브 결함 고침: 자료가 있으면(보관본으로 먼저 그릴 때 포함) 그 계정 이름 — atk 응답 전 '계정 확인 중'이 남지 않게(loadData의 WHO_T와 같은 값: name, 없으면 who)
 function devBar(){return ''}
 let _atkN=0;window.__atkRetrying=0;
 /* v79(11-28): 열람권한에 없는 계정이 atk를 부르면 서버는 열람 거절(reason not_allowed — 허용목록 없음)을 준다 → 사용 신청 화면.
@@ -1259,6 +1259,7 @@ function boot(){D=null;SNAPON=0;snapNote(0);const bn=++BOOTN;let fin=0,meOn=0;co
     if(!(was&&JSON.stringify(o)===JSON.stringify(SNAPO))){   // 보관본과 다르면(또는 보관본 없이 처음이면) 새 자료로 그림
       const keep=was&&SNAPO&&o.who===SNAPO.who&&roleKey(o.role)===roleKey(SNAPO.role)?{wm:ME.wm,dir:ME.dir,kind:ME.kind}:null;
       dataUse(o,keep);if(was)render();else if(!shareFirst())render();wmDraw()}
+    document.querySelectorAll('#app .hd .who').forEach(x=>{x.textContent=whoText()});   // 12-02 라이브 결함 고침: 같아서 다시 그리지 않아도 머리 이름 자리만 새 값으로
     SNAPO=o;me1();snapMe();
     try{vidKeep(Object.values(D.vid||{}).map(v=>v.fid))}catch(e){}try{imgStKeep(shStKeys())}catch(e){}})
   .catch(e=>{if(bn!==BOOTN)return;fin=1;
