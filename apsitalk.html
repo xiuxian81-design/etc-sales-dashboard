@@ -506,6 +506,9 @@ const isBoss=()=>ME.role==='본부장';   // 본부장만인 판정(지금 화�
    '질문하기'(#home?f=q)는 질문 칸만 · 기본 돌아갈 곳 #share. 예전 주소 #rec·#case·#bd는 그대로 열린다(들어가는 길만 숨김). true로 바꾸면 v9 이전 모양 그대로(검증은 두 쪽 다) */
 const FIND_ON=false;
 const HOME=()=>FIND_ON?'#home':'#share';
+/* v11(12-08, 규격 §7-5) 신청 구분 스위치 — false = 사용 신청은 한올 MR 폼만(구분 칩 없음, 명단이 비면 준비 중 글만) · 통계는 MR만. 이미 들어온 신청의 대기·거절 화면과 승인, [신청] 탭, 브로슈어 신청은 그대로.
+   서버 v86 ATK_CSO_APPLY와 짝. true = v10과 같음(검증은 두 쪽 다) */
+const CSO_ON=false;
 const canShare=()=>true;   // v9(12-02 박본님 '사례보내기 기능은 모두에게 오픈') — 자료를 받은 계정이면 누구나(서버 v84도 atk와 같은 조건). 처음 화면이 사례 보내기인 것은 지부장만(shareFirst)
 const canStat=()=>ME.role==='본부장'||ME.role==='마케팅팀장'||ME.role==='지부장';   // v82(11-29 저녁 박본님): 통계 탭·화면 = 본부장·마케팅팀장·지부장(서버 atkstat ATK_STAT_ROLES와 같음 — 셋 다 같은 전체 화면)
 /* 이 화면이 열려 있는 동안만(저장소에 남기지 않음): asks 질문 기록 · pick 처음 화면에서 고른 조건 · rec 보낸 추천 기록(같은 조건 1번) · fbN 사례별 남긴 결과 수 · mailAt 사례별 메일 보낸 시각(30초 다시 못 누름) */
@@ -866,11 +869,12 @@ function apView(){const st=AP.st,mr=AP.kind==='mr';   // v81: MR 신청이면 '�
   if(st==='wait')return apScreen(`<div class="wrap" id="apwait"><div class="cd">${mr?`<p class="tx" id="apwt">신청이 접수되었습니다. 확인 뒤 열어 드립니다.</p><p class="tx sm">${AP.at?`신청 시각 ${U(AP.at)} · `:''}확인되면 [다시 확인]을 누르거나 앱시톡을 다시 열면 바로 쓸 수 있습니다.</p>`:`<p class="tx" id="apwt">신청이 접수되었습니다. 담당 지부장(${U(AP.dir)}) 승인을 기다리는 중입니다.</p><p class="tx sm">${AP.at?`신청 시각 ${U(AP.at)} · `:''}승인되면 [다시 확인]을 누르거나 앱시톡을 다시 열면 바로 쓸 수 있습니다.</p>`}<button class="go" id="aprechk" onclick="apRecheck(this)">다시 확인</button><div class="fbm" id="apmsg"></div></div></div>`);
   if(st==='rejected'&&!APRE)return apScreen(`<div class="wrap" id="aprej"><div class="cd"><p class="tx" id="aprt">${mr?'신청이 승인되지 않았습니다. 본사에 문의해 주세요.':'신청이 승인되지 않았습니다. 담당 지부장에게 문의해 주세요.'}</p><button class="go" id="apagain" onclick="APRE=1;apView()">다시 신청</button></div></div>`);
   if(st==='approved')return apScreen(`<div class="wrap" id="apok"><div class="cd"><p class="tx">승인되었습니다. 반영까지 몇 분 걸릴 수 있습니다.</p><button class="go" id="aprechk" onclick="APTRY=0;applyBoot()">다시 확인</button></div></div>`);
+  if(!CSO_ON){if(!apMR())return apScreen(`<div class="wrap" id="apnone"><div class="cd"><p class="tx" id="apnt">MR 신청은 아직 준비 중입니다.</p></div></div>`);APK='mr'}   // v11: CSO 폼 없음 — 명단이 비면 서버 no_roster와 같은 글만
   if(!apMR())APK='cso';
   apScreen(apForm());if(apKindMR())apSel()}
 function apForm(){const mr=apKindMR();
   return `<div class="wrap" id="apform" data-kind="${mr?'mr':'cso'}"><div class="hero" id="aphero"><b>앱시톡은 승인된 분만 사용할 수 있습니다.</b><small>${mr?'아래를 적어 신청하면 소속 확인 뒤 바로 쓸 수 있습니다.':'아래를 적어 신청하면 담당 지부장 승인 뒤 바로 쓸 수 있습니다.'}</small></div>
-  <div class="cd">${apMR()?`<div class="fl">구분</div><div class="chips" id="apkind"><button class="ch${mr?'':' on'}" id="ap_k_cso" aria-pressed="${mr?'false':'true'}" onclick="apKind('cso')">CSO 업체</button><button class="ch${mr?' on':''}" id="ap_k_mr" aria-pressed="${mr?'true':'false'}" onclick="apKind('mr')">한올 MR</button></div>`:''}
+  <div class="cd">${CSO_ON&&apMR()?`<div class="fl">구분</div><div class="chips" id="apkind"><button class="ch${mr?'':' on'}" id="ap_k_cso" aria-pressed="${mr?'false':'true'}" onclick="apKind('cso')">CSO 업체</button><button class="ch${mr?' on':''}" id="ap_k_mr" aria-pressed="${mr?'true':'false'}" onclick="apKind('mr')">한올 MR</button></div>`:''}
   <div class="fl">구글 계정</div><div class="ro" id="apwho">${U(AP.who||'')}</div><div class="hint">이 구글 계정으로 등록됩니다</div>
   ${mr?`<label class="fl" for="ap_biz">소속 사업부</label><select class="ln" id="ap_biz" onchange="apBiz()"></select>
   <label class="fl" for="ap_office">소속 사무소</label><select class="ln" id="ap_office" disabled></select>
@@ -942,7 +946,7 @@ function meAfter(){Promise.resolve().then(()=>meLoad()).then(r=>{if(!r||r.ok!==1
   if(isMR())document.querySelectorAll('.brq,.vwb,[data-go="brq"]').forEach(x=>x.remove());   // v81: MR 계정 = 브로슈어 신청 카드 없음(서버도 atkbrochure no_role)
   const t=$('brto');if(t)t.textContent='받는 사람: '+brTo()},()=>{})}
 /* 이용 서약(업체 계정만 — 서버가 서약 전이면 {ok:0,err:'pledge',pv}) */
-const PLEDGE=['앱시톡의 사례·답·BD·학습 자료는 본인 업무 학습을 위해서만 사용합니다.','화면과 영상을 의료인·일반인에게 보여주거나, 캡처·녹화·전달·게시하지 않습니다. 의사에게 드릴 자료는 인쇄 브로슈어로 신청합니다.','화면에는 본인 계정이 표시되며, 열람 기록이 남습니다.','위 내용을 지키지 않으면 사용이 중지될 수 있습니다.'];
+const PLEDGE=['앱시톡의 사례·답·BD·학습 자료는 본인 업무 학습을 위해서만 사용합니다.','화면과 영상을 의료인·일반인에게 보여주거나, 캡처·녹화·전달·게시하지 않습니다. [받기]·[공유]로 받은 자료는 사내에서만 공유합니다. 의사에게 드릴 자료는 인쇄 브로슈어로 신청합니다.','화면에는 본인 계정이 표시되며, 열람 기록이 남습니다.','위 내용을 지키지 않으면 사용이 중지될 수 있습니다.'];
 function pledgeBlock(id){return `<div class="plg" id="${id}_box"><div class="fl">이용 서약</div><ol>${PLEDGE.map(x=>`<li>${x}</li>`).join('')}</ol><button class="agb" id="${id}" role="checkbox" aria-checked="false" onclick="apAgree(this)"><span class="bx"></span><span>위 이용 서약을 지키겠습니다(필수)</span></button></div>`}
 let PV='';
 function pledgeScreen(pv){PV=String(pv||'');apScreen(`<div class="wrap" id="plgw"><div class="hero" id="plghero"><b>앱시톡 이용 서약</b><small>앱시톡 자료는 본인 학습용입니다. 처음 한 번 동의하면 바로 이어서 쓸 수 있습니다.</small></div><div class="cd">${pledgeBlock('pl_ok')}<button class="go" id="plgo" onclick="pledgeSend(this)">동의하고 시작</button><div class="fbm" id="plmsg"></div></div></div>`)}
@@ -1082,9 +1086,9 @@ const stN=v=>{v=Number(v);return Number.isFinite(v)&&v>0?Math.round(v):0};
 const stPct=(a,b)=>stN(b)>0?Math.round(stN(a)*100/stN(b))+'%':'—';
 const stKey=()=>STS.p+'|'+STS.o;
 function vstat(){if(!canStat())return head(1)+`<div class="wrap"><div class="msg0" id="nost">통계를 볼 수 있는 계정이 아닙니다.</div></div>`+tabs('stat');
-  const q=route().p,o=parseInt(q.get('o')||'0',10);STS.k=q.get('k')==='cso'?'cso':'mr';STS.p=q.get('p')==='m'?'m':'w';STS.o=o>=0&&o<=12?o:0;
+  const q=route().p,o=parseInt(q.get('o')||'0',10);STS.k=CSO_ON&&q.get('k')==='cso'?'cso':'mr';STS.p=q.get('p')==='m'?'m':'w';STS.o=o>=0&&o<=12?o:0;
   return head(1)+`<div class="wrap" id="stat"><div class="cd" id="sttop">
-  <div class="chips" id="stk"><button class="ch" data-k="mr" onclick="stGo({k:'mr'})">MR</button><button class="ch" data-k="cso" onclick="stGo({k:'cso'})">CSO</button></div>
+  <div class="chips" id="stk"><button class="ch" data-k="mr" onclick="stGo({k:'mr'})">MR</button>${CSO_ON?`<button class="ch" data-k="cso" onclick="stGo({k:'cso'})">CSO</button>`:''}</div>
   <div class="chips" id="stp" style="margin-top:8px"><button class="ch" data-p="w" onclick="stGo({p:'w',o:0})">주</button><button class="ch" data-p="m" onclick="stGo({p:'m',o:0})">월</button></div>
   <div class="row stpr"><button class="btn" id="stprev" onclick="stGo({o:STS.o+1})">← 이전</button><span class="stper" id="stper"></span><button class="btn" id="stnext" onclick="stGo({o:STS.o-1})">다음 →</button></div></div>
   <div id="stbody"><div class="msg0">불러오는 중…</div></div></div>`+tabs('stat')}
