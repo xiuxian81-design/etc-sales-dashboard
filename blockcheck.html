@@ -767,7 +767,7 @@ function hairCard(e){
   const ub=hairUpBox(e);if(ub)el.querySelector('.ft').after(ub);
   const q=s=>el.querySelector(s);
   if(h.ok){q('[data-hcard]').onclick=ev=>copy(hairText(e),ev.target);if(rt)q('[data-hreply]').onclick=ev=>copy(rt,ev.target);if(!no)q('[data-hmemo]').onclick=ev=>copy(h.memo,ev.target)}
-  else q('[data-hretry]').onclick=async ev=>{ev.target.disabled=true;ev.target.textContent='조회 중…';const g=await hairGet([e.b]);e.res=hairOne(e,g.get(e.b));const c=hairCard(e);el.replaceWith(c);e.el=c;hairRecord([e])};
+  else q('[data-hretry]').onclick=async ev=>{ev.target.disabled=true;ev.target.textContent='조회 중…';const g=await hairGet([e.b]);e.raw=g.get(e.b);e.res=hairOne(e,e.raw);const c=hairCard(e);el.replaceWith(c);e.el=c;hairRecord([e])};
   return el;
 }
 /* ── 시트에 올리기(v88, 기준 v3 §6 — 박본님 12-10: 블럭조회 뒤 업무포털에 다시 들어가지 않게) ──
@@ -836,18 +836,30 @@ function hairRecord(es){try{
 }catch(err){}}
 async function hairRun1(hs,sum,logv,tok){
   const st=$('#st1'),base=st.textContent,line=document.createElement('div');line.className='hsum';line.textContent=`탈모 ${hs.length}처 사이트 조회 중…`;sum.prepend(line);
+  HAIR_LAST={hs,line,tok};
   const got=await hairGet(hs.map(e=>e.b),(i,n)=>{if(tok===HAIR_T1)line.textContent=`탈모 사이트 조회 중… ${i}/${n}처`});
   if(tok!==HAIR_T1)return;   // 그사이 다시 조회함
-  hs.forEach(e=>{e.res=hairOne(e,got.get(e.b));const c=hairCard(e);if(e.el)e.el.replaceWith(c);e.el=c});
+  hs.forEach(e=>{e.raw=got.get(e.b);e.res=hairOne(e,e.raw);const c=hairCard(e);if(e.el)e.el.replaceWith(c);e.el=c});
   line.textContent=hs.length>1?hairSum(hs):'';if(hs.length<2)line.remove();
   if(hs.length>1){const b=document.createElement('button');b.className='sm';b.textContent='탈모 카드 전체 복사';b.onclick=()=>copy(hs.map(hairText).join('\n\n'),b);sum.appendChild(b)}
   st.textContent=base;
   logUse('hd',logv.concat(hs.filter(e=>!e.hosp).map(e=>HAIR_LOGV[e.res.verdict]||'확인필요')));
   hairRecord(hs);
 }
+// [탈모 12-11] 조회한 뒤 신청 업체·지부장 칸을 고치면 마지막 직접 조회의 탈모 카드만 다시 판정(사이트 재조회·로그 없음). 곧바로 '조회'를 누르면 run1이 예약을 지워 한 번만 그림
+let HAIR_LAST=null,HAIR_RJ=0;
+function hairRejudge(){
+  HAIR_RJ=0;const L=HAIR_LAST;if(!L||L.tok!==HAIR_T1||!$('#q').value.trim())return;
+  const cso=$('#qc').value.trim(),mgr=$('#qm').value.trim();
+  if(L.hs.every(e=>e.cso===cso&&e.mgr===mgr))return;   // 바뀐 것 없음
+  L.hs.forEach(e=>{e.cso=cso;e.mgr=mgr;if(!e.el||!e.raw)return;e.res=hairOne(e,e.raw);const c=hairCard(e);e.el.replaceWith(c);e.el=c});   // 조회 중이면 값만 바꿔 두고 끝날 때 반영
+  if(L.hs.length>1&&L.line.isConnected&&L.hs.every(e=>e.res))L.line.textContent=hairSum(L.hs);
+}
+const hairRejudgeSoon=()=>{clearTimeout(HAIR_RJ);HAIR_RJ=setTimeout(hairRejudge,300)};
 const ORDER=[['가능','ok'],['가능(협의필요)','warn'],['협의필요','warn'],['불가','no'],['확인필요','chk'],['품목 입력 필요','chk']];
 function run1(){
   if(!D)return;
+  clearTimeout(HAIR_RJ);HAIR_RJ=0;HAIR_LAST=null;
   const q=$('#q').value.trim(),out=$('#cards'),sum=$('#out1');
   out.innerHTML='';sum.innerHTML='';sum.hidden=true;
   if(!q){$('#st1').textContent='';return}
@@ -1171,7 +1183,7 @@ const acI=acBind($('#qi'),$('#aci'),acItems,x=>{const el=$('#qi'),{j}=acTok();el
 $('#qi').addEventListener('keydown',e=>{if(acI(e))return;if(e.key==='Enter'&&!e.isComposing){e.preventDefault();run1()}});
 const hairShow=()=>{$('#hcw').hidden=!(hairHas($('#q').value)||hairHas($('#qi').value))};   // [탈모] 탈모 단어를 적으면 '신청 업체' 칸이 나타난다
 $('#q').addEventListener('input',hairShow);$('#qi').addEventListener('input',hairShow);
-$('#qc').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();run1()}});
+['#qc','#qm'].forEach(s=>{$(s).addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();run1()}});$(s).addEventListener('change',hairRejudgeSoon)});
 $('#go').onclick=run1;
 $('#clear').onclick=()=>{$('#q').value='';run1();hairShow();$('#q').focus()};
 $('#q').addEventListener('keydown',e=>{if(acQ(e))return;if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();run1()}});
