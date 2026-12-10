@@ -58,6 +58,8 @@ button.chip.on{border-color:currentColor}
 .hnote{margin:0;padding:8px 14px 8px 32px;border-bottom:1px solid var(--gray2);background:#f8f3ee;color:#7a4a21;font-size:13px}   /* [탈모 12-10] 알림엔 지부장 이름이 들어간다 — 갈색(사람 이름에 빨강 금지) */
 .hsm{margin:0;padding:6px 14px;font-size:12px;color:var(--gray3)}   /* [탈모 12-10] 신청 지부장 미지정·비대면 고정 문구 */
 .hit{margin:0;padding:6px 14px 6px 30px;font-size:13px;line-height:1.6}.hit .pill{font-size:11px;padding:1px 7px}   /* [탈모 v2] 품목별 판정 줄 */
+.hnow{border-collapse:collapse;font-size:12px;margin:2px 0}.hnow th,.hnow td{border:1px solid var(--gray2);padding:2px 6px;text-align:left}.hnow td.n{text-align:right;min-width:0;white-space:nowrap}@media (max-width:480px){dl.hnowdl{grid-template-columns:1fr;gap:3px 0}.hnow th,.hnow td{padding:2px 4px}}.hbase{color:#7a4a21}   /* [탈모 v3] 탈모 품목별 현재 실적 표 */
+.hup{padding:6px 14px;border-top:1px dashed var(--gray2);display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}.hupl{margin:8px 0;font-size:13px}   /* [탈모 v88] 시트에 올리기 */
 .hph{margin:0;padding-left:20px}.hph li{margin:2px 0}.hph .hint a{color:var(--blue)}
 .hsum{font-size:14px;font-weight:700;color:var(--gray5);width:100%}
 .card.hair .ch{background:#f7f4fb}
@@ -110,7 +112,7 @@ details.rules ul{padding-left:18px;margin:6px 0 0}
   <section id="pn-one" class="box">
     <div class="acw"><textarea id="q" placeholder="사업자번호 또는 거래처명 (예: 135-95-27413)&#10;병원은 품목을 같은 줄에 적어도 됩니다 (예: 214-91-09457 노르믹스 / 참포도나무병원 앱시토)&#10;CSO 문의 메일·카톡을 통째로 붙여넣어도 사업자번호를 모두 찾아 조회합니다."></textarea><div class="ac" id="acq" role="listbox" hidden></div></div>
     <div class="acw"><input id="qi" class="qi" placeholder="품목 — 병원은 필수 (예: 노르믹스, 앱시토 40mg) · 줄마다 적은 품목이 있으면 그 품목 우선"><div class="ac" id="aci" role="listbox" hidden></div></div>
-    <div id="hcw" hidden><input id="qc" class="qi" placeholder="신청 업체 — 탈모 (선택, CSO 업체명) · 안 적으면 기존 업체 여부만 알림"></div>
+    <div id="hcw" hidden><input id="qc" class="qi" placeholder="신청 업체 — 탈모 (선택, CSO 업체명) · 안 적으면 기존 업체 여부만 알림"><input id="qm" class="qi" style="margin-top:6px" placeholder="신청 지부장 — 시트에 올릴 때만 (지부장 계정은 비워 두면 본인 이름)"></div>
     <div class="row"><button class="pri" id="go" disabled>조회</button><button id="clear">지우기</button><span class="status" id="st1"></span></div>
   </section>
   <div id="out1" class="chips" hidden></div>
@@ -151,7 +153,7 @@ details.rules ul{padding-left:18px;margin:6px 0 0}
     <ul>
       <li><b>로컬</b> (채널매핑 담당 부서 기준) — 다른 CSO 코드 있음 → 불가 / 한올 담당자(영업부·MS팀 등) 있음 → 불가 / 대웅 담당자(DW·DA·DB·폴라리스)만 → <b>협의필요</b> / 영업기획팀·영업관리팀만 담당(비활성처) → 가능 / 담당 없음(비거래처) → 가능</li>
       <li><b>병원</b> (품목을 함께 입력) — 그 품목의 최근 6개월 매출(DW·HA병원) 있음 → 불가 / <b>PRM 블럭신청 후 6개월 이내(신규 블럭 유예)</b> → 매출이 안 보여도 불가(OCS 2개월 지연) / <b>CRM(일일보고) 진행 중</b>: DC접수 이상 업체가 있으면 불가 / <b>110대 병원</b>은 DC접수 전 복수오픈 3곳 미만이면 가능(협의필요)·3곳이면 불가 / 110대가 아닌 병원은 진행 중 업체가 있으면 불가(복수오픈 없음) / 그 외 매출 없음 → 가능. 단 MS팀·한올영업부·대웅영업부가 담당하거나 다른 CSO 코드·6개월 지난 PRM 신청이 있으면 <b>가능(협의필요)</b>. 품목을 안 적으면 '품목 입력 필요'와 품목별 목록을 보여 줍니다.</li>
-      <li><b>탈모</b>(품목에 '탈모' 또는 헤어그로·아다모·판그로·미녹필) — 탈모 블럭 사이트 값으로 판정합니다(기준 v2 품목 비교). 신청 품목 = 적은 탈모 품목(이름 없이 '탈모'만 적으면 4품목 전부). 거래처 단위 먼저: 영업부 단독 코드 → 불가 / 250m 안 지정할 약국 없음 → 불가(월 500정 이상 약국뿐 = 증빙 필요, 모두 다른 블럭 지정 = 지부장 확인). 그다음 신청 품목마다 같은 품목의 기존 처방을 봅니다: 없음 → 승인(다른 탈모 품목이 나와도 무관) / 다른 CSO 업체 → 불가 / 신청 업체 본인 → 승인(성장 조건) / 영업부 월 10만 원 이하 → 승인(성장 조건), 초과 → 협의 / MS 업체가 처방 중인데 신청 업체를 안 적음 → 업체 확인. 품목 판정이 섞이면 '품목별'. 성장 조건 = 수수료는 기준점 대비 늘어난 분만 · 성장 계획(MBO) 받기 · 3개월 안에 20만 원 이상 성장 없으면 블럭 회수·수수료 미지급. 문전약국 = 250m 안 최대 3처(같은 건물 → 탈모 처방 나오는 약국 가까운 순 → 처방 없는 약국 가까운 순, 폐업·상시 저가·다른 블럭 지정·월 500정 이상 제외), 기준점 = 고른 약국의 신청 품목별 직전 6개월 월평균 수량 합(승인·협의 품목만, 조회일 기준 — 확정 기준점은 신청 때 사이트 저장값). 불가·증빙 필요·지부장 확인 거래처와 불가 품목은 문전약국·기준점·결재의견을 보여 주지 않습니다. 병원은 기존 병원 판정이 우선이고 탈모 카드는 참고입니다. 비대면 진료처는 탈모 품목 거래 대상이 아닙니다(필터로는 가리지 못해 안내만). 사이트 조회가 실패하면 탈모 카드만 '조회 실패'로 나오고 다른 판정은 그대로입니다.</li>
+      <li><b>탈모</b>(품목에 '탈모' 또는 헤어그로·아다모·판그로·미녹필) — 탈모 블럭 사이트 값으로 판정합니다(기준 v3). 신청 품목 = 적은 탈모 품목(이름 없이 '탈모'만 적으면 4품목 전부, 판그로액은 영업부 전용이라 신청하면 그 품목 불가). 거래처 단위 먼저: 영업부 단독 코드 → 불가 / 250m 안 지정할 약국 없음(남은 약국이 모두 다른 블럭 지정이어도) → 불가. 그다음 신청 품목마다 같은 품목의 기존 처방을 봅니다: 없음 → 승인 / 신청 업체 본인 → 승인(기준점 없음) / 영업부 담당자 → 금액과 상관없이 승인 + 기준점(그 거래처 영업부 담당자의 직전 6개월 월평균 — 수수료는 기준점보다 늘어난 만큼만, <b>신청 업체에 반드시 알리고 진행</b> = '승인 — 업체 소통 필수') / 다른 CSO 업체 → 불가 / MS 업체가 처방 중인데 신청 업체를 안 적음 → 업체 확인. 품목 판정이 섞이면 '품목별'. 카드에는 신청 품목과 상관없이 그 거래처의 탈모 품목별 현재 실적(누가·직전 6개월 월평균 수량·금액)을 보여 줍니다. 문전약국 = 250m 안 최대 3처(같은 건물 → 탈모 처방 나오는 약국 가까운 순 → 처방 없는 약국 가까운 순, 폐업·다른 블럭 지정 제외(품목이 달라도), 상시 저가 약국은 헤어그로 신청에서만 제외). 고른 약국의 탈모 수량은 참고입니다(기준점 아님). 불가 거래처와 불가 품목은 문전약국·기준점·결재의견을 보여 주지 않습니다. 병원은 기존 병원 판정이 우선이고 탈모 카드는 참고입니다. 비대면 진료처는 탈모 품목 거래 대상이 아닙니다(필터로는 가리지 못해 안내만). 사이트 조회가 실패하면 탈모 카드만 '조회 실패'로 나오고 다른 판정은 그대로입니다.</li>
       <li><b>품목</b>은 한올 약가표 품목만 판정합니다. 약가표에 없는 품목은 조회되지 않습니다.</li>
       <li><b>알파본디</b>는 알파본연질캡슐 처방이 나오는 곳이면 카니발이라 병원·로컬 모두 불가입니다.</li>
       <li><b>엘리가드</b>는 영업부 단독판매 품목이라 병원·로컬 모두 무조건 불가입니다.</li>
@@ -271,7 +273,7 @@ const TWO_NOTE='승인 후 3개월간 처방이 없으면 블록이 오픈됩니
 const twoNote=r=>r.cso.length?' '+TWO_NOTE:'';   // CSO 코드가 없는 로컬은 첫 코드라 2코드 안내를 붙이지 않는다(박본님 11-03 '일반 가능 문구')
 const R2={'가능':1,'가능(협의필요)':2,'협의필요':3,'불가':4};
 const SOLE='영업부 단독판매 품목';const isSole=i=>D.items[i][1].includes('엘리가드');   // 엘리가드 = 병원·로컬 모두 무조건 불가(11-06 박본님)
-/* ── 펙수프라잔 그룹사 교차판매 기준(11-19 박본님 — 영업기획 최두현 판정 자료, 빌더 D.F) ──
+/* ── 펙수프라잔 그룹사 교차판매 기준(11-19 박본님 — 판정 자료, 빌더 D.F) ──
    D.F[사업자번호] = [펙수클루 월평균, 위캡 월평균, 대웅제약 전체 월평균, 대웅바이오 전체 월평균, 종합 S|D|X|Q, 대웅 구분]. D.F에 없는 번호 = 대웅제약·대웅바이오 거래 없음(빈곳).
    카드·카드 내용 복사·엑셀에 현황을 보이고, 앱시토(ACTT) 판정에는 더 나쁜 쪽으로 반영: X 자율경쟁 불가(대웅 우선) → 불가 / D 대웅 방어처·Q 110대 병상 규모 확인
    ·블록(교차블럭 L[2]) 대웅단독(11-19 박본님 '대웅과 협의 후 진입') → 가능이면 협의 / S 기준 미만·빈곳 → 그대로.
@@ -509,15 +511,18 @@ function copy(t,btn){
   };
   try{navigator.clipboard.writeText(t).then(done,fb)}catch(e){fb()}
 }
-/* HAIR-JUDGE-START — 탈모 거래처 필터링 기준 v2(2026-12-10 박본님: 신청 품목과 기존 처방 품목 비교) 페이지 구현.
-   정본 = ♡클로드 CSO블럭배정\블럭조회\탈모필터링\기준_v2.md, 기준 구현 = 같은 폴더 ref_judge.py(judge·pick_pharmacies) — 이 블록은 그 함수와 같은 결과를 내야 한다(대조 시험 = _workspace\v87_탈모조회\parity\).
-   입력 j = 서버가 추려 준 탈모 사이트 응답(evalItems는 탈모 줄만). 상시 저가 약국 표시(low)는 서버가 붙인다(약국 코드 명단은 공개 저장소에 두지 않음).
-   값을 바꿀 때는 아래 HAIR_CFG·HAIR_FAM만 — ref_judge.py의 같은 상수(HA_HAIR_WON·GROW_*·FAM_PREFIX)와 함께. 박본님께 여쭌 올리 해석 3건(품목 묶음·10만 원 = 신청 품목 기준·20만 = 월 실적)이 바뀌면 여기 */
-const HAIR_CFG={RADIUS_M:250,MAX_PHARM:3,BIG_QTY:500,HA_HAIR_WON:100000,GROW_MONTHS:3,GROW_WON:200000};
+/* HAIR-JUDGE-START — 탈모 거래처 필터링 기준 v3(12-10 오전 미팅: 영업부 실적 = 금액 무관 승인 + 기준점·업체 소통 필수) 페이지 구현.
+   정본 = ♡클로드 CSO블럭배정\블럭조회\탈모필터링\기준_v3.md, 기준 구현 = 같은 폴더 ref_judge.py(judge·pick_pharmacies) — 이 블록은 그 함수와 같은 결과를 내야 한다(대조 시험 = _workspace\v88_탈모조회\parity\).
+   입력 j = 서버가 추려 준 탈모 사이트 응답(evalItems는 탈모 줄만). 상시 저가 약국 표시(low)는 서버가 붙이고, 뺄지는 신청 품목(헤어그로)으로 여기서 정한다(약국 코드 명단은 공개 저장소에 두지 않음).
+   값을 바꿀 때는 아래 HAIR_CFG·HAIR_FAM만 — ref_judge.py의 같은 상수(RADIUS_M·MAX_PHARM·LOW_ITEM·FAM_PREFIX·BASE_NOTE)와 함께 */
+const HAIR_CFG={RADIUS_M:250,MAX_PHARM:3,LOW_ITEM:'헤어그로'};   // v3에서 없앤 것: 500정 약국 제외('증빙 필요')·영업부 10만 원 문턱('협의')·3개월 20만 원 회수 조건
 const HAIR_FAM=[['HHGT','헤어그로'],['DUTT','아다모'],['DTRC','아다모'],['PGRC001','판그로액'],['PGRC','판그로'],['MNFT','미녹필'],['HFTT','피나스테리드5mg']];   // 품목 코드 앞자리 → 품목 묶음(ref_judge FAM_PREFIX) — 앞에서부터 맞춤, 긴 코드(PGRC001 판그로액)가 짧은 코드(PGRC 판그로캡슐)보다 먼저
-const HAIR_HA_ONLY=['판그로액'];   // 영업부만 파는 품목(박본님 12-10) — MS 신청 품목이 아니라 신청하면 그 품목은 불가(ref HA_ONLY)
+const HAIR_HA_ONLY=['판그로액'];   // 영업부만 파는 품목 — MS 신청 품목이 아니라 신청하면 그 품목은 불가(ref HA_ONLY)
 const hairHaOnlyWhy=it=>`${it}은 영업부만 판매 — MS 신청 품목 아님`;   // ref HA_ONLY_WHY
-const HAIR_GROW_NOTE=`이미 처방이 나오는 품목 — 수수료는 기준점 대비 늘어난 분만 · 성장 계획(MBO) 받기 · ${HAIR_CFG.GROW_MONTHS}개월 안에 ${Math.floor(HAIR_CFG.GROW_WON/10000)}만 원 이상 성장 없으면 블럭 회수·수수료 미지급`;   // 박본님 12-10
+const HAIR_BASE_NOTE='기준점 발생 — 수수료는 기준점(영업부 직전 6개월 평균 수량)보다 늘어난 만큼만 · 신청 업체에 반드시 알리고 진행';   // ref BASE_NOTE
+const HAIR_HAP_WHY='영업부 평가 약국',HAIR_MO_WHY='다른 의원 맵핑 약국';   // ref HA_PHARM_WHY·MAP_OTHER_WHY — 맵핑 판정(mt: own·this·other)은 서버가 사이트 matchedHairInfo로 해서 내려 준다(맵핑된 의원 이름·번호는 안 옴)
+const HAIR_HA_EXC_NOTE='문전약국이 영업부 평가 약국뿐 — 예외로 지정하고 그 약국의 영업부 실적을 이 거래처의 기준점으로 반영';   // ref HA_EXC_NOTE(12-10 저녁)
+const HAIR_ROUGH_FB='화면의 기준점은 어림값 — 정확한 기준점(실제 정 수)은 확인 필요';   // 서버 응답(rough, ref ROUGH_NOTE — 사람 이름이 있어 공개 소스에 두지 않음)이 없을 때만   // ref HA_PHARM_WHY — 의약사업부가 약국 코드로 탈모 평가실적을 받는 약국 = 문전약국 지정 불가(12-10 오후). 명단은 서버(D)만 갖고 약국마다 hap:1을 붙여 준다(공개 저장소에 사업자번호를 두지 않음)
 const HAIR_ITEMS=['헤어그로','아다모','판그로','미녹필'];   // 신청 품목(탈모 4품목) — '탈모'만 적으면 4품목 전부
 const hairNz=s=>String(s||'').replace(/주식회사|\(주\)|㈜|\s/g,'');
 const hairPyRound=x=>{x=Number(x)||0;const f=Math.floor(x),d=x-f;return d>0.5?f+1:d<0.5?f:(f%2===0?f:f+1)};   // 파이썬 round(짝수 반올림)와 같게
@@ -536,13 +541,14 @@ function hairSameCso(a,b){a=hairNz(a);b=hairNz(b);if(!a||!b)return false;if(a===
   if(a.length!==b.length)return false;let n=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])n++;return n<=1}   // 시트의 한 글자 오타 흡수
 const hairSalesOffice=o=>!!o&&o.startsWith('HA_')&&!/MS팀|영업기획|영업관리/.test(o);   // 한올 영업부 사무소 — MS팀·영업기획·영업관리 제외
 const hairOff=o=>String(o).replace(/HA_/g,'');
-function hairPick(j){
+function hairPick(j,reqItems){
+  const lowOn=(reqItems&&reqItems.length?reqItems:[HAIR_CFG.LOW_ITEM]).includes(HAIR_CFG.LOW_ITEM);   // 상시 저가 약국은 신청 품목에 헤어그로가 있을 때만 뺀다(v3)
   const near=(j.nearbyPharmacies||[]).map(p=>({name:p.name||'',biz:String(p.bizNo||'').replace(/\D/g,''),pb:p.pb||'',addr:String(p.addr||'').replace(/\s/g,''),
-    d:p.distM==null?null:p.distM,q:p.avg6TQty||0,won:p.avg6Tot||0,low:!!p.low,other:!!p.isMsMatchedBlocked&&!p.isDesignated,
-    hi:(p.hairItems||[]).map(x=>[x.rxCode||'',x.avg6Qty||0])}));   // hi = 약국의 품목별 6개월 평균 수량
+    d:p.distM==null?null:p.distM,q:p.avg6TQty||0,won:p.avg6Tot||0,low:!!p.low,hq:p.hapq&&typeof p.hapq==='object'?p.hapq:null,mt:p.mt||'',other:!!p.isMsMatchedBlocked&&!p.isDesignated,
+    hi:(p.hairItems||[]).map(x=>[x.rxCode||'',x.avg6Qty||0]),src:p}));   // hi = 약국의 품목별 6개월 평균 수량 · src = 시트 줄 채우기용 원래 칸
   const g=p=>p.d===0?0:(p.q>0?1:2);
   const order=near.slice().sort((a,b)=>(g(a)-g(b))||((a.d===0?-a.q:a.d)-(b.d===0?-b.q:b.d))||(b.q-a.q));   // 같은 건물(0m) 처방 많은 순 → 처방 나오는 약국 가까운 순 → 처방 없는 약국 가까운 순
-  const cand=[],excl=[],seen=new Set();
+  const cand=[],excl=[],hap=[],seen=new Set();
   for(const p of order){
     if(p.d==null||p.d>HAIR_CFG.RADIUS_M)continue;
     const keys=[p.biz,p.pb,p.addr+'|'+String(p.d)].filter(k=>k&&k!=='|None');
@@ -550,14 +556,16 @@ function hairPick(j){
     keys.forEach(k=>seen.add(k));
     let why=null;
     if(p.name.includes('폐업'))why='폐업';
-    else if(p.low)why='상시 저가 약국';
-    else if(p.other)why='다른 블럭 지정 약국';
-    else if(p.q>=HAIR_CFG.BIG_QTY)why=`월 ${hairInt(p.q)}정(500정 이상) — 신규 처방 증빙 시 인정`;
+    else if(p.hq||p.mt==='own'){why=HAIR_HAP_WHY;hap.push(p)}   // 우선순위 = 폐업 → 영업부 평가 약국(명단 또는 약국 코드 맵핑) → 다른 의원 맵핑 → 상시 저가 → 다른 블럭(ref _pick)
+    else if(p.mt==='other')why=HAIR_MO_WHY;   // 다른 의원에 맵핑된 약국 — 예외 없음(12-10 저녁)
+    else if(lowOn&&p.low)why='상시 저가 약국';
+    else if(p.other)why='다른 블럭 지정 약국';   // 품목이 달라도 중복 지정 불가(v3)
     if(why)excl.push({name:p.name,d:p.d,q:p.q,why});else cand.push(p);
   }
-  return {rec:cand.slice(0,HAIR_CFG.MAX_PHARM),cand,excl};
+  return {rec:cand.slice(0,HAIR_CFG.MAX_PHARM),cand,excl,hap};
 }
-/* 반환: verdict(거래처 종합: 승인·협의·불가·품목별·업체 확인·증빙 필요·지부장 확인) · items(신청 품목별 {item,verdict,cond,reason,baseline}) · rec · excl · baseline · memo … */
+/* 반환: verdict(거래처 종합: 승인·협의·불가·품목별·업체 확인) · talk(기준점 붙은 승인 품목 있음 → 업체 소통 필수) ·
+   items(신청 품목별 {item,verdict,cond,reason,baseline,base_won,pharm_qty}) · rec · excl · baseline · memo · now(이 거래처의 탈모 품목 현재 실적 전부) */
 function hairJudge(j,reqMgr,reqCso,reqItems){
   reqMgr=reqMgr||'';reqCso=reqCso||'';
   reqItems=(reqItems&&reqItems.length?reqItems:HAIR_ITEMS).filter(i=>HAIR_ITEMS.includes(i)||HAIR_HA_ONLY.includes(i));if(!reqItems.length)reqItems=HAIR_ITEMS;
@@ -571,38 +579,47 @@ function hairJudge(j,reqMgr,reqCso,reqItems){
   const haMgr=(hairSalesOffice(chOffice)?chMgr:h.haManager)||'';
   const dwOnly=!!h.dwOffice&&!haOffice&&!hasMs;
   // 이 거래처에서 지금 나오는 탈모 품목(월평균 금액 > 0만 — 반품으로 음수인 줄은 뺀다)
-  const ev=(j.evalItems||[]).filter(x=>x.isHair&&(x.avgM||0)>0).map(x=>({f:hairFam(x.itemCode),ms:x.source==='HAMS',cso:x.csoName||'',won:x.avgM||0,office:x.office||'',mgr:x.manager||''}));
-  const {rec,excl}=hairPick(j);
+  const ev=(j.evalItems||[]).filter(x=>x.isHair&&(x.avgM||0)>0).map(x=>({f:hairFam(x.itemCode),ms:x.source==='HAMS',cso:x.csoName||'',won:x.avgM||0,qty:x.avgMQty||0,office:x.office||'',mgr:x.manager||''}));
+  let {rec,excl,hap}=hairPick(j,reqItems);
+  const haExc=!rec.length&&hap.length>0;   // 지정할 약국이 영업부 평가 약국뿐 → 예외로 지정, 그 약국의 영업부 실적(실제 정 수)이 기준점(ref ha_exc)
+  if(haExc){rec=hap.slice(0,HAIR_CFG.MAX_PHARM);const ns=new Set(rec.map(p=>p.name));excl=excl.filter(e=>!(e.why===HAIR_HAP_WHY&&ns.has(e.name)))}
   const notes=[],items=[];let verdict=null,reason=null;
   if(haOffice&&!hasMs){verdict='불가';reason=`영업부 단독 담당(${hairOff(haOffice)} ${haMgr}) — 진입 불가`}   // 1) 영업부 단독 코드(품목 무관)
-  if(verdict===null&&!rec.length){   // 2) 약국
-    const big=excl.filter(e=>e.why.includes('500정')),other=excl.filter(e=>e.why==='다른 블럭 지정 약국');
-    if(big.length){verdict='증빙 필요';reason='250m 안에 월 500정 이상 약국뿐 — 이 의원의 신규 처방 증빙이 오면 인정'}
-    else if(other.length){verdict='지부장 확인';reason='250m 안 약국이 모두 다른 블럭에 지정됨'}
-    else{verdict='불가';reason='250m 안에 지정할 수 있는 약국 없음'}
+  if(verdict===null&&!rec.length){   // 2) 약국 — 남는 약국이 없으면 불가(v3: 증빙 필요·지부장 확인 없음)
+    verdict='불가';
+    const other=excl.some(e=>e.why==='다른 블럭 지정 약국'),mo=excl.filter(e=>e.why===HAIR_MO_WHY);
+    reason=other?'250m 안 약국이 모두 다른 블럭에 지정됨 — 약국 중복 지정 불가(기존 처방을 대체할 만큼 큰 건만 본부장 예외)'
+      :mo.length?`250m 안에 지정할 수 있는 약국 없음 — 다른 의원에 맵핑된 약국(${mo.map(e=>e.name).join('·')})은 지정 불가`:'250m 안에 지정할 수 있는 약국 없음';
   }
   if(verdict===null){   // 3) 신청 품목과 기존 처방 품목 비교
     for(const it of reqItems){
-      if(HAIR_HA_ONLY.includes(it)){items.push({item:it,verdict:'불가',cond:false,reason:hairHaOnlyWhy(it),baseline:0});continue}
-      const rows=ev.filter(x=>x.f===it),msRows=rows.filter(x=>x.ms);
-      const haWon=hairPySum(rows.filter(x=>!x.ms).map(x=>x.won));
+      if(HAIR_HA_ONLY.includes(it)){items.push({item:it,verdict:'불가',cond:false,reason:hairHaOnlyWhy(it),baseline:0,base_won:0,pharm_qty:0});continue}
+      const rows=ev.filter(x=>x.f===it),msRows=rows.filter(x=>x.ms),haRows=rows.filter(x=>!x.ms);
+      const haWon=hairPySum(haRows.map(x=>x.won)),haQty=hairPySum(haRows.map(x=>x.qty));
       const others=reqCso?msRows.filter(x=>!hairSameCso(reqCso,x.cso)):[];
       const ownWon=reqCso?hairPySum(msRows.filter(x=>hairSameCso(reqCso,x.cso)).map(x=>x.won)):0;
-      const base=hairPySum(rec.flatMap(p=>p.hi.filter(([c])=>hairFam(c)===it).map(([,q])=>q)));
+      const pharmQty=hairPySum(rec.flatMap(p=>p.hi.filter(([c])=>hairFam(c)===it).map(([,q])=>q)));   // 고른 약국의 그 품목 수량(참고 — 기준점 아님)
       const names=a=>[...new Set(a.map(x=>x.cso))].sort().join(', ');
-      let v,r,cond=false;
-      if(msRows.length&&!reqCso){v='업체 확인';r=`기존 업체(${names(msRows)})가 ${it} 처방 중 — 그 업체의 신청이면 승인(성장 조건), 다른 업체면 불가`}
+      let v,r,cond=false,base=0,baseWon=0;
+      const phBase=haExc?rec.reduce((s,p)=>s+((p.hq&&p.hq[it])||0),0):0,phUnknown=haExc&&rec.some(p=>!p.hq);   // 예외 지정 약국의 영업부 실적(실제 정 수) — 명단에 없으면(사이트 맵핑만) 수량 확인 필요
+      if(msRows.length&&!reqCso){v='업체 확인';r=`기존 업체(${names(msRows)})가 ${it} 처방 중 — 그 업체의 신청이면 승인(기존 인정처, 기준점 없음), 다른 업체면 불가`}
       else if(others.length){v='불가';r=`기존 업체(${names(others)})가 ${it} 처방 중(월 ${hairWon(hairPySum(others.map(x=>x.won)))}원)`}
-      else if(haWon>HAIR_CFG.HA_HAIR_WON){v='협의';cond=true;r=`영업부(${hairOff(haOffice)} ${haMgr})가 ${it} 처방 중, 월 ${hairWon(haWon)}원(10만 원 초과) — 기준점 잡고 수수료 기준 협의`}
-      else if(dwOnly){v='협의';r=`대웅 담당(${h.dwOffice} ${h.dwManager||''})`}   // 대웅 단독 — 올리 기본값(박본님 미결)
-      else if(haWon>0||ownWon>0){v='승인';cond=true;
-        r=[haWon>0?`영업부가 ${it} 처방 중, 월 ${hairWon(haWon)}원(10만 원 이하)`:'',ownWon>0?`신청 업체 본인이 ${it} 처방 중, 월 ${hairWon(ownWon)}원`:''].filter(Boolean).join(' · ')}
+      else if(dwOnly){v='협의';r=`대웅 담당(${h.dwOffice} ${h.dwManager||''})`}   // 대웅 단독 — 올리 기본값
+      else if(haWon>0||phBase>0||phUnknown){   // 영업부가 같은 품목 실적을 받고 있음(의원) 또는 예외 지정 약국의 영업부 실적 = 금액 무관 승인 + 기준점
+        v='승인';cond=true;base=phUnknown?0:hairPyRound(haQty)+phBase;baseWon=hairPyRound(haWon);
+        const ps=[];
+        if(haWon>0){const who=[hairOff(haOffice),haMgr].filter(Boolean).join(' ')||[hairOff(haRows[0].office),haRows[0].mgr].filter(Boolean).join(' ');ps.push(`영업부${who?`(${who})`:''}가 ${it} 처방 중`)}
+        if(phBase>0||phUnknown)ps.push(`문전약국이 영업부 평가 약국(${rec.map(p=>p.name).join('·')})뿐 — 그 약국의 영업부 ${it} 실적${phBase>0?` 월 ${phBase}정`:''} 반영`);
+        r=`${ps.join(' · ')} — 기준점 ${base>0?`월 ${base}정`:'수량 확인 필요'}${haWon>0?`(월 ${hairWon(haWon)}원)`:''} · 업체 소통 필수`;   // 기준점은 수량, 금액은 참고(12-10 오후)
+        if(ownWon>0)r+=` · 신청 업체 본인 실적 월 ${hairWon(ownWon)}원(기존 인정)`;
+      }
+      else if(ownWon>0){v='승인';r=`신청 업체 본인이 ${it} 처방 중(월 ${hairWon(ownWon)}원) — 기존 인정처, 기준점 없음`}
       else{v='승인';r=`${it} 기존 처방 없음`}
-      items.push({item:it,verdict:v,cond,reason:r,baseline:base});
+      items.push({item:it,verdict:v,cond,reason:r,baseline:base,base_won:baseWon,pharm_qty:pharmQty});
     }
     const vs=new Set(items.map(x=>x.verdict));
     verdict=vs.size===1?[...vs][0]:'품목별';
-    reason=items.length===1?items[0].reason:items.map(x=>`${x.item} ${x.verdict}${x.cond&&x.verdict==='승인'?'(성장 조건)':''}`).join(' / ');
+    reason=items.length===1?items[0].reason:items.map(x=>`${x.item} ${x.verdict}${x.cond&&x.verdict==='승인'?'(기준점)':''}`).join(' / ');
   }
   const ok=items.filter(x=>x.verdict==='승인'||x.verdict==='협의');
   if(ok.length){   // 알림
@@ -610,16 +627,21 @@ function hairJudge(j,reqMgr,reqCso,reqItems){
     if(reqMgr){   // 다른 지부장 코드 — 채널매핑 담당이 MS팀이면 그 지부장 기준(12-10 실증)
       if(chOffice.includes('MS팀')&&chMgr){if(chMgr!==reqMgr)notes.push(`다른 MS 지부장(${chMgr}) 코드 — 알리고 진행`)}
       else if(msMgrs.length&&!msMgrs.includes(reqMgr))notes.push(`다른 MS 지부장(${msMgrs.join(', ')}) 코드 — 알리고 진행`)}
-    if(ok.some(x=>x.cond))notes.push(HAIR_GROW_NOTE);
+    if(haExc)notes.push(HAIR_HA_EXC_NOTE);
+    if(ok.some(x=>x.cond)){notes.push(HAIR_BASE_NOTE);notes.push(j.rough||HAIR_ROUGH_FB)}   // 어림값 알림(12-10 저녁) — 글은 서버가 준다
     rec.forEach(p=>{if(!p.biz)notes.push(`${p.name} 사업자번호 없음 — 비즈노에서 확인`)});
     if(rec.length&&rec.every(p=>p.q===0))notes.push('추천 약국 모두 탈모 처방 없음(신규 약국 — 단가계약 필요)');
   }
+  const talk=ok.some(x=>x.cond);
   const baseline=hairPySum(ok.map(x=>x.baseline));
-  const memo=rec.length&&ok.length?`문전약국 ${rec.map(p=>`${p.name}(${hairInt(p.d)}m)`).join('·')} / 기준점 ${ok.map(x=>`${x.item} 월 ${hairInt(x.baseline)}정`).join('·')}(직전 6개월 평균)`:'';
-  return {verdict,reason,notes,items,
+  let memo='';
+  if(rec.length&&ok.length){const bs=ok.filter(x=>x.cond);
+    memo=`문전약국 ${rec.map(p=>`${p.name}(${hairInt(p.d)}m)`).join('·')}${haExc?'(영업부 평가 약국 — 예외 지정)':''} / ${bs.length?'기준점 '+bs.map(x=>x.baseline>0?`${x.item} 월 ${hairInt(x.baseline)}정`:`${x.item} 수량 확인 필요`).join('·')+'(영업부 직전 6개월 평균 수량)':'기준점 없음'}`}   // 결재의견·비고엔 금액 없음
+  return {verdict,reason,talk,ha_exc:!!(haExc&&ok.length),notes,items,
     rec:rec.map(p=>{const fs=[...new Set(p.hi.map(([c])=>hairFam(c)))].sort(),it={};fs.forEach(f=>{it[f]=hairPySum(p.hi.filter(([c])=>hairFam(c)===f).map(([,q])=>q))});
-      return {name:p.name,d:p.d,q:p.q,biz:p.biz,pb:p.pb,items:it}}),
-    excl,baseline,memo,csos,ms_mgrs:msMgrs,now:ev.map(x=>({item:x.f,who:x.ms?x.cso:'영업부',won:hairPyRound(x.won)}))};
+      return {name:p.name,d:p.d,q:p.q,won:p.won,biz:p.biz,pb:p.pb,ha:!!haExc,items:it}}),
+    excl,baseline,memo,csos,ms_mgrs:msMgrs,now:ev.map(x=>({item:x.f,who:x.ms?x.cso:'영업부',won:hairPyRound(x.won),qty:hairPyRound(x.qty)})),
+    _rec:rec,_rough:ok.some(x=>x.cond)?(j.rough||HAIR_ROUGH_FB):''};   // _rec = 시트 줄 채우기용 · _rough = 시트 비고용 어림값 알림(대조 시험에서는 뺀다)
 }
 /* 신청 품목 읽기 — 적은 탈모 품목 이름 그대로(4품목 순서), 이름 없이 '탈모'만이면 4품목 전부(판그로액은 안 들어감, 기준 v2 §0).
    '판그로액'(띄어 쓴 '판그로 액'·'5%' 붙은 꼴 포함)을 먼저 떼어 판그로액으로 잡고, 남은 글자에서 4품목을 찾는다 — '판그로캡슐'·'판그로' = 판그로 */
@@ -638,30 +660,38 @@ const hairHas=s=>HAIR_RE.test(String(s||''));
 const hairStrip=s=>hairNormLiq(s).replace(HAIR_TOK,' ').replace(/\s+/g,' ').trim();   // 탈모 단어를 뺀 나머지 품목(로컬의 다른 품목 판정용)
 const hairItemsTxt=s=>String(s||'').replace(/탈모(?:약|군)?/g,','+HAIR_ITEMS.join(',')+',');   // 병원 품목 판정에선 '탈모' = 탈모 4품목
 const hairLW=t=>{const w=t?itemIdx(t):null;return w&&w.every(x=>x.idx.length)?w:null};
-const HAIR_V=[['승인','바로 승인','ok'],['협의','협의','warn'],['품목별','품목별','warn'],['업체 확인','업체 확인','warn'],['증빙 필요','증빙 필요','warn'],['지부장 확인','지부장 확인','warn'],['불가','불가','no'],['다시 확인','다시 확인','chk'],['조회 실패','조회 실패','chk']];   // 기준 v2: 품목별(신청 품목 판정이 섞임)·업체 확인(MS 업체가 같은 품목 처방 중인데 신청 업체 미입력)
+const HAIR_V=[['승인','바로 승인','ok'],['협의','협의','warn'],['품목별','품목별','warn'],['업체 확인','업체 확인','warn'],['불가','불가','no'],['다시 확인','다시 확인','chk'],['조회 실패','조회 실패','chk']];   // 기준 v3: 증빙 필요·지부장 확인 없음 · 품목별(신청 품목 판정이 섞임)·업체 확인(MS 업체가 같은 품목 처방 중인데 신청 업체 미입력)
+const HAIR_TALK='승인 — 업체 소통 필수';   // 승인인데 기준점이 붙은 품목이 있음(talk) — 신청 업체에 기준점을 알리고 진행(기준 v3 §0-7)
+const hairVL=h=>h&&h.verdict==='승인'&&h.talk?HAIR_TALK:hairLab(h&&h.verdict);   // 카드·엑셀·복사 글의 판정 이름
 const hairLab=v=>(HAIR_V.find(x=>x[0]===v)||[0,v])[1];
 const hairCls=v=>(HAIR_V.find(x=>x[0]===v)||[0,0,'chk'])[2];
-const HAIR_LOGV={'승인':'가능','협의':'협의','품목별':'협의','업체 확인':'협의','증빙 필요':'협의','지부장 확인':'협의','불가':'불가'};   // 블럭조회로그 분포 칸(가능·협의필요·불가·확인필요)
-const HAIR_CHUNK=10,HAIR_CACHE=new Map(),HAIR_RECD=new Set();let HAIR_WHO='',HAIR_DIR=0,HAIR_T1=0,HAIR_T2=0;   // HAIR_DIR = 조회한 계정이 지부장 역할(D가 돌려줌) — 그때만 계정 이름을 신청 지부장으로 쓴다
+const HAIR_LOGV={'승인':'가능','협의':'협의','품목별':'협의','업체 확인':'협의','불가':'불가'};   // 블럭조회로그 분포 칸(가능·협의필요·불가·확인필요)
+const HAIR_CHUNK=10,HAIR_CACHE=new Map(),HAIR_RECD=new Set();let HAIR_WHO='',HAIR_NF='',HAIR_DIR=0,HAIR_T1=0,HAIR_T2=0;   // HAIR_DIR = 조회한 계정이 지부장 역할(D가 돌려줌) — 그때만 계정 이름을 신청 지부장으로 쓴다
 const HAIR_REMOTE='비대면 진료처는 탈모 품목 거래 대상이 아닙니다.';   // 기준 §1 순서 1 — 필터로 못 가려 고정 문구로만(박본님 12-10)
-/* 불가·증빙 필요·지부장 확인 거래처는 문전약국·기준점·결재의견을(제외 약국은 불가만 — 증빙 필요·지부장 확인은 어느 약국 증빙·어느 약국이 다른 블럭인지 보여야 해서 남김, 12-10), 불가 품목은 그 기준점을 화면·복사·엑셀·기록에서 비운다(그대로 신청하는 일을 막으려고 — 기준 v2 §3). 판정 함수 반환은 그대로 */
-const HAIR_HIDE=['불가','증빙 필요','지부장 확인'];
+/* 불가 거래처는 문전약국·기준점·결재의견·제외 약국을, 불가 품목은 그 기준점을 화면·복사·엑셀·시트 줄에서 비운다(그대로 신청하는 일을 막으려고 — 기준 v3 §4). 판정 함수 반환은 그대로 */
+const HAIR_HIDE=['불가'];
 const hairOkV=v=>v==='승인'||v==='협의';
-const hairVis=h=>!h?h:HAIR_HIDE.includes(h.verdict)?Object.assign({},h,{rec:[],excl:h.verdict==='불가'?[]:h.excl,baseline:0,memo:'',items:(h.items||[]).map(x=>Object.assign({},x,{baseline:0}))})
-  :Object.assign({},h,{items:(h.items||[]).map(x=>hairOkV(x.verdict)?x:Object.assign({},x,{baseline:0}))});
-const hairItLab=x=>x.verdict+(x.cond&&x.verdict==='승인'?'(성장 조건)':'');
-const hairBase=h=>(h.items||[]).filter(x=>hairOkV(x.verdict)).map(x=>`${x.item} 월 ${hairComma(hairInt(x.baseline))}정`).join(' · ');   // 기준점 = 승인·협의 품목별
+const hairVis=h=>!h?h:HAIR_HIDE.includes(h.verdict)?Object.assign({},h,{rec:[],_rec:[],excl:[],baseline:0,memo:'',talk:false,items:(h.items||[]).map(x=>Object.assign({},x,{baseline:0,base_won:0,cond:false}))})
+  :Object.assign({},h,{items:(h.items||[]).map(x=>hairOkV(x.verdict)?x:Object.assign({},x,{baseline:0,base_won:0,cond:false}))});
+const hairItLab=x=>x.verdict+(x.cond&&x.verdict==='승인'?'(기준점)':'');
+const hairBq=x=>x.baseline>0?`${x.item} 월 ${hairComma(hairInt(x.baseline))}정`:`${x.item} 수량 확인 필요`;   // 기준점 = 수량(12-10 오후) — 사이트 수량이 비면 '수량 확인 필요'
+const hairB1=x=>x.base_won>0?`${hairBq(x)}(금액 참고 월 ${hairWon(x.base_won)}원)`:hairBq(x);   // 예외 지정 약국 실적만이면 금액 없음(정 수 명단)
+const hairBase=h=>{const b=(h.items||[]).filter(x=>hairOkV(x.verdict)&&x.cond);return b.length?b.map(hairB1).join(' · '):'기준점 없음'};   // 기준점 = 영업부 실적이 있는 승인 품목만(거래처의 영업부 직전 6개월 평균 — 고른 약국과 무관, 기준 v3 §3)
 const hairWhy=h=>(h.items||[]).length>1?h.items.map(x=>`${x.item} ${hairItLab(x)}: ${x.reason}`).join(' / '):h.reason;   // 엑셀·기록 사유 — 여러 품목이면 품목별 사유까지
 
 const hairMgr=s=>String(s||'').replace(/MS팀/g,'').replace(/\s+/g,'');
 const hairBiz=b=>b&&b.length===10?fmtBiz(b):(b||'');
-const hairQ=q=>q>0?`월 ${hairComma(hairInt(q))}정`:'처방 없음';
+const hairQ=q=>q>0?`약국 수량(참고) 월 ${hairComma(hairInt(q))}정`:'처방 없음';   // 고른 약국의 탈모 수량은 참고 — 기준점 아님(기준 v3 §4)
 const hairPi=(p,h)=>{const t=(h&&h.items||[]).filter(x=>hairOkV(x.verdict)&&p.items&&p.items[x.item]>0).map(x=>`${x.item} ${hairComma(hairInt(p.items[x.item]))}`);
   HAIR_HA_ONLY.forEach(f=>{if(p.items&&p.items[f]>0)t.push(`${f} ${hairComma(hairInt(p.items[f]))}(영업부 전용)`)});return t.length?`(${t.join('·')})`:''};   // 판그로액은 판그로에 합치지 않고 따로
-const hairPh=(p,h)=>`${p.name} ${hairInt(p.d)}m · ${hairQ(p.q)}${hairPi(p,h)}${p.biz?'':'(사업자번호 없음 — 비즈노 확인)'}`;
-const hairEx=e=>`${e.name} ${hairInt(e.d)}m(${String(e.why).replace('(500정 이상)','')})`;
-const hairSum=hs=>{const c={};hs.forEach(e=>{const v=e.res?e.res.verdict:'';c[v]=(c[v]||0)+1});const ref=hs.filter(e=>e.hosp&&e.res).length;
-  return HAIR_V.slice(0,8).map(([v,l])=>`${l} ${c[v]||0}`).join(' · ')+(c['조회 실패']?` · 조회 실패 ${c['조회 실패']}`:'')+(ref?` (그중 병원 ${ref}처는 참고 — 병원 판정 우선)`:'')};
+const hairPh=(p,h)=>`${p.name} ${hairInt(p.d)}m · ${hairQ(p.q)}${hairPi(p,h)}${p.ha?' · 영업부 평가 약국(예외 지정)':''}${p.biz?'':'(사업자번호 없음 — 비즈노 확인)'}`;
+const hairEx=e=>`${e.name} ${hairInt(e.d)}m(${e.why})`;
+/* 탈모 품목별 현재 실적 — 신청 품목과 무관하게 이 거래처의 now 전부(품목 × 누가 × 직전 6개월 월평균 수량·금액, 박본님 12-10). 기준점이 된 줄(승인 품목의 영업부 줄)은 '기준점' 표시 */
+const hairNowB=(h,x)=>x.who==='영업부'&&(h.items||[]).some(y=>y.item===x.item&&y.cond&&hairOkV(y.verdict));
+const hairNowTxt=h=>(h.now||[]).length?h.now.map(x=>`${x.item} ${x.who} 월 ${hairComma(x.qty)}정·${hairComma(x.won)}원${hairNowB(h,x)?'(기준점)':''}`).join(' · '):'탈모 품목 실적 없음';
+const hairNowHtml=h=>(h.now||[]).length?`<table class="hnow"><tr><th>품목</th><th>누가</th><th>월평균 수량</th><th>월평균 금액</th></tr>${h.now.map(x=>`<tr><td>${esc(x.item)}</td><td>${esc(x.who)}</td><td class="n">${hairComma(x.qty)}정</td><td class="n">${hairComma(x.won)}원${hairNowB(h,x)?' <b class="hbase">기준점</b>':''}</td></tr>`).join('')}</table>`:'탈모 품목 실적 없음';
+const hairSum=hs=>{const c={};hs.forEach(e=>{const v=e.res?e.res.verdict:'';c[v]=(c[v]||0)+1});const ref=hs.filter(e=>e.hosp&&e.res).length,tk=hs.filter(e=>e.res&&e.res.verdict==='승인'&&e.res.talk).length;
+  return HAIR_V.slice(0,6).map(([v,l])=>`${l} ${c[v]||0}`+(v==='승인'&&tk?`(그중 업체 소통 필수 ${tk})`:'')).join(' · ')+(c['조회 실패']?` · 조회 실패 ${c['조회 실패']}`:'')+(ref?` (그중 병원 ${ref}처는 참고 — 병원 판정 우선)`:'')};
 /* 입력 줄에서 거래처 이름 — 탈모·품목 단어가 아닌 첫 단어(사업자번호로 조회한 사이트 이름과 앞 3글자 대조, 없으면 대조 안 함) */
 const hairName=t=>hairNormLiq(t).split(/\s+/).map(x=>x.replace(/[,·\/]+$/,'')).find(x=>x&&!hairHas(x)&&!hairLW(x)&&!STRENGTH.test(nkey(x)))||'';
 function hairJsonp(list){return new Promise(res=>{
@@ -676,6 +706,7 @@ async function hairGet(bizs,prog){   // → Map(사업자번호 → {c:200,j} | 
     const part=need.slice(i,i+HAIR_CHUNK);if(prog)prog(k,need.length);
     const r=await hairJsonp(part);
     if(r&&r.who)HAIR_WHO=r.who;
+    if(r&&r.nf)HAIR_NF=r.nf;   // 조회 안 되는 신규 거래처 안내(서버 글 — 공개 소스에 사람 이름을 두지 않음)
     if(r&&r.ok)HAIR_DIR=r.dir?1:0;
     part.forEach(b=>{const x=r&&r.ok&&r.r?r.r[b]:{c:0,err:(r&&(r.err||r.reason))||'응답 없음'};if(x&&x.c===200)HAIR_CACHE.set(b,x);got.set(b,x||{c:0,err:'응답 없음'})});
     k+=part.length;
@@ -683,36 +714,38 @@ async function hairGet(bizs,prog){   // → Map(사업자번호 → {c:200,j} | 
   all.forEach(b=>{if(HAIR_CACHE.has(b))got.set(b,HAIR_CACHE.get(b))});
   return got;
 }
-const hairErr=x=>!x?'응답 없음':x.c>0?`사이트 응답 ${x.c} — 잠시 뒤 다시 조회해 주세요`:x.err==='timeout'?'사이트 응답 없음(90초) — 다시 조회해 주세요':x.err==='net'?'서버에 연결하지 못함 — 다시 조회해 주세요':/expired|not_allowed|no_token|bad_token|doc_mismatch/.test(x.err)?`열람 확인 필요(${x.err}) — 성과보드에서 다시 열어 주세요`:`조회 실패(${x.err||'알 수 없음'})`;
+const hairNfTxt=()=>`사이트에서 이 사업자번호를 찾지 못함 — 번호를 확인해 주세요. 번호가 맞다면: ${HAIR_NF||'거래처 등록 뒤 다시 조회해 신청하세요.'} (시트 수기 기재 불가)`;
+const hairErr=x=>!x?'응답 없음':x.c===404?hairNfTxt():x.err==='hap_list'?'영업부 평가 약국 명단을 읽지 못함 — 잠시 뒤 다시 조회(계속되면 본부에 알려 주세요)':x.c>0?`사이트 응답 ${x.c} — 잠시 뒤 다시 조회해 주세요`:x.err==='timeout'?'사이트 응답 없음(90초) — 다시 조회해 주세요':x.err==='net'?'서버에 연결하지 못함 — 다시 조회해 주세요':/expired|not_allowed|no_token|bad_token|doc_mismatch/.test(x.err)?`열람 확인 필요(${x.err}) — 성과보드에서 다시 열어 주세요`:`조회 실패(${x.err||'알 수 없음'})`;
 function hairOne(e,x){   // e = {b,name,cso,mgr,hosp,items} · x = 사이트 조회 결과
   const empty={notes:[],rec:[],excl:[],baseline:0,memo:''};
   if(!x||x.c!==200)return Object.assign({ok:0,verdict:'조회 실패',reason:hairErr(x)},empty);
   const j=x.j||{},hn=(j.hospital&&j.hospital.name)||'';
-  if(hairNameMismatch(hn,e.name))return Object.assign({ok:1,hn,verdict:'다시 확인',reason:hn?`거래처 사업자번호로 조회하면 '${hn}' — 번호 확인`:'사이트에서 이 사업자번호를 찾지 못함 — 번호 확인'},empty);
+  if(hairNameMismatch(hn,e.name))return Object.assign({ok:1,hn,verdict:'다시 확인',reason:hn?`거래처 사업자번호로 조회하면 '${hn}' — 번호 확인`:hairNfTxt()},empty);
   const m=hairMgr(e.mgr||(HAIR_DIR?HAIR_WHO:''));   // 신청 지부장 = 엑셀 지부장 열 > 지부장 계정 이름. 지부장이 아닌 계정(본부장·팀장·PM)은 비움 → '다른 MS 지부장' 알림 안 붙음
   return Object.assign({ok:1,hn,nomgr:!m},hairJudge(j,m,e.cso||'',e.items));
 }
 /* 업체 회신 문구 — 금액·담당자 이름 없음(기존 블럭조회 원칙) */
 function hairReply(b,h,nm){
   const id=`${nm||h.hn||nameOf(b)}(${fmtBiz(b)})`;
-  if(h.verdict==='승인')return `문의주신 ${id}은(는) 탈모 품목 거래 진행 가능합니다.`+(h.rec.length?` 문전약국은 ${h.rec.map(p=>p.name).join('·')}으로 신청해 주세요.`:'')+' '+HAIR_REMOTE;
-  if(h.verdict==='협의'||h.verdict==='지부장 확인')return `문의주신 ${id}은(는) 탈모 품목 협의가 필요합니다. 확인 후 다시 안내드리겠습니다.`;
+  const bt=h.talk?` 이 거래처는 기존 처방이 있어 기준점(${(h.items||[]).filter(x=>x.cond&&hairOkV(x.verdict)).map(hairBq).join('·')})보다 늘어난 처방분만 수수료 대상입니다.`:'';   // 기준점 = 수량만(회신 문구엔 금액·담당자 이름 없음)
+  if(h.verdict==='승인')return `문의주신 ${id}은(는) 탈모 품목 거래 진행 가능합니다.`+(h.rec.length?` 문전약국은 ${h.rec.map(p=>p.name).join('·')}으로 신청해 주세요.`:'')+bt+' '+HAIR_REMOTE;
+  if(h.verdict==='협의')return `문의주신 ${id}은(는) 탈모 품목 협의가 필요합니다. 확인 후 다시 안내드리겠습니다.`;
   if(h.verdict==='업체 확인')return `문의주신 ${id}은(는) 신청 업체 확인이 필요합니다. 신청 업체를 알려 주시면 확인 후 안내드리겠습니다.`;
   if(h.verdict==='품목별'){const g=v=>h.items.filter(x=>x.verdict===v).map(x=>x.item).join('·'),ok=g('승인');
     const t=[[ok,'진행 가능'],[g('협의'),'협의 필요'],[g('업체 확인'),'신청 업체 확인 필요'],[g('불가'),'현재 어려움']].filter(([n])=>n).map(([n,w])=>`${n} ${w}`).join(', ');
-    return `문의주신 ${id}의 탈모 품목은 품목마다 다릅니다 — ${t}.`+(ok&&h.rec.length?` 진행 가능 품목의 문전약국은 ${h.rec.map(p=>p.name).join('·')}으로 신청해 주세요.`:'')+(ok?' '+HAIR_REMOTE:'')}
-  if(h.verdict==='증빙 필요')return `문의주신 ${id}은(는) 이 의원의 탈모 신규 처방 증빙이 있어야 진행할 수 있습니다. 증빙을 보내 주시면 확인 후 안내드리겠습니다.`;
+    return `문의주신 ${id}의 탈모 품목은 품목마다 다릅니다 — ${t}.`+(ok&&h.rec.length?` 진행 가능 품목의 문전약국은 ${h.rec.map(p=>p.name).join('·')}으로 신청해 주세요.`:'')+(ok?bt+' '+HAIR_REMOTE:'')}
   if(h.verdict==='불가')return `문의주신 ${id}은(는) 탈모 품목 거래가 현재 어렵습니다.`;
   if(h.verdict==='다시 확인')return `문의주신 거래처의 사업자번호(${fmtBiz(b)})를 다시 확인해 주세요.`;
   return '';
 }
 function hairText(e){   // 카드 내용 복사 — 기준 §4 형식
   const h=hairVis(e.res),L=[];
-  L.push(`${h.hn||e.name||nameOf(e.b)} [${e.cso||'업체 미입력'}] — ${hairLab(h.verdict)}${e.hosp?' (병원 — 참고, 기존 병원 판정 우선)':''}`);
+  L.push(`${h.hn||e.name||nameOf(e.b)} [${e.cso||'업체 미입력'}] — ${hairVL(h)}${e.hosp?' (병원 — 참고, 기존 병원 판정 우선)':''}`);
   L.push(`- 사업자번호: ${fmtBiz(e.b)}`,`- 신청 품목: ${(e.items||HAIR_ITEMS).join('·')}`,`- 사유: ${h.reason}`);
   if((h.items||[]).length>1)h.items.forEach(x=>L.push(`  · ${x.item} ${hairItLab(x)} — ${x.reason}`));
   h.notes.forEach(n=>L.push(`- 알림: ${n}`));
   if(h.nomgr)L.push('- 신청 지부장 미지정');
+  if(h.ok&&h.verdict!=='다시 확인')L.push(`- 탈모 품목별 현재 실적(직전 6개월 월평균): ${hairNowTxt(h)}`);
   if(h.rec.length){L.push('- 문전약국: '+h.rec.map((p,i)=>`${'①②③④⑤'[i]} ${hairPh(p,h)}`).join('  '));if(h.memo)L.push(`- 기준점: ${hairBase(h)}`,`- 다올림 결재의견(복사): ${h.memo}`)}
   if(h.excl.length)L.push('- 제외: '+h.excl.map(hairEx).join(' · '));
   L.push(`- ${HAIR_REMOTE}`);
@@ -723,18 +756,76 @@ function hairPending(e){const el=document.createElement('article');el.className=
   el.innerHTML=`<div class="ch"><div><h2>${esc(e.name||nameOf(e.b))}</h2><div class="sub">${fmtBiz(e.b)} · 탈모${e.hosp?' · 병원(참고)':''}</div></div><span class="pill chk">사이트 조회 중…</span></div>`;e.el=el;return el}
 function hairCard(e){
   const h=hairVis(e.res),el=document.createElement('article'),cls=hairCls(h.verdict),no=HAIR_HIDE.includes(h.verdict);el.className='card hair';
-  const its=(h.items||[]).length>1?`<ul class="hit">${h.items.map(x=>`<li><b>${esc(x.item)}</b> <span class="pill ${hairCls(x.verdict)}">${esc(hairItLab(x))}</span> ${esc(x.reason)}${hairOkV(x.verdict)&&h.rec.length?` <span class="hint">· 기준점 월 ${hairComma(hairInt(x.baseline))}정</span>`:''}</li>`).join('')}</ul>`:'';
+  const its=(h.items||[]).length>1?`<ul class="hit">${h.items.map(x=>`<li><b>${esc(x.item)}</b> <span class="pill ${hairCls(x.verdict)}">${esc(hairItLab(x))}</span> ${esc(x.reason)}${hairOkV(x.verdict)&&x.cond?` <span class="hint">· 기준점 ${esc(hairB1(x).replace(x.item+' ',''))}</span>`:''}${hairOkV(x.verdict)&&x.pharm_qty>0?` <span class="hint">· 약국 수량(참고) 월 ${hairComma(hairInt(x.pharm_qty))}정</span>`:''}</li>`).join('')}</ul>`:'';
   const ph=h.rec.length?`<ol class="hph">${h.rec.map(p=>`<li>${esc(p.name)} ${hairInt(p.d)}m · ${esc(hairQ(p.q)+hairPi(p,h))} <span class="hint">${p.biz?esc(hairBiz(p.biz)):`사업자번호 없음 — <a href="https://bizno.net/?query=${encodeURIComponent(p.name)}" target="_blank" rel="noopener">비즈노에서 확인</a>`}</span></li>`).join('')}</ol>`:'없음';
   const rt=e.hosp?'':hairReply(e.b,h,e.name);
-  el.innerHTML=`<div class="ch"><div><h2>${esc(h.hn||e.name||nameOf(e.b))} <span class="hint">[${esc(e.cso||'업체 미입력')}]</span></h2><div class="sub">${fmtBiz(e.b)} · 탈모 ${esc((e.items||HAIR_ITEMS).join('·'))}${e.hosp?' · <b>병원 — 참고(기존 병원 판정 우선)</b>':''}</div></div><span class="pill ${cls}">${esc(hairLab(h.verdict))}</span></div>
+  el.innerHTML=`<div class="ch"><div><h2>${esc(h.hn||e.name||nameOf(e.b))} <span class="hint">[${esc(e.cso||'업체 미입력')}]</span></h2><div class="sub">${fmtBiz(e.b)} · 탈모 ${esc((e.items||HAIR_ITEMS).join('·'))}${e.hosp?' · <b>병원 — 참고(기존 병원 판정 우선)</b>':''}</div></div><span class="pill ${cls}">${esc(hairVL(h))}</span></div>
     <div class="reason ${cls}">${esc(h.reason)}</div>${its}${h.notes.map(n=>`<p class="hnote">· ${esc(n)}</p>`).join('')}${h.nomgr?'<p class="hsm">신청 지부장 미지정</p>':''}
-    ${no&&h.excl.length?`<dl><dt>제외</dt><dd>${esc(h.excl.map(hairEx).join(' · '))}</dd></dl>`:''}${h.ok&&h.verdict!=='다시 확인'&&!no?`<dl><dt>문전약국</dt><dd>${ph}</dd>${h.memo?`<dt>기준점</dt><dd>${esc(hairBase(h))} <span class="hint">고른 약국의 신청 품목 직전 6개월 월평균 수량 합 · 조회일 값(확정 기준점은 신청 때 사이트 저장값)</span></dd><dt>다올림 결재의견</dt><dd>${esc(h.memo)}</dd>`:''}${h.excl.length?`<dt>제외</dt><dd>${esc(h.excl.map(hairEx).join(' · '))}</dd>`:''}</dl>`:''}
+    ${h.ok&&h.verdict!=='다시 확인'?`<dl class="hnowdl"><dt>탈모 품목별 현재 실적</dt><dd>${hairNowHtml(h)} <span class="hint">신청 품목과 무관 · 직전 6개월 월평균</span></dd></dl>`:''}${no&&h.excl.length?`<dl><dt>제외</dt><dd>${esc(h.excl.map(hairEx).join(' · '))}</dd></dl>`:''}${h.ok&&h.verdict!=='다시 확인'&&!no?`<dl><dt>문전약국</dt><dd>${ph}</dd>${h.memo?`<dt>기준점</dt><dd>${esc(hairBase(h))} <span class="hint">${h.talk?(h.ha_exc?'이 거래처 영업부 실적 + 예외 지정 약국(영업부 평가 약국)의 영업부 실적, 직전 6개월 월평균':'이 거래처 영업부 담당자의 그 품목 직전 6개월 월평균')+' · 수수료는 이보다 늘어난 만큼만 · 조회일 값':'기존 영업부 처방 없음'}</span></dd><dt>다올림 결재의견</dt><dd>${esc(h.memo)}</dd>`:''}${h.excl.length?`<dt>제외</dt><dd>${esc(h.excl.map(hairEx).join(' · '))}</dd>`:''}</dl>`:''}
     <div class="ft"><span>${esc(rt)}</span><div class="row">${h.ok?`<button class="sm" data-hcard>카드 내용 복사</button>${rt?'<button class="sm" data-hreply>회신 문구 복사</button>':''}${no?'':`<button class="sm" data-hmemo${h.memo?'':' disabled'}>결재의견 복사</button>`}`:'<button class="sm" data-hretry>다시 조회</button>'}</div></div>
     <p class="hsm">${esc(HAIR_REMOTE)}</p>`;
+  const ub=hairUpBox(e);if(ub)el.querySelector('.ft').after(ub);
   const q=s=>el.querySelector(s);
   if(h.ok){q('[data-hcard]').onclick=ev=>copy(hairText(e),ev.target);if(rt)q('[data-hreply]').onclick=ev=>copy(rt,ev.target);if(!no)q('[data-hmemo]').onclick=ev=>copy(h.memo,ev.target)}
   else q('[data-hretry]').onclick=async ev=>{ev.target.disabled=true;ev.target.textContent='조회 중…';const g=await hairGet([e.b]);e.res=hairOne(e,g.get(e.b));const c=hairCard(e);el.replaceWith(c);e.el=c;hairRecord([e])};
   return el;
+}
+/* ── 시트에 올리기(v88, 기준 v3 §6 — 박본님 12-10: 블럭조회 뒤 업무포털에 다시 들어가지 않게) ──
+   조회 즉시 올리지 않는다 — 단추 1번. 승인 품목만 올리고(불가·업체 확인·협의·다시 확인 품목은 안 올림), '업체 소통 필수' 건은 '업체에 기준점을 알렸음' 체크 뒤.
+   신청 업체·신청 지부장이 비면 못 올린다. 서버(D hairapply)가 사이트를 다시 조회해 시트 칸을 채우고, 쓰기 직전 중복(이미 신청됨·약국 방금 지정됨)을 거절한다 */
+const HAIR_UP=new Map();   // 이 화면에서 올린 결과(사업자번호|업체 → {ok,msg})
+const hairUpItems=h=>(h&&h.items||[]).filter(x=>x.verdict==='승인');
+const hairUpTalk=h=>hairUpItems(h).some(x=>x.cond);
+const hairUpMgr=e=>hairMgr(e.mgr||(HAIR_DIR?HAIR_WHO:''));
+const hairUpOn=e=>!!(e.res&&e.res.ok&&['승인','품목별'].includes(e.res.verdict)&&hairUpItems(e.res).length);   // 올리기 칸을 보일 거래처
+function hairUpWhy(e){   // 올릴 수 없는 이유('' = 올릴 수 있음)
+  if(e.hosp)return '병원은 기존 병원 판정이 우선 — 업무포털에서 신청';
+  if(!e.res.rec.length)return '문전약국 없음';
+  if(!String(e.cso||'').trim())return '신청 업체를 적어야 올릴 수 있음';
+  if(!hairUpMgr(e))return '신청 지부장이 비어 있음 — 지부장 계정으로 조회하거나 엑셀에 지부장 열';
+  return '';
+}
+function hairUpNote(e){const it=hairUpItems(e.res),bs=it.filter(x=>x.cond);   // 시트 '비고' 한 줄
+  return ['블럭조회',`신청 품목 ${it.map(x=>x.item).join('·')}`,bs.length?'승인(업체 소통 완료)':'승인',bs.length?'기준점 '+bs.map(hairBq).join('·'):'기준점 없음',
+    ...(e.res.ha_exc?['문전약국 = 영업부 평가 약국(예외 지정)']:[]),...(bs.length&&e.res._rough?[e.res._rough]:[])].join(' | ')}
+async function hairUp(e){
+  const k=e.b+'|'+hairNz(e.cso);if(HAIR_UP.has(k)&&HAIR_UP.get(k).ok)return HAIR_UP.get(k);
+  const h=e.res,body={__act:'hairapply',__tok:window.__gateTok(),biz:e.b,name:h.hn||e.name||'',cso:String(e.cso).trim(),mgr:hairUpMgr(e),ph:(h._rec||[]).map(p=>({biz:p.biz,pb:p.pb,key:String((p.src&&p.src.pharmKey)||'')})),items:(e.items&&e.items.length?e.items:HAIR_ITEMS),note:hairUpNote(e)};   // key = 사업자번호·PB가 둘 다 없는 약국용
+  let r;
+  try{const resp=await fetch(window.__DATA,{method:'POST',mode:'cors',redirect:'follow',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify(body)});const j=await resp.json();r={ok:!!j.success,msg:String(j.message||'')}}
+  catch(err){r={ok:false,msg:'서버에 연결하지 못함 — 다시 눌러 주세요'}}
+  HAIR_UP.set(k,r);return r;
+}
+const hairUpTxt=(r,e)=>r.ok?`시트에 올림 — 문전약국 ${e.res.rec.length}처(${r.msg.replace(/^ok\s*/,'')}줄)`:`올리지 못함 — ${r.msg}`;
+function hairUpBox(e){   // 카드 아래 올리기 칸
+  if(!hairUpOn(e))return null;
+  const d=document.createElement('div');d.className='hup';const why=hairUpWhy(e),talk=hairUpTalk(e.res);
+  d.innerHTML=`${talk&&!why?`<label><input type="checkbox" data-hok> 업체에 기준점을 알렸음 <span class="hint">(${esc(hairUpItems(e.res).filter(x=>x.cond).map(hairBq).join('·'))} — 수수료는 이보다 늘어난 만큼만)</span></label>`:''}<button class="sm pri" data-hup disabled>시트에 올리기</button> <span class="hint" data-hmsg>${esc(why||(talk?'체크하면 단추가 켜집니다':'승인 품목 '+hairUpItems(e.res).map(x=>x.item).join('·')+' · 문전약국 '+e.res.rec.length+'처'))}</span>`;
+  const b=d.querySelector('[data-hup]'),m=d.querySelector('[data-hmsg]'),c=d.querySelector('[data-hok]');
+  const prev=HAIR_UP.get(e.b+'|'+hairNz(e.cso));
+  if(prev&&prev.ok){b.textContent='올림';m.textContent=hairUpTxt(prev,e);if(c){c.checked=true;c.disabled=true}return d}
+  b.disabled=!!why||(talk&&!(c&&c.checked));
+  if(c)c.onchange=()=>{b.disabled=!c.checked};
+  b.onclick=async()=>{b.disabled=true;if(c)c.disabled=true;b.textContent='올리는 중…';const r=await hairUp(e);m.textContent=hairUpTxt(r,e);
+    if(r.ok)b.textContent='올림';else{b.textContent='시트에 올리기';b.disabled=/이미 신청됨|미설정/.test(r.msg);if(c)c.disabled=false}};
+  return d;
+}
+/* 일괄 탭 — 승인 건 미리 보기 + '승인 건 모두 올리기' 1번(업체 소통 필수 건은 줄마다 체크) */
+function hairUpList(HR){
+  let box=$('#xup');if(!box){box=document.createElement('div');box.id='xup';box.className='hupl';$('#xdl').closest('.row').after(box)}
+  const es=HR.filter(e=>!e.hosp&&hairUpOn(e)),skip=HR.length-es.length;
+  if(!es.length){box.innerHTML=`<p class="hint">시트에 올릴 승인 건 없음${skip?` (${skip}행은 불가·업체 확인·협의·다시 확인·병원)`:''}</p>`;return}
+  box.innerHTML=`<b>시트에 올릴 승인 건 ${es.length}처</b> <span class="hint">— 조회만으로는 올라가지 않습니다. '업체 소통 필수' 줄은 업체에 기준점을 알린 뒤 체크${skip?` · 나머지 ${skip}행은 올리지 않음(불가·업체 확인·협의·다시 확인·병원)`:''}</span>
+    <table class="hnow"><tr><th>올림</th><th>거래처</th><th>업체</th><th>승인 품목</th><th>문전약국</th><th>기준점</th><th>결과</th></tr>${es.map((e,i)=>{const w=hairUpWhy(e),t=hairUpTalk(e.res),bs=hairUpItems(e.res).filter(x=>x.cond);
+      return `<tr data-i="${i}"><td>${w?'—':t?'<label><input type="checkbox" data-hok> 업체에 알림</label>':'✓'}</td><td>${esc(e.res.hn||e.name)}</td><td>${esc(e.cso||'')}</td><td>${esc(hairUpItems(e.res).map(x=>x.item).join('·'))}</td><td>${esc(e.res.rec.map(p=>p.name).join('·'))}</td><td>${esc(bs.length?bs.map(hairBq).join('·'):'없음')}</td><td data-hmsg>${esc(w)}</td></tr>`}).join('')}</table>
+    <div class="row"><button class="pri sm" id="xupgo">승인 건 모두 올리기</button> <span class="hint" id="xupst"></span></div>`;
+  const go=$('#xupgo');
+  go.onclick=async()=>{go.disabled=true;let n=0,f=0,w=0;
+    for(const [i,e] of es.entries()){const tr=box.querySelector(`tr[data-i="${i}"]`),m=tr.querySelector('[data-hmsg]'),c=tr.querySelector('[data-hok]');
+      if(hairUpWhy(e)){w++;continue}
+      if(hairUpTalk(e.res)&&!(c&&c.checked)){m.textContent='업체에 알림 체크 안 함 — 올리지 않음';w++;continue}
+      $('#xupst').textContent=`올리는 중… ${i+1}/${es.length}`;const r=await hairUp(e);m.textContent=hairUpTxt(r,e);if(r.ok){n++;if(c)c.disabled=true}else f++}
+    $('#xupst').textContent=`올림 ${n}처 · 못 올림 ${f}처 · 건너뜀 ${w}처`;go.disabled=false};
 }
 /* '탈모 필터링 기록'(별도 시트, 박본님 승인 뒤 생성) — 판정 결과만(사이트 응답 원문 아님). 시트가 없으면 서버가 건너뛴다. 같은 세션의 같은 결과는 한 번만 */
 function hairRecord(es){try{
@@ -763,7 +854,7 @@ function run1(){
   // 품목: 줄에 적은 품목(전부 찾아질 때만) > 품목 칸
   const lineWant=t=>{const w=t?itemIdx(t):null;return w&&w.every(x=>x.idx.length)?w:null};
   const qi=$('#qi').value.trim(),gw=qi?lineWant(qi):null;
-  const note=qi&&!gw?`품목 '${qi}'을(를) 찾지 못했습니다 — 한올 약가표 품목만 조회됩니다. `:'';
+  const note=qi&&!gw&&!(hairHas(qi)&&(!hairStrip(qi)||lineWant(hairStrip(qi))))?`품목 '${qi}'을(를) 찾지 못했습니다 — 한올 약가표 품목만 조회됩니다. `:'';
   let res=[],seq=[];
   // [탈모 12-10] 줄(없으면 품목 칸)에 탈모 단어가 있으면 사이트 판정 카드를 더한다 — 줄에 다른 품목만 있으면 그 품목 우선(기존 규칙). 병원은 기존 병원 카드가 판정, 탈모 카드는 참고
   const hs=[],logv=[],qc=$('#qc').value.trim();let nbad=0;
@@ -772,7 +863,7 @@ function run1(){
     const hosp=isHosp(b),src=hairHas(lt)?lt:qi;
     if(hosp){const r=judge(b,hairLW(hairItemsTxt(lt))||hairLW(hairItemsTxt(qi)));res.push(r);seq.push(r);logv.push(r.v)}
     else{const nw=hairLW(hairStrip(src));if(nw){const r=judge(b,nw);res.push(r);seq.push(r)}}   // 로컬은 탈모 말고 다른 품목을 함께 적었을 때만 기존 카드도
-    const e={__hair:1,b,hosp,name:nm,cso:qc,mgr:'',items:hairReq(src)};hs.push(e);seq.push(e);
+    const e={__hair:1,b,hosp,name:nm,cso:qc,mgr:$('#qm').value.trim(),items:hairReq(src)};hs.push(e);seq.push(e);
   };
   if(/\d{3}-?\d{2}-?\d{5}/.test(q)){
     const seen=new Set();
@@ -956,6 +1047,7 @@ function run2(){
   XF='all';XN=200;
   chips2();
   $('#xres').hidden=false;draw2();
+  {const xb=$('#xup');if(xb)xb.remove()}   // [v88] 이전 올리기 미리 보기 지움
   if(HR.length){hairRun2(HR,++HAIR_T2);return}
   HAIR_T2++;$('#xdl').disabled=false;
   if(!XL.logged&&XROWS.length){XL.logged=1;logUse('x',XROWS.map(r=>r.v))}   // 엑셀은 파일당 1행(열 지정을 바꿔 다시 판정해도 다시 안 셈)
@@ -970,9 +1062,10 @@ async function hairRun2(HR,tok){   // 탈모 행 — 사이트 조회 뒤 로컬
   const got=await hairGet(HR.map(x=>x.b),(i,n)=>{if(tok===HAIR_T2)$('#st2').textContent=`탈모 ${HR.length}행 사이트 조회 중… ${i}/${n}처 (끝나면 결과 엑셀 받기가 켜집니다)`});
   if(tok!==HAIR_T2)return;   // 그사이 열 지정을 바꿔 다시 판정함
   HR.forEach(x=>{const h=x.res=hairOne(x,got.get(x.b)),r=x.row;r.h=h;r.hosp=x.hosp;r.hb=x.b;
-    if(!x.hosp)Object.assign(r,{v:hairLab(h.verdict),cls:hairCls(h.verdict),kind:'로컬(탈모)',reason:hairWhy(hairVis(h))+(h.notes.length?' / '+h.notes.join(' / '):''),reply:hairReply(x.b,hairVis(h),x.name)})});
+    if(!x.hosp)Object.assign(r,{v:hairVL(h),cls:hairCls(h.verdict),kind:'로컬(탈모)',reason:hairWhy(hairVis(h))+(h.notes.length?' / '+h.notes.join(' / '):''),reply:hairReply(x.b,hairVis(h),x.name)})});
   chips2();draw2();
   $('#st2').textContent='탈모 '+hairSum(HR);btn.disabled=false;
+  hairUpList(HR);
   if(!XL.logged&&XROWS.length){XL.logged=1;logUse('hx',XROWS.map(r=>r.h&&!r.hosp?(HAIR_LOGV[r.h.verdict]||'확인필요'):r.v))}
   hairRecord(HR);
 }
@@ -984,11 +1077,11 @@ function draw2(){
 const FILL={ok:'FFDFF3E4',no:'FFFDE8E8',warn:'FFFDF1DF',chk:'FFECECF0'},FONT={ok:'FF248A3D',no:'FFD70015',warn:'FFC76B00',chk:'FF6E6E73'};
 function outVals(r){return [r.v,r.kind,r.reason,r.req||'',r.sales||'',r.who||'',r.office||'',r.cso||'',r.match||'',r.reply||'',r.cf||'',r.fx||'']}
 /* [탈모] 결과 엑셀 오른쪽 열 — 탈모 행이 있는 파일에만 붙는다. 병원 행은 '참고:'(기존 병원 판정 우선) */
-const HAIR_COLS=['탈모 판정','탈모 사유','탈모 알림','문전약국 1','문전약국 2','문전약국 3','기준점(품목별 월 정)','다올림 결재의견','제외 약국'];
+const HAIR_COLS=['탈모 판정','탈모 사유','탈모 알림','탈모 품목별 현재 실적','문전약국 1','문전약국 2','문전약국 3','기준점(영업부 직전 6개월 평균 수량)','다올림 결재의견','제외 약국'];
 function hairVals(r){const h=hairVis(r.h);if(!h)return HAIR_COLS.map(()=>'');
-  return [(r.hosp?'참고: ':'')+hairLab(h.verdict),hairWhy(h),h.notes.join(' / '),...[0,1,2].map(k=>h.rec[k]?hairPh(h.rec[k],h)+(h.rec[k].biz?' · '+hairBiz(h.rec[k].biz):''):''),h.memo?hairBase(h):'',h.memo,h.excl.map(hairEx).join(' · ')]}
+  return [(r.hosp?'참고: ':'')+hairVL(h),hairWhy(h),h.notes.join(' / '),h.ok&&h.verdict!=='다시 확인'?hairNowTxt(h):'',...[0,1,2].map(k=>h.rec[k]?hairPh(h.rec[k],h)+(h.rec[k].biz?' · '+hairBiz(h.rec[k].biz):''):''),h.memo?hairBase(h):'',h.memo,h.excl.map(hairEx).join(' · ')]}
 function hairRowHint(r){const h=hairVis(r.h);
-  return `<div class="hint">${r.hosp?`탈모(참고) ${esc(hairLab(h.verdict))} — ${esc(h.reason)}<br>`:''}${h.rec.length?`문전약국 ${esc(h.rec.map(p=>`${p.name} ${hairInt(p.d)}m`).join('·'))}${h.memo?` · 기준점 ${esc(hairBase(h))}`:''}`:''}</div>`}
+  return `<div class="hint">${r.hosp?`탈모(참고) ${esc(hairVL(h))} — ${esc(h.reason)}<br>`:''}${h.rec.length?`문전약국 ${esc(h.rec.map(p=>`${p.name} ${hairInt(p.d)}m`).join('·'))}${h.memo?` · 기준점 ${esc(hairBase(h))}`:''}`:''}</div>`}
 async function download(){
   const btn=$('#xdl');btn.disabled=true;$('#st2').textContent='만드는 중…';
   try{
@@ -1019,7 +1112,7 @@ async function download(){
     const cnt=k=>XROWS.filter(r=>r.v===k).length;
     [['CSO 블럭 조회 결과'],['원본 파일',XL.file.name],['원본 시트',sh.n],['조회 일시',new Date().toLocaleString('ko-KR')],['기준 데이터',`CSO거래처관리데이터 ${D.meta['기준일']}`],['병원 판정',D.meta['병원판정']||''],[],['구분','건수'],['전체',XROWS.length],...ORDER.map(([k])=>[k,cnt(k)]),[],['※ 로컬: 다른 CSO 코드·한올 담당 → 불가 / 대웅 담당만 → 협의필요 / 영업기획·영업관리팀만(비활성처)·담당 없음 → 가능'],['※ 병원: 요청 품목의 최근 6개월 매출 있음·PRM 블럭신청 후 6개월 이내(신규 유예)·CRM 진행 블럭에 DC접수 이상 업체 있음·110대 복수오픈 3곳·110대 아닌 병원에 진행 업체 있음 → 불가 / 110대 복수오픈 3곳 미만 → 가능(협의필요) / 그 외 매출 없음 → 가능, MS팀·한올·대웅 영업 담당이나 다른 CSO 코드가 있으면 가능(협의필요) / 품목을 안 적으면 품목 입력 필요 / 프레논은 제형이 달라도 한 품목'],['CRM 진행 블럭',Array.isArray(D.m)?D.m.length+'건(조회 시점 실시간)':'못 받음 — 판정에 미반영'],['펙수프라잔(그룹사)',D.F?D.meta['펙수프라잔']||'':'자료 없음 — 앱시토 판정에 미반영'],['※ 앱시토: 그룹사 기준 자율경쟁 불가(대웅 우선) → 불가 / 대웅 방어처·110대 병상 규모 확인·교차블럭 대웅단독 → 가능이면 협의(대웅과 협의 후 진입) / 기준 미만·빈곳 → 기존 판정 그대로'],['※ 확인필요 = 사업자번호 오류·같은 이름 여러 곳·품목명 불일치·요청 품목별 판정이 다른 건 — 사유 칸 확인']].forEach(r=>sm.addRow(r));
     if(hx){const H=XROWS.filter(r=>r.h).map(r=>({res:r.h,hosp:r.hosp}));
-      [[],['탈모(탈모 블럭 사이트 · 기준 v2 품목 비교)',hairSum(H)],['※ 탈모','로컬 행은 판정·사유·회신 문구를 탈모 판정으로 바꿈 · 병원 행은 기존 병원 판정 그대로, 탈모 열은 참고 · 기준점은 조회일 값(확정값은 신청 때 사이트 저장값)']].forEach(r=>sm.addRow(r))}
+      [[],['탈모(탈모 블럭 사이트 · 기준 v3)',hairSum(H)],['※ 탈모','로컬 행은 판정·사유·회신 문구를 탈모 판정으로 바꿈 · 병원 행은 기존 병원 판정 그대로, 탈모 열은 참고 · 기준점 = 영업부 직전 6개월 평균 수량(금액은 참고, 조회일 값) · 영업부 평가 약국은 문전약국 지정 불가 · 약국 수량은 참고']].forEach(r=>sm.addRow(r))}
     sm.getCell('A1').font={bold:true,size:14};sm.getColumn(1).width=16;sm.getColumn(2).width=60;
     const out=await wb.xlsx.writeBuffer();
     const d=new Date(),ymd6=String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
