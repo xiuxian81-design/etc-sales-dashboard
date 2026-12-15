@@ -1,4 +1,6 @@
 <!DOCTYPE html>
+<!-- [sg 12-15] (2026-12-15 박본님 ①): ⑤ 오늘 한일 글에 병원·품목·진척어가 함께 나오면 그 아래 줄 — 신약 진행에 없음[등록]·단계 빈칸/14일 넘게 갱신 없음[단계 맞추기]·반영됨✓.
+     전송 전 미반영이 남으면 확인창 1번(그냥 보내기 가능). 규칙 = MS팀_1천억달성관리\scripts\shinyak_gap.py(23시·07시 점검)와 동일. payload·시트·메일·엑셀 무변경, GAS 무변경. -->
 <!-- form.html v30 — 2026-06-28 재설계: 작성자=지부장4명 / ①마감예측(월1회·잠금) / ②신약진행 자동표시3종+검색 / ③볼륨업 / 마스터 병원명 자동완성.
      기존 신약진행 보고·프레논 조회·JSONP 로딩·payload(items[]) 회귀 0. payload 키는 02_backend_notes 스펙과 일치.
      v70 (2026-11-14): 목표 근거 ② → '② PRM 신청처 처방 개시'(체크 방식) — goalBasis.prm이 있으면(v70 GAS) 미처방 목록 체크(기본 MBO×35%, 수정 가능·메모 선택)
@@ -167,6 +169,7 @@ async function sendToSheets() {
     return;
   }
 
+  if (!sgGate()) return;   // [sg 12-15] 한일 속 병원신약 미반영 → 확인창 1번('그냥 보내기'로 그대로 전송)
   const btn = document.getElementById('btn-sheets');
   btn.textContent = '📤 전송 중...';
   btn.disabled = true;
@@ -475,6 +478,11 @@ body{font-family:'MaruBuri','Malgun Gothic',serif;background:var(--bg);color:var
 .m-bd{padding:16px 18px;overflow-y:auto;flex:1}
 .email-box{background:var(--gray1);border:1px solid var(--gray2);border-radius:8px;padding:14px;font-size:13px;line-height:1.9;white-space:pre-wrap;font-family:'Apple SD Gothic Neo','Malgun Gothic',sans-serif;user-select:all;max-height:45vh;overflow-y:auto}
 .m-ft{padding:12px 18px;border-top:1px solid var(--gray2);display:flex;gap:8px;flex-shrink:0}
+.sg-box{display:flex;flex-direction:column;gap:5px;margin-top:6px}.sg-box:empty{display:none}
+.sg-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;border-radius:8px;padding:6px 8px;font-size:13px;line-height:1.45}
+.sg-chip.act{background:#fff7e6;border:1.5px solid #f0b44c}.sg-chip.ok{background:#eefaf1;border:1.5px solid #86d19b;color:#166534}.sg-chip.info{background:#f5f5f7;border:1px solid #d2d2d7;color:#555}
+.sg-st{color:#8a5a00}.sg-btn{flex-shrink:0;border:none;border-radius:7px;padding:6px 9px;font-size:12.5px;font-weight:700;background:#b45309;color:#fff;cursor:pointer;white-space:nowrap}.sg-btn.g{background:#fff;color:#166534;border:1px solid #86d19b}
+.sg-li{border-top:1px solid var(--gray2);padding:8px 0;font-size:14px}.sg-li:first-child{border-top:none}.sg-li span{color:#8a5a00;font-size:13px}   /* [sg 12-15] 한일 속 병원신약 */
 .btn-copy{flex:1;padding:12px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:700;cursor:pointer}
 .btn-xl{padding:12px 14px;background:#fff;color:var(--green-dk);border:2px solid var(--green);border-radius:8px;font-size:14px;font-weight:700;cursor:pointer}
 .email-meta{margin-bottom:12px;display:flex;flex-direction:column;gap:6px}
@@ -937,6 +945,15 @@ textarea.fi{min-height:44px;line-height:1.6;resize:none;overflow:hidden}
   </div>
 </div>
 
+<!-- [sg 12-15] 전송 전 확인 — 한일 속 병원신약이 신약 진행에 없을 때 1번만(막지 않음) -->
+<div class="mbg" id="sg-modal">
+  <div class="modal">
+    <div class="m-hd"><span id="sg-m-title">한일에 나온 병원신약이 신약 진행에 아직 없습니다</span> <button class="m-x" onclick="closeMd('sg-modal')">✕</button></div>
+    <div class="m-bd" id="sg-m-list"></div>
+    <div class="m-ft"><button class="btn-copy" style="background:#b45309" onclick="sgFixNow()">지금 반영하기</button><button class="btn-copy" style="background:#e5e7eb;color:#374151" onclick="sgSendAnyway()">그냥 보내기</button></div>
+  </div>
+</div>
+
 <!-- 신규 블럭 모달 (병원명 마스터 자동완성) -->
 <div class="mbg" id="nb-modal">
   <div class="modal">
@@ -1342,6 +1359,159 @@ let hospitalMaster=[];                     // 전체병원리스트 마스터(�
 let masterByBiz={}, masterByName={};
 /* [fix4-V] 병원 → 담당 CSO 업체명 인덱스(볼륨업 업체명 자동채움). data(MBO 원장)에서 파생 — 사업자번호/정규화 병원명 2키, 작성일 최신 행 승. */
 let vendorByBiz={}, vendorByName={};
+/* ════════════ [sg 12-15] 한일 속 병원신약 ↔ ③ 신약 진행 — 박본님 12-15 ①(목업 승인)
+   규칙 = MS팀_1천억달성관리\scripts\shinyak_gap.py 와 같다 — 규칙을 바꾸면 두 곳을 같이 고친다.
+   병원 = 프레논 조회 자료(전체병원리스트 포함) ∪ MBO 실납처명 · 품목 = 품목마스터·MBO 기준품명의 뿌리 · CRM 행 = MBO(지부장 무관, 시트 순서 첫 행).
+   화면 안내·확인창만 — payload·시트·이메일 본문·엑셀은 건드리지 않는다. 실패해도 폼 사용·전송은 그대로. ════════════ */
+const SG_ROOTS=['바이오탑','프레논','알파본','하노마린','로미브','앱시토','노바부틴','우데콜','베노론디','헤파몬','네오미노화겐','엔잘루타','덱시티옥','티로민','알카본','한토젯','레바블록'];
+const SG_PROG_SRC='상정|DC|dc|약사위원회|약제위원회|신약\\s*(?:접수|신청|상정|통과|준비|도입|진행)|접수|통과|코딩|랜딩|처방\\s*(?:개시|시작|확인|예상|예정)|mbo|MBO';
+const SG_STOP=new Set(('신약 처방 코딩 상정 약속 확인 진행 예정 요청 안내 전달 병원 의료원 대학교 대학 교수 신경과 소화기내과 정형외과 '+
+  '피부과 내과 외과 약제과 약제부 원장 원장님 대표 대표님 업체 미팅 블럭 블록 신규 협의 자료 제안 시작 개시 접수 통과 '+
+  '순환기내과 통증의학과 신경외과 재활의학과 비뇨기과 산부인과 정신건강의학과 가정의학과 위원회 일정 다음주 이번주').split(' '));
+const SG_SUF=/(병원|의료원|대학교병원|대병원)?(에서|에게|으로|로|은|는|이|가|을|를|에|의|와|과|도|만)?$/;
+const SG_STALE=14, SG_NEAR=30;
+function sgRoot(p){p=String(p==null?'':p).replace(/\s+/g,'');for(const r of SG_ROOTS)if(p.indexOf(r)>=0)return r;return p.slice(0,4);}
+function sgNm(n){return String(n==null?'':n).replace(/\s+/g,'').replace(/\(.*?\)/g,'');}
+let sgHosp=[], sgProds=new Set(), sgSig='', sgHits=[], sgAck='', sgTimer=null;
+function sgBuild(){
+  const sig=(data||[]).length+'|'+(prenonList||[]).length+'|'+(itemMaster||[]).length;
+  if(sig===sgSig) return; sgSig=sig;
+  const seen={}; sgHosp=[];
+  const add=(name,biz,is110)=>{const full=String(name||'').trim(); if(!full) return; const b=normBiz(biz), n=sgNm(full); if((b&&seen[b])||seen['@'+n]) return; if(b) seen[b]=1; seen['@'+n]=1; sgHosp.push({n:n,biz:b,full:full,is110:!!is110});};   // 사업자번호나 이름이 이미 있으면 건너뜀(파이썬과 같은 기준)
+  (prenonList||[]).forEach(r=>add(r['병원명'],r['사업자번호'],String(r['규모']||'').indexOf('110')>=0));
+  (data||[]).forEach(d=>add(d.실납처명,d.사업자번호,d.is110));
+  sgProds=new Set();
+  (itemMaster||[]).forEach(m=>{const r=sgRoot(m.std); if(r.length>=2) sgProds.add(r);});
+  (data||[]).forEach(d=>{const r=sgRoot(d.기준품명); if(r.length>=2) sgProds.add(r);});
+}
+function sgHospIn(seg){
+  const out=[], re=/[가-힣A-Za-z0-9]+/g; let mt;
+  while((mt=re.exec(seg))){
+    const t=mt[0].replace(SG_SUF,'');
+    if(t.length<3||SG_STOP.has(t)||(sgProds.has(sgRoot(t))&&t.length<=6)) continue;
+    const ms=sgHosp.filter(h=>h.n.indexOf(t)>=0);
+    if(ms.length>=1&&ms.length<=3) out.push({s:mt.index,e:mt.index+mt[0].length,t:t,ms:ms});
+  }
+  return out;
+}
+function sgNearProds(clause){
+  const pm=[], re=new RegExp(SG_PROG_SRC,'g'); let m;
+  while((m=re.exec(clause))){pm.push(m.index); if(!m[0].length) re.lastIndex++;}
+  const found=[];
+  sgProds.forEach(p=>{let i=clause.indexOf(p); while(i>=0){ if(pm.some(x=>Math.abs(i-x)<=SG_NEAR)){found.push(p);break;} i=clause.indexOf(p,i+1);} });
+  return found.sort();
+}
+function sgDays(v){const o=dateOrd(v); if(!o) return null; const d=new Date(Math.floor(o/10000),Math.floor(o/100)%100-1,o%100), n=new Date(); n.setHours(0,0,0,0); return Math.round((n-d)/86400000);}
+/* 한일 1행 → 판정 목록. kind: none(신약 진행에 없음)·blank(단계 빈칸)·stale(14일 넘게 갱신 없음)·other(다른 지부장 블럭)·open(열었지만 아직 안 고침)·done(이번 보고에 반영) */
+function sgRow(text){
+  const res=[], prog=new RegExp(SG_PROG_SRC);
+  String(text||'').split(/\s\/\s|\n|→/).forEach(seg=>{
+    const hp=sgHospIn(seg);
+    hp.forEach((h,i)=>{
+      const clause=seg.slice(h.e, i+1<hp.length?hp[i+1].s:seg.length);
+      if(!prog.test(clause)) return;
+      sgNearProds(clause).forEach(p=>{
+        const bizs=new Set(h.ms.map(x=>x.biz).filter(Boolean));
+        const hit=x=>sgRoot(x.기준품명)===p&&(bizs.has(normBiz(x.사업자번호))||sgNm(x.실납처명).indexOf(h.t)>=0);
+        const it=items.find(hit)||lastSentItems.find(hit);
+        const row=(data||[]).find(hit);
+        const label=row?String(row.실납처명):(it?String(it.실납처명):(h.ms.length===1?h.ms[0].full:h.t));
+        const base={tok:h.t,p:p,ms:h.ms,label:label,row:row||null,it:it||null,src:(h.t+clause).trim().slice(0,120)};
+        if(it&&(isDirtyItem(it)||lastSentItems.indexOf(it)>=0)){   // 고쳤어도 단계가 비면 아직 미반영(07시 점검이 '단계 빈칸'으로 다시 잡음)
+          res.push(Object.assign(base,String(it.신약과정||'').trim()?{kind:'done',st:'이번 보고에 반영'}:{kind:'open',st:'단계(신약과정)를 골라 주세요'}));return;}
+        let kind,st;
+        if(!row){kind='none';st='신약 진행에 없음';}
+        else{
+          const ds=sgDays(row.작성일), o=dateOrd(row.작성일);
+          if(!row.신약과정){kind='blank';st='단계 빈칸';}
+          else if(ds!=null&&ds>SG_STALE){kind='stale';st=String(Math.floor(o/100)%100).padStart(2,'0')+'/'+String(o%100).padStart(2,'0')+' 이후 갱신 없음('+row.신약과정+')';}
+          else return;   // 14일 안에 갱신됨 → 안내 안 함(23시·07시 점검과 같은 기준)
+          if(row.담당RPM&&rpm&&row.담당RPM!==rpm){kind='other';st='담당 '+row.담당RPM+' 블럭 — '+st;}
+        }
+        if(it&&kind!=='other'){kind='open';st='열어 둠 — 단계·진행사항을 고쳐 주세요';}
+        res.push(Object.assign(base,{kind:kind,st:st}));
+      });
+    });
+  });
+  return res;
+}
+function sgCompute(){
+  sgHits=[]; const byRow=[];
+  try{
+    if(!(data||[]).length) return byRow;
+    sgBuild();
+    const seen={};
+    (daily.한일||[]).forEach((r,i)=>{
+      byRow[i]=[];
+      sgRow(r.내용).forEach(h=>{const k=h.tok+'|'+h.p; if(seen[k]) return; seen[k]=1; h.ri=i; h.vendor=String((r.재위탁||r.업체명)||'').trim(); h.k=sgHits.length; sgHits.push(h); byRow[i].push(h);});
+    });
+  }catch(e){ try{console.warn('[sg] 판정 실패(무시)',e);}catch(_){} sgHits=[]; return []; }
+  return byRow;
+}
+function sgChip(h){
+  const nm='<b>'+esc(h.label)+' · '+esc(h.p)+'</b>';
+  if(h.kind==='done') return '<div class="sg-chip ok"><span>✓ '+nm+' — '+esc(h.st)+'</span><button type="button" class="sg-btn g" onclick="sgAct('+h.k+')">열기</button></div>';
+  if(h.kind==='other') return '<div class="sg-chip info"><span>💊 '+nm+' — <span class="sg-st">'+esc(h.st)+'</span></span></div>';
+  const btn=h.kind==='none'?'신약 진행에 등록':(h.kind==='open'?'열기':'단계 맞추기');
+  return '<div class="sg-chip act"><span>💊 '+nm+' — <span class="sg-st">'+esc(h.st)+'</span></span><button type="button" class="sg-btn" onclick="sgAct('+h.k+')">'+btn+'</button></div>';
+}
+function sgPaintAll(){
+  const byRow=sgCompute();
+  (daily.한일||[]).forEach((r,i)=>{const box=document.getElementById('sg-done-'+i); if(box) box.innerHTML=(byRow[i]||[]).map(sgChip).join('');});
+}
+function sgSoon(){ clearTimeout(sgTimer); sgTimer=setTimeout(sgPaintAll,350); }
+function sgOpenCard(id){
+  const c=document.getElementById('c-newdrug'); if(c) c.classList.remove('fold');
+  const idx=items.findIndex(x=>x._id===id); if(idx<0) return;
+  if(!items[idx]._open) toggleRI(idx);
+  const el=document.getElementById('ri-'+idx); if(el) el.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function sgAct(k){
+  const h=sgHits[k]; if(!h) return;
+  if(h.kind==='none'){
+    openNB();
+    const one=h.ms.length===1?h.ms[0]:null, mr=one&&one.biz?masterByBiz[one.biz]:null;
+    document.getElementById('nb-h').value=one?one.full:h.tok;
+    if(one){
+      document.getElementById('nb-biz').value=one.biz||'';
+      document.getElementById('nb-sgg').value=mr?(mr.시군구||''):'';
+      document.getElementById('nb-is110').checked=mr?!!mr.is110:!!one.is110;
+      document.getElementById('nb-matchinfo').innerHTML='<span style="color:#166534">✅ 마스터 매칭 — 사업자번호·110대·지역 자동채움</span>';
+    } else {
+      document.getElementById('nb-matchinfo').innerHTML='<span style="color:#8a5a00">병원 후보가 여러 곳입니다 — 병원명을 지우고 다시 입력해 목록에서 골라 주세요</span>';
+    }
+    const stds=(itemMaster||[]).filter(m=>sgRoot(m.std)===h.p);
+    const sel=document.getElementById('nb-p-sel');
+    try{nbResetMaster();}catch(e){}   // openNB가 비우지 않는 품목·업체 칸 — 앞 입력이 남지 않게
+    if(stds.length===1&&sel){ sel.value=stds[0].std; nbPickItem(stds[0].std); }
+    document.getElementById('nb-c').value=h.vendor||''; try{nbVendorFlag();}catch(e){}
+    try{nbMultiHint();}catch(e){}
+    return;
+  }
+  const id=(h.it&&h.it._id!=null)?h.it._id:(h.row?h.row._id:null); if(id==null) return;
+  if(!items.some(x=>x._id===id)&&h.row) addItem(h.row._id);
+  sgOpenCard(id);
+}
+/* 전송 전 확인 — 이 지부장이 지금 고칠 수 있는 건(none·blank·stale·open)이 남아 있으면 1번만 묻는다. 같은 목록으로 '그냥 보내기'를 고르면 다시 안 묻는다 */
+function sgPending(){ sgPaintAll(); return sgHits.filter(h=>h.kind==='none'||h.kind==='blank'||h.kind==='stale'||h.kind==='open'); }
+function sgSigOf(list){ return list.map(h=>h.tok+'|'+h.p+'|'+h.kind).join(','); }
+function sgGate(){
+  try{
+    const pend=sgPending(); if(!pend.length) return true;
+    if(sgSigOf(pend)===sgAck) return true;
+    document.getElementById('sg-m-title').textContent='한일에 나온 병원신약 '+pend.length+'건이 신약 진행에 아직 없습니다';
+    document.getElementById('sg-m-list').innerHTML=pend.map(h=>'<div class="sg-li"><b>'+esc(h.label)+' · '+esc(h.p)+'</b><br><span>'+esc(h.st)+'</span></div>').join('');
+    document.getElementById('sg-modal').classList.add('show');
+    return false;
+  }catch(e){ return true; }
+}
+function sgFixNow(){
+  closeMd('sg-modal');
+  const first=document.querySelector('#done-list .sg-chip.act');
+  if(first) first.scrollIntoView({behavior:'smooth',block:'center'});
+}
+function sgSendAnyway(){ sgAck=sgSigOf(sgPending()); closeMd('sg-modal'); sendToSheets(); }
+
 
 /* ── GAS 데이터 자동 로드 (JSONP) — 기존 패턴 유지 ── */
 function loadFromGAS(){
@@ -3380,7 +3550,7 @@ function actStars(kind){
 const VSTATES=['순항','관찰','부진'];
 function addDone(){ daily.한일.push({업체명:'',상태:'',내용:''}); renderDone(); saveDaily(); }
 function delDone(i){ daily.한일.splice(i,1); if(!daily.한일.length) daily.한일=[{업체명:'',상태:'',내용:''}]; renderDone(); saveDaily(); }
-function doneField(i,f,v){ daily.한일[i][f]=v; doneCount(); saveDaily(); }
+function doneField(i,f,v){ daily.한일[i][f]=v; doneCount(); saveDaily(); if(f==='내용'||f==='업체명'||f==='재위탁') sgSoon(); }   // [sg 12-15]
 function doneState(i,s){ daily.한일[i].상태=(daily.한일[i].상태===s?'':s); renderDone(); saveDaily(); }
 function doneCount(){ const n=(daily.한일||[]).filter(r=>r.내부?String(r.내용||'').trim():String(r.업체명||'').trim()).length; /* [v58] 내부 일정은 내용이 있으면 셈 */ const el=document.getElementById('done-cnt'); if(el) el.textContent=n; actStars('done'); }
 function renderDone(){
@@ -3403,9 +3573,11 @@ function renderDone(){
         ${VSTATES.map(s=>`<button type="button" data-v="${s}" class="${r.상태===s?'on':''}" onclick="doneState(${i},'${s}')">${s}</button>`).join('')}
       </div>
       <textarea class="fi" rows="1" placeholder="미팅 주요사항" oninput="doneField(${i},'내용',this.value);autoGrow(this)">${esc(r.내용||'')}</textarea>
+      <div class="sg-box" id="sg-done-${i}"></div>
     </div>`).join('');
   cont.querySelectorAll('textarea').forEach(autoGrow);
   doneCount();
+  sgPaintAll();   // [sg 12-15]
 }
 /* [v58] 업체 없음(내부 일정) 토글 — 업체명·재위탁·상태를 비우고 행을 회색으로. 서버는 업체명 '(내부)'로 저장 */
 function actInternal(kind,i,on){
@@ -3633,7 +3805,7 @@ function openAuto(id){
   if(el) el.scrollIntoView({behavior:'smooth',block:'center'});
 }
 /* 카드 내 입력 후 칩·카운트 갱신(포커스 영향 없음 — 칩은 별도 DOM) */
-function refreshDirtyUI(){ renderAutoGroups(); }
+function refreshDirtyUI(){ renderAutoGroups(); sgSoon(); }   // [sg 12-15]
 
 /* ── 그 외 담당 블럭 검색 추가 (기존 방식) ── */
 const si=document.getElementById('si'),srw=document.getElementById('sr-wrap'),siClr=document.getElementById('si-clr');
@@ -3676,6 +3848,7 @@ function addItem(id){
 function renderList(){
   const rl=document.getElementById('rlist'),em=document.getElementById('empty-msg');
   renderNdSummary();
+  sgSoon();   // [sg 12-15] 신약 목록이 바뀌면 한일 칩 상태 갱신
   rl.innerHTML='';
   if(!items.length){em.style.display='block';return;}
   em.style.display='none';
@@ -4108,7 +4281,7 @@ function pnMonth(v){if(!v)return'';var s=String(v);if(s.indexOf('T')>=0){var dt=
 function loadPrenon(){
   var cb='__pn'+Date.now(),sc=document.createElement('script');
   window[cb]=function(res){try{document.head.removeChild(sc);}catch(e){}delete window[cb];if(window.__gateGuard&&window.__gateGuard(res))return;
-    if(res&&res.success&&Array.isArray(res.data)){prenonList=res.data;prenonReady=true;}
+    if(res&&res.success&&Array.isArray(res.data)){prenonList=res.data;prenonReady=true;sgSoon();}   /* [sg 12-15] 병원 목록 보강 후 재판정 */
     var st=document.getElementById('pn-status');if(st&&!document.getElementById('pn-si').value.trim())st.textContent=prenonReady?(prenonList.length+'건 로드됨 — 병원명을 입력하세요'):'프레논 데이터 로드 실패';};
   sc.onerror=function(){try{document.head.removeChild(sc);}catch(e){}delete window[cb];var st=document.getElementById('pn-status');if(st)st.textContent='프레논 데이터 로드 실패 (네트워크)';};
   sc.src=GAS_URL+'?mode=prenon&callback='+cb+'&t='+Date.now()+window.__gateQ();
