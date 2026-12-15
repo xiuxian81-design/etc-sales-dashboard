@@ -540,7 +540,7 @@ function hairPySum(a){let i=0,k=0;const n=x=>Number(x)||0;
   return c&&isFinite(c)?s+c:s}
 const hairFam=code=>{code=String(code||'');const f=HAIR_FAM.find(([p])=>code.startsWith(p));return f?f[1]:`기타(${code})`};
 const hairBiz10=v=>{const d=String(v==null?'':v).replace(/\D/g,'');return d.length===10?d:''};
-function hairSameReq(reqCso,reqBiz,name,biz){const rb=hairBiz10(reqBiz),b=hairBiz10(biz);if(rb&&b)return rb===b;const a=hairNz(reqCso);return !!a&&a===hairNz(name)}   // [12-15] 신청 업체 = 이 처방 줄의 업체? 둘 다 번호가 있으면 번호로만, 아니면 이름이 똑같을 때만(씨앤피·씨엔피는 다른 회사 — 일부 겹침·한 글자 오타 흡수 없음, ref same_req)
+function hairSameReq(reqCso,reqBiz,name,biz){const rb=hairBiz10(reqBiz),b=hairBiz10(biz);if(rb&&b)return rb===b;const a=hairNz(reqCso);return !!a&&a===hairNz(name)}   // [12-15] 신청 업체 = 이 처방 줄의 업체? 둘 다 번호가 있으면 번호로만, 아니면 이름이 똑같을 때만(이름이 비슷한 다른 회사가 섞였음 — 일부 겹침·한 글자 오타 흡수 없음, ref same_req)
 function hairSameCso(a,b){a=hairNz(a);b=hairNz(b);if(!a||!b)return false;if(a===b||a.includes(b)||b.includes(a))return true;
   if(a.length!==b.length)return false;let n=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])n++;return n<=1}   // 사이트 칸끼리(chCsoName ↔ msCsos) 중복 빼기에만 — 신청 업체 비교는 hairSameReq
 const hairSalesOffice=o=>!!o&&o.startsWith('HA_')&&!/MS팀|영업기획|영업관리/.test(o);   // 한올 영업부 사무소 — MS팀·영업기획·영업관리 제외
@@ -796,7 +796,7 @@ function hairUpWhy(e){   // 올릴 수 없는 이유('' = 올릴 수 있음)
   if(e.hosp)return '병원은 기존 병원 판정이 우선 — 업무포털에서 신청';
   if(!e.res.rec.length)return '문전약국 없음';
   if(!String(e.cso||'').trim())return '신청 업체를 적어야 올릴 수 있음';
-  if(!e.csoBiz)return '신청 업체 사업자번호 없음 — 목록에서 업체를 고르거나 업체명 뒤에 사업자번호를 함께 적어 주세요';   // [12-15] 이름이 비슷한 업체(씨앤피·씨엔피)를 번호로 가른다
+  if(!e.csoBiz)return '신청 업체 사업자번호 없음 — 목록에서 업체를 고르거나 업체명 뒤에 사업자번호를 함께 적어 주세요';   // [12-15] 이름이 비슷한 업체를 번호로 가른다
   if(!hairUpMgr(e))return '신청 지부장이 비어 있음 — 지부장 계정으로 조회하거나 엑셀에 지부장 열';
   if(!hairPkN(e))return '올릴 문전약국을 1곳 이상 고르세요';
   return '';
@@ -876,7 +876,7 @@ function hairRejudge(){
   L.hs.forEach(e=>{e.cso=cso;e.csoBiz=cb;e.mgr=mgr;e.pk=null;if(!e.el||!e.raw)return;e.res=hairOne(e,e.raw);const c=hairCard(e);e.el.replaceWith(c);e.el=c});   // 조회 중이면 값만 바꿔 두고 끝날 때 반영
   if(L.hs.length>1&&L.line.isConnected&&L.hs.every(e=>e.res))L.line.textContent=hairSum(L.hs);
 }
-/* [탈모 12-15] 신청 업체 = 업체명 + 사업자번호(박본님 — 씨앤피·씨엔피는 다른 회사). 목록 = 서버 v89 blockdata v(업체실적 우선 + 업체마스터 보충).
+/* [탈모 12-15] 신청 업체 = 업체명 + 사업자번호(박본님 — 이름이 비슷한 다른 회사가 섞였음). 목록 = 서버 v89 blockdata v(업체실적 우선 + 업체마스터 보충).
    칸 글자를 읽어 {name,biz,how,cand}: 번호가 있으면 번호(목록에 있으면 목록 이름) / 없으면 이름이 (주식회사·공백 빼고) 똑같은 업체가 목록에 1곳일 때만 그 번호 / 그 밖은 번호 없음 + 비슷한 업체 */
 let HAIR_VEND=null;
 function hairVendSet(v){HAIR_VEND=Array.isArray(v)?v.filter(x=>Array.isArray(x)&&x[0]&&/^\d{10}$/.test(String(x[1]))).map(([n,b])=>({n:String(n),b:String(b),k:hairNz(n).toLowerCase()})):null}
