@@ -1,0 +1,30 @@
+{
+ "name": "마케팅기획본부 27년 중점추진과제",
+ "short_name": "중점과제",
+ "start_url": "./okr.html?app=1",
+ "scope": "./okr.html",
+ "display": "standalone",
+ "background_color": "#1f3864",
+ "theme_color": "#1f3864",
+ "lang": "ko",
+ "icons": [
+  {
+   "src": "okr-icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "okr-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "okr-icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
