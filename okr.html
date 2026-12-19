@@ -6,20 +6,48 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>마케팅기획본부 27년 중점추진과제</title>
 <link rel="manifest" href="okr.webmanifest">
-<link rel="icon" href="okr-icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="okr-icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="okr-icon-512.png">
 <link rel="apple-touch-icon" href="okr-apple-touch-180.png">
 <meta name="apple-mobile-web-app-title" content="중점과제">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1f3864">
-<!-- 진입 페이지: 홈 화면 앱으로 열리면 게이트 G ?doc=okr 로 바로 넘기고, 브라우저에서 열리면 첫 화면을 보여 준다.
-     자료·사람 이름·주소 없음. 열람 확인은 게이트 G가 한다. 서비스 워커 없음(옛 화면 캐시 방지). -->
+<!-- 진입 페이지(v1.9): 자료·사람 이름·주소 없음. 열람 확인은 게이트 G, 접속 정보 검증·사용 중지 확인은 웹앱이 매 호출 한다.
+     - 게이트 G가 #tok=… 로 보내 주면 이 기기 저장소(localStorage, 키 okr_gate_tok)에 두고 주소에서 #tok을 지운 뒤 웹앱으로.
+     - 저장된 접속 정보가 만료 1시간 전보다 남았으면: 홈 화면 앱은 바로 웹앱으로, 브라우저는 '들어가기'가 웹앱으로.
+     - 없거나 만료면 게이트 G로. ?reset=1 이면 지우고 게이트로. 접속 정보는 #로만 받는다(Pages 서버로 가는 ? 주소에 붙이지 않음).
+     서비스 워커 없음(옛 화면 캐시 방지). -->
 <script>
 var GATE = "https://script.google.com/macros/s/AKfycbwTXL5bRBDXXoEN06x2OSMLq1Wqh1CFJWjYAPSWjhYAZZFxJqx30bwwgdpSFT2SndDL/exec?doc=okr";
-var asApp = /(?:^|[?&])app=1(?:&|$)/.test(location.search)
-  || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)
-  || window.navigator.standalone === true;
-if (asApp) location.replace(GATE);
+var APP = "https://script.google.com/macros/s/AKfycbxSL_xAYavkDJvN07CHUOIR3i0Od55XbBOz2550mLaoylvhm78aCqacz8boVXTZQOIzrA/exec";
+var KEY = "okr_gate_tok";
+function norm(t) { t = String(t || ""); try { t = decodeURIComponent(t); } catch (e) {} return t.trim(); }
+function info(t) {   // 접속 정보 앞부분(email|doc|exp)만 읽어 문서·만료를 본다. 서명 검증은 웹앱이 한다
+  try {
+    var i = t.indexOf("."); if (i < 1) return null;
+    var b = atob(t.slice(0, i).replace(/-/g, "+").replace(/_/g, "/")), p = b.split("|");
+    return p.length === 3 ? { doc: p[1], exp: Number(p[2]) } : null;
+  } catch (e) { return null; }
+}
+function usable(t) { var x = t && info(t); return !!(x && x.doc === "okr" && isFinite(x.exp) && x.exp * 1000 - Date.now() > 3600 * 1000); }
+function saved() { try { return localStorage.getItem(KEY) || ""; } catch (e) { return ""; } }
+function forget() { try { localStorage.removeItem(KEY); } catch (e) {} }
+function appUrl(t) { return APP + "?tok=" + encodeURIComponent(t); }
+var Q = location.search, asApp = /(?:^|[?&])app=1(?:&|$)/.test(Q)
+  || (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+var go = null, hashNote = "";
+if (/(?:^|[?&])reset=1(?:&|$)/.test(Q)) { forget(); go = GATE; }
+else {
+  var m = location.hash.match(/[#&]tok=([^&]+)/);
+  if (m) {
+    var t = norm(m[1]);
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}   // 주소에서 #tok 지우기
+    if (usable(t)) { try { localStorage.setItem(KEY, t); } catch (e) {} go = appUrl(t); }
+    else hashNote = "받은 접속 정보를 쓸 수 없습니다. 아래 '들어가기'로 다시 확인해 주세요.";
+  } else if (asApp) { var s = saved(); go = usable(s) ? appUrl(s) : GATE; }
+}
+if (go) location.replace(go);
 </script>
 <style>
 *{box-sizing:border-box}
@@ -32,13 +60,17 @@ body{font-family:'NanumSquare','나눔스퀘어','NanumSquareOTF','NanumGothic',
 .go{display:block;width:100%;padding:15px;border:0;border-radius:12px;background:#1f3864;color:#fff;font:inherit;font-size:17px;font-weight:800;text-align:center;text-decoration:none}
 .inst{display:none;width:100%;margin-top:10px;padding:13px;border:1px solid #1f3864;border-radius:12px;background:#fff;color:#1f3864;font:inherit;font-size:15px;font-weight:700}
 .card{background:#fff;border:1px solid #e3e7ee;border-radius:12px;padding:16px;margin-top:18px}
-.card h2{font-size:15px;margin:0 0 10px}
+.card h2{font-size:15px;margin:0 0 4px}
+.card .here{font-size:13px;color:#1f3864;font-weight:700;margin:0 0 10px;word-break:keep-all}
 .card ol{margin:0;padding-left:20px;font-size:14px}
 .card li{margin:4px 0;word-break:keep-all}
-.card .os{font-size:14px;font-weight:800;margin:12px 0 2px}
+.card .os{margin-top:12px}
 .card .os:first-of-type{margin-top:0}
-.inapp{display:none;background:#fff7e6;border:1px solid #e8a317;border-radius:12px;padding:12px 14px;margin-top:14px;font-size:14px;word-break:keep-all}
+.card .os b{display:block;font-size:14px;font-weight:800;margin-bottom:2px}
+.card .tip{font-size:13px;color:#5b6573;margin:12px 0 0;word-break:keep-all}
+.inapp,.hnote{display:none;background:#fff7e6;border:1px solid #e8a317;border-radius:12px;padding:12px 14px;margin-top:14px;font-size:14px;word-break:keep-all}
 .note{font-size:12px;color:#5b6573;margin-top:14px;word-break:keep-all}
+.forget{display:inline;border:0;background:none;padding:0;font:inherit;font-size:12px;color:#5b6573;text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
@@ -49,38 +81,70 @@ body{font-family:'NanumSquare','나눔스퀘어','NanumSquareOTF','NanumGothic',
 <div class="wrap">
   <a class="go" id="go" href="#">들어가기</a>
   <button class="inst" id="inst" type="button">홈 화면에 설치</button>
-  <div class="inapp" id="inapp">카카오톡 등 앱 안에서 열린 화면입니다. 홈 화면에 추가하려면 <b>크롬(안드로이드)·사파리(아이폰)에서 열어 주세요.</b> 오른쪽 위·아래 메뉴의 '다른 브라우저로 열기'를 누르면 됩니다.</div>
+  <div class="hnote" id="hnote"></div>
+  <div class="inapp" id="inapp">카카오톡 등 앱 안에서 열린 화면입니다. 홈 화면에 추가하려면 <b>크롬·삼성 인터넷(안드로이드)·사파리(아이폰)에서 열어 주세요.</b> 오른쪽 위·아래 메뉴의 '다른 브라우저로 열기'를 누르면 됩니다.</div>
   <div class="card">
     <h2>휴대폰 홈 화면에 추가하기</h2>
-    <p class="os">안드로이드 · 크롬</p>
-    <ol>
-      <li>위의 '홈 화면에 설치' 버튼이 보이면 그 버튼을 누릅니다.</li>
-      <li>버튼이 없으면 오른쪽 위 점 세 개 메뉴 → '홈 화면에 추가'를 누릅니다.</li>
-    </ol>
-    <p class="os">아이폰 · 사파리</p>
-    <ol>
-      <li>아래쪽 공유 버튼(네모에 위 화살표)을 누릅니다.</li>
-      <li>'홈 화면에 추가'를 누르고 '추가'를 누릅니다.</li>
-    </ol>
+    <p class="here">홈 화면 추가는 이 화면(27 아이콘이 보이는 화면)에서 해 주세요. '들어가기'를 누른 뒤의 화면에서 추가하면 27 아이콘이 들어가지 않습니다.</p>
+    <div id="osList">
+      <div class="os" data-os="chrome"><b>안드로이드 · 크롬</b>
+        <ol>
+          <li>위의 '홈 화면에 설치' 버튼이 보이면 그 버튼을 누릅니다.</li>
+          <li>버튼이 없으면 오른쪽 위 점 세 개 메뉴 → '홈 화면에 추가'를 누릅니다.</li>
+        </ol>
+      </div>
+      <div class="os" data-os="samsung"><b>갤럭시 · 삼성 인터넷</b>
+        <ol>
+          <li>오른쪽 아래 줄 세 개 메뉴(도구)를 누릅니다.</li>
+          <li>'현재 페이지 추가' → '홈 화면'을 고르고 '추가'를 누릅니다.</li>
+        </ol>
+      </div>
+      <div class="os" data-os="safari"><b>아이폰 · 사파리</b>
+        <ol>
+          <li>아래쪽 공유 버튼(네모에 위 화살표)을 누릅니다.</li>
+          <li>'홈 화면에 추가'를 누르고 '추가'를 누릅니다.</li>
+        </ol>
+      </div>
+    </div>
+    <p class="tip">추가가 안 되면 휴대폰 설정 → 홈 화면 → '홈 화면 구성 잠금'이 켜져 있는지 확인해 주세요.</p>
+    <p class="tip">아이콘이 회색 글자로 나오면 그 아이콘을 지우고, 이 화면(27 아이콘이 보이는 화면)에서 다시 추가해 주세요.</p>
   </div>
-  <p class="note">홈 화면의 '중점과제' 아이콘을 누르면 계정 확인 화면으로 바로 넘어갑니다.</p>
+  <p class="note">홈 화면의 '중점과제' 아이콘을 누르면 처음 한 번만 계정을 확인하고, 그 뒤 30일 동안은 바로 열립니다.<br>
+    <button class="forget" id="forget" type="button">이 기기에서 접속 정보 지우기</button> <span id="forgot"></span></p>
 </div>
 <script>
-document.getElementById('go').href = GATE;
-if (/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp/i.test(navigator.userAgent)) {
-  document.getElementById('inapp').style.display = 'block';
-}
-var deferred = null;
-window.addEventListener('beforeinstallprompt', function (e) {
-  e.preventDefault(); deferred = e;
-  document.getElementById('inst').style.display = 'block';
+var goEl = document.getElementById("go");
+function setGo() { var s = saved(); goEl.href = usable(s) ? appUrl(s) : GATE; }
+setGo();
+window.addEventListener("pageshow", setGo);
+if (hashNote) { var hn = document.getElementById("hnote"); hn.textContent = hashNote; hn.style.display = "block"; }
+document.getElementById("forget").addEventListener("click", function () {
+  forget(); setGo();
+  document.getElementById("forgot").textContent = "지웠습니다. 다음에 열 때 계정을 다시 확인합니다.";
 });
-document.getElementById('inst').addEventListener('click', function () {
+var UA = navigator.userAgent || "";
+if (/KAKAOTALK|NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|everytimeApp/i.test(UA)) {
+  document.getElementById("inapp").style.display = "block";
+}
+// 접속한 브라우저의 안내를 맨 위로: 삼성 인터넷 → 아이폰(사파리) → 그 밖의 안드로이드(크롬). 나머지는 아래에 그대로
+(function () {
+  var first = /SamsungBrowser/i.test(UA) ? "samsung"
+    : (/iPhone|iPad|iPod/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1)) ? "safari"
+    : /Android/i.test(UA) ? "chrome" : "";
+  var list = document.getElementById("osList"), el = first && list.querySelector('[data-os="' + first + '"]');
+  if (el) list.insertBefore(el, list.firstChild);
+})();
+var deferred = null;
+window.addEventListener("beforeinstallprompt", function (e) {
+  e.preventDefault(); deferred = e;
+  document.getElementById("inst").style.display = "block";
+});
+document.getElementById("inst").addEventListener("click", function () {
   if (!deferred) return;
   deferred.prompt();
-  deferred.userChoice.then(function () { deferred = null; document.getElementById('inst').style.display = 'none'; });
+  deferred.userChoice.then(function () { deferred = null; document.getElementById("inst").style.display = "none"; });
 });
-window.addEventListener('appinstalled', function () { document.getElementById('inst').style.display = 'none'; });
+window.addEventListener("appinstalled", function () { document.getElementById("inst").style.display = "none"; });
 </script>
 </body>
 </html>
