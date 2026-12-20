@@ -135,7 +135,7 @@
     top(it('③볼륨업').filter(function (r) { return num(r.금액) > 0 || String(r.근거 || '').trim(); }).sort(byAmt), ROW34_MAX, function (r) {
       var up = r.대상종류 === '업체';
       return ['   ' + (up ? '업체' : '거래처'), (up ? (r.업체 + ' · 업체 단위(거래처 지정 없음)') : ([r.업체, r.거래처].filter(Boolean).join(' · ') + (r.품목 ? (' · ' + r.품목) : ''))) + why(r), amt(r.금액 || 0), 'ex']; });
-    R.push(['④ 신규(신약 후보)', '처방 단계 진입 예상 신약 후보·새 처방', amt(s.신규합), 'sum']);
+    R.push(['④ 신규(신약 후보)', '코딩까지 온 신약 후보·새 처방', amt(s.신규합), 'sum']);
     top(it('④신규').filter(function (r) { return num(r.금액) > 0; }).sort(byAmt), ROW34_MAX, function (r) {
       return ['   ' + (r.신약키 ? '신약' : (String(r.카테고리 || '').replace(/^\S+\s/, '') || '신규')), [r.거래처, r.품목].filter(Boolean).join(' · ') + why(r), amt(r.금액), 'ex']; });
     R.push(['근거 합', '① + ② + ③ + ④ = ' + wonTxt(sum), amt(sum), 'tot']);

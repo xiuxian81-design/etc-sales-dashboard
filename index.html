@@ -254,6 +254,10 @@ body{font-family:'MaruBuri','Malgun Gothic',serif;background:var(--bg);color:var
 .wrap{max-width:1440px;margin:0 auto;padding:18px 24px 44px}
 @media(min-width:1500px){.wrap{padding:18px 32px 44px}}
 @media(max-width:640px){.wrap{padding:14px 12px 36px}}
+/* [v90 D42] 휴대폰 폭 — 머리 버튼 줄이 화면 밖으로 밀지 않게 줄바꿈(640px 이하에서만, 넓은 화면 모양은 그대로) */
+@media(max-width:640px){.hd>div{min-width:0}.hd-right{flex-wrap:wrap;gap:6px 8px;max-width:100%}}
+/* [v90 D46] 휴대폰 폭 — 탭 이름은 한 줄, 탭 줄만 좌우로 밀기(페이지는 안 밀림). 스크롤 칸이 아래 밑줄을 자르지 않게 밑줄은 안쪽 그림자로 */
+@media(max-width:640px){.tab-nav{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-bottom:none;box-shadow:inset 0 -2px 0 var(--gray2),0 1px 4px rgba(0,0,0,.06)}.tab-nav::-webkit-scrollbar{display:none}.tab-btn{white-space:nowrap;flex:0 0 auto;padding:12px 14px;margin-bottom:0}}
 .section-card,.chart-card,.sc,.filter-bar,.h110-filter,.prod-tabs,.col-toggle-bar,.issue-card{border-radius:14px}
 .upload-guide{background:#fff;border-radius:12px;box-shadow:var(--shadow);padding:40px 20px;text-align:center}
 .upload-guide .ico{font-size:49px;margin-bottom:12px}
@@ -560,6 +564,8 @@ body{font-family:'MaruBuri','Malgun Gothic',serif;background:var(--bg);color:var
     </div>
     <!-- 전체 모드 -->
     <div id="crm-overview">
+      <!-- 0) [v90 12-20] 🤝 이슈 품목 약속 현황 — team.promise(없으면 빈칸) · 매출예측 탭 맨 위(D15) -->
+      <div id="crm-promise"></div>
       <!-- 1) 본부지표(MS팀) -->
       <div id="fc-hq"></div>
       <!-- 1-b) 성장 경로(2027년 연간 1,000억) -->
@@ -1315,6 +1321,13 @@ function getFiltered(){
   });
 }
 
+/* [v90] 처방 확인 합(성과보드 응답 지부장별 pipeline.rx) — 전체현황 '처방 확인' 칸. 응답 없음·옛 서버 = null */
+function v90RxTotal(){
+  if(typeof crmData==='undefined'||!crmData||!Array.isArray(crmData.directors)) return null;
+  var n=0,den=0,any=false;
+  crmData.directors.forEach(function(d){ var r=d&&d.pipeline&&d.pipeline.rx; if(r&&typeof r==='object'&&r.ok!==false){ any=true; n+=Number(r.n)||0; den+=Number(r.den)||0; } });
+  return any?{n:n,den:den}:null;
+}
 /* ── 전체 현황 ── */
 function renderAll(){
   const d=getFiltered();
@@ -1387,8 +1400,8 @@ function renderStats(d){
   const failClosed = (emptyBlockData||[]).filter(x=>{const s=String(x['이슈상태']||x['진행평가']||'');return s==='DC실패(종결)';}).length;
   const openBlockClosed = (emptyBlockData||[]).filter(x=>{const s=String(x['이슈상태']||x['진행평가']||'');return s==='오픈블럭';}).length;
   const failOpenTotal = failClosed + openBlockClosed;
-  const coding=d.filter(x=>x.신약과정==='코딩').length;
-  const done=d.filter(x=>x.신약과정==='처방').length;
+  const coding=d.filter(x=>x.신약과정==='코딩'||x.신약과정==='처방').length;   // [v90] 완료 = 코딩 이상(지부장 관리 끝) — 옛 '처방' 행 포함
+  const rxC=v90RxTotal();   // [v90] 처방 = 평가실적 자동 확인(성과보드 응답 pipeline.rx 합) · 응답 없으면 null
   const h110=d.filter(x=>x.is110).length;
   document.getElementById('stat-grid').innerHTML=`
     <div class="sc blue"><div class="num">${total}</div><div class="lbl">블럭수</div><div class="sub">110대: ${h110}건</div></div>
@@ -1397,8 +1410,8 @@ function renderStats(d){
     <div class="sc" style="border-left-color:#0284c7"><div class="num">${(progMbo/100000000).toFixed(2)}<span style="font-size:14px">억원</span></div><div class="lbl">진행 MBO합</div><div class="sub">진행건수 기준</div></div>
     <div class="sc yellow"><div class="num">${delayChange}</div><div class="lbl">지연/변경</div><div class="sub">지연 ${dcDelay} · 재도전 ${failRetry} · 변경 ${vendorChg}</div></div>
     <div class="sc red"><div class="num">${failOpenTotal}</div><div class="lbl">실패/오픈블럭</div><div class="sub">종결 ${failClosed} · 오픈블럭 ${openBlockClosed} (MBO 제외)</div></div>
-    <div class="sc" style="border-left-color:#7c3aed"><div class="num">${coding}</div><div class="lbl">코딩처수</div><div class="sub">&nbsp;</div></div>
-    <div class="sc green"><div class="num">${done}</div><div class="lbl">처방처수</div><div class="sub">${total?Math.round(done/total*100):0}% 달성</div></div>`;
+    <div class="sc" style="border-left-color:#7c3aed"><div class="num">${coding}</div><div class="lbl">코딩처수(완료)</div><div class="sub">${total?Math.round(coding/total*100):0}% 달성 · 지부장 관리 끝</div></div>
+    <div class="sc green"><div class="num">${rxC?rxC.n:'—'}</div><div class="lbl">처방 확인</div><div class="sub">${rxC?('평가실적 자동 · 지난달까지 코딩 '+rxC.den+'건 중'):'평가실적 자동 확인(매출예측 탭 자료 도착 뒤)'}</div></div>`;
 }
 function renderIssues(d){
   /* 즉시 확인 필요 섹션 비활성화 — 월별 현황 카드에서 동일 내용 확인 가능 */
@@ -1464,12 +1477,11 @@ function renderRpmTable(d){
   const stageKeys=[
     {label:'DC접수',match:s=>s==='DC신청'||s==='DC접수'},
     {label:'DC통과',match:s=>s==='DC통과'},
-    {label:'코딩',match:s=>s==='코딩'},
-    {label:'처방',match:s=>s==='처방'}
+    {label:'코딩',match:s=>s==='코딩'||s==='처방'}   // [v90] 처방 칸 삭제 — 완료 = 코딩 이상(옛 '처방' 행은 코딩으로 셈)
   ];
   const stageBg={'DC접수':'#fef9c3','DC통과':'#dcfce7','코딩':'#ede9fe','처방':'#fee2e2'};
   const stageFg={'DC접수':'#92400e','DC통과':'#166534','코딩':'#5b21b6','처방':'#b91c1c'};
-  let sumTotal=0,sumMbo=0,sumStages=[0,0,0,0],sum110=0;
+  let sumTotal=0,sumMbo=0,sumStages=[0,0,0],sum110=0;
   let sumIss={ok:0,warn:0,failR:0,failE:0,vc:0};
   const rows=rpms.map(r=>{
     const rd=d.filter(x=>x.담당RPM===r);if(!rd.length)return'';
@@ -1477,7 +1489,7 @@ function renderRpmTable(d){
     const mbo=rd.reduce((s,x)=>s+x.MBO,0);
     const h110=rd.filter(x=>x.is110).length;
     const stageCnts=stageKeys.map(sk=>rd.filter(x=>sk.match(x.신약과정)).length);
-    const done=stageCnts[3];
+    const done=stageCnts[2];   // [v90] 진행률 = 코딩 이상 ÷ 대상
     const pct=total?Math.round(done/total*100):0;
     sumTotal+=total;sumMbo+=mbo;sum110+=h110;
     stageCnts.forEach((c,i)=>{sumStages[i]+=c;});
@@ -1496,7 +1508,7 @@ function renderRpmTable(d){
       <td><div class="prog-bar"><div class="prog-inner" style="width:${pct}%"></div></div> <span style="font-size:12px;color:var(--gray4)">${pct}%</span></td>
       <td style="white-space:nowrap;font-size:12px">${issDotsHtml(rd)}</td></tr>`;
   }).join('');
-  const sumPct=sumTotal?Math.round(sumStages[3]/sumTotal*100):0;
+  const sumPct=sumTotal?Math.round(sumStages[2]/sumTotal*100):0;
   const sumStageCells=stageKeys.map((sk,i)=>{
     const c=sumStages[i];
     return c?`<td style="text-align:center"><b><span class="sb" style="background:${stageBg[sk.label]};color:${stageFg[sk.label]}">${c}</span></b></td>`
@@ -1512,9 +1524,9 @@ function renderRpmTable(d){
     ${sumStageCells}
     <td><div class="prog-bar"><div class="prog-inner" style="width:${sumPct}%"></div></div> <span style="font-size:12px;color:var(--gray4)">${sumPct}%</span></td>
     <td style="white-space:nowrap;font-size:12px">${sumIssHtml}</td></tr>`;
-  document.getElementById('rpm-tbl').innerHTML=`<thead><tr><th>RPM</th><th>대상</th><th>110대</th><th>MBO</th><th style="text-align:center">DC접수</th><th style="text-align:center">DC통과</th><th style="text-align:center">코딩</th><th style="text-align:center">처방</th><th>진행률</th><th>이슈상태</th></tr></thead><tbody>${rows}${sumRow}</tbody>`;
+  document.getElementById('rpm-tbl').innerHTML=`<thead><tr><th>RPM</th><th>대상</th><th>110대</th><th>MBO</th><th style="text-align:center">DC접수</th><th style="text-align:center">DC통과</th><th style="text-align:center">코딩</th><th>진행률<br><span style="font-size:10px;font-weight:400">코딩 이상 ÷ 대상</span></th><th>이슈상태</th></tr></thead><tbody>${rows}${sumRow}</tbody>`;
 }
-/* ── 월별 현황: 처방 / 코딩 / 실패·변경 병원 ── */
+/* ── 월별 현황: 코딩 완료 / DC 통과 / 실패 병원 ([v90] 처방은 평가실적 자동 — 성과보드 4-1) ── */
 function renderMonthlyHosp(d){
   const card=document.getElementById('monthly-hosp-card');
   // 빈블럭 시트 데이터도 합쳐서 월별 분석에 포함 (실패/오픈블럭 이력 포함)
@@ -1559,22 +1571,20 @@ function renderMonthlyHosp(d){
   function renderCards(mo){
     const items=(monthMap[mo]||[]).sort((a,b)=>{
       function pri(x){
-        if(x.신약과정==='처방')return 0;
-        if(x.신약과정==='코딩')return 1;
+        if(x.신약과정==='처방'||x.신약과정==='코딩')return 0;   // [v90] 완료 = 코딩 이상
         if(x.신약과정==='DC통과')return 2;
         return 3; // 실패
       }
       return pri(a)-pri(b);
     });
-    const rxItems=items.filter(x=>x.신약과정==='처방');
-    const codItems=items.filter(x=>x.신약과정==='코딩');
+    const codItems=items.filter(x=>x.신약과정==='코딩'||x.신약과정==='처방');   // [v90] '처방 완료'·'코딩 진행' → '코딩 완료' 하나로
     const passItems=items.filter(x=>x.신약과정==='DC통과');
     // 실패: DC실패(재도전) + DC실패(종결) — 오픈블럭/업체변경 제외
     const failItems=items.filter(x=>{
       const s=String(x.이슈상태||'');
       return s==='DC실패(재도전)'||s==='DC실패(종결)';
     });
-    document.getElementById('month-hosp-summary').textContent=items.length+'건 (처방 '+rxItems.length+' / 코딩 '+codItems.length+' / 통과 '+passItems.length+' / 실패 '+failItems.length+')';
+    document.getElementById('month-hosp-summary').textContent=items.length+'건 (코딩 완료 '+codItems.length+' / 통과 '+passItems.length+' / 실패 '+failItems.length+')';
     let html='';
     function cardBlock(title,color,borderColor,icon,list){
       if(!list.length)return'';
@@ -1591,8 +1601,7 @@ function renderMonthlyHosp(d){
       h+='</div>';
       return h;
     }
-    html+=cardBlock('처방 완료','#16a34a','#22c55e','💚',rxItems);
-    html+=cardBlock('코딩 진행','#7c3aed','#8b5cf6','💜',codItems);
+    html+=cardBlock('코딩 완료','#7c3aed','#8b5cf6','💜',codItems);
     html+=cardBlock('DC 통과','#0ea5e9','#22d3ee','💧',passItems);
     html+=cardBlock('실패 (재도전+종결)','#dc2626','#ef4444','🔴',failItems);
     document.getElementById('monthly-hosp-body').innerHTML=html||'<div style="text-align:center;color:var(--gray3);padding:20px;font-size:13px">해당 월 데이터 없음</div>';
@@ -1969,12 +1978,13 @@ function renderTimeline(d){
   }).join('');
 }
 /* 개편 추가 렌더 */
-const FUNNEL=['미시작','업체확인(DC진행여부)','서류준비','DC신청','DC통과','코딩','처방'];
+const FUNNEL=['미시작','업체확인(DC진행여부)','서류준비','DC신청','DC통과','코딩'];   // [v90] 지부장 관리 끝 = 코딩(옛 '처방' 행은 코딩으로 셈 — FSTG)
+const FSTG=s=>s==='처방'?'코딩':s;
 const FSHORT={'미시작':'미시작','업체확인(DC진행여부)':'업체확인','서류준비':'서류준비','DC신청':'DC신청','DC통과':'DC통과','코딩':'코딩','처방':'처방'};
 function renderPipeline(d){
   const cnt={}; FUNNEL.forEach(s=>cnt[s]=0);
-  d.forEach(x=>{ if(cnt[x.신약과정]!==undefined) cnt[x.신약과정]++; });
-  const pre=FUNNEL.slice(0,6); let bn='',bm=-1; pre.forEach(s=>{ if(cnt[s]>bm){bm=cnt[s];bn=s;} });
+  d.forEach(x=>{ const k=FSTG(x.신약과정); if(cnt[k]!==undefined) cnt[k]++; });
+  const pre=FUNNEL.slice(0,5); let bn='',bm=-1; pre.forEach(s=>{ if(cnt[s]>bm){bm=cnt[s];bn=s;} });
   let bar='<div style="display:flex;gap:2px;align-items:flex-end;flex-wrap:wrap;margin-bottom:6px">';
   FUNNEL.forEach((s,i)=>{ const hl=(s===bn&&bm>0);
     bar+='<div style="flex:1;min-width:64px;text-align:center"><div style="font-size:19px;font-weight:800;color:'+(hl?'#b45309':(STC[s]||'#475569'))+'">'+cnt[s]+'</div><div style="height:6px;border-radius:3px;margin:3px 0;background:'+(hl?'#f59e0b':(SC[s]||'#e2e8f0'))+'"></div><div style="font-size:11px;color:var(--gray4);font-weight:600">'+FSHORT[s]+(hl?' ⚠':'')+'</div></div>';
@@ -1982,18 +1992,18 @@ function renderPipeline(d){
   });
   bar+='</div>';
   const rpms=[...new Set(d.map(x=>x.담당RPM).filter(Boolean))].sort();
-  let t='<table class="btbl" style="margin-top:6px"><thead><tr><th>RPM</th>'+pre.map(s=>'<th>'+FSHORT[s]+'</th>').join('')+'<th>처방</th><th>병목</th></tr></thead><tbody>';
-  rpms.forEach(rp=>{ const rd=d.filter(x=>x.담당RPM===rp), rc={}; FUNNEL.forEach(s=>rc[s]=rd.filter(x=>x.신약과정===s).length);
+  let t='<table class="btbl" style="margin-top:6px"><thead><tr><th>RPM</th>'+pre.map(s=>'<th>'+FSHORT[s]+'</th>').join('')+'<th>코딩(완료)</th><th>병목</th></tr></thead><tbody>';
+  rpms.forEach(rp=>{ const rd=d.filter(x=>x.담당RPM===rp), rc={}; FUNNEL.forEach(s=>rc[s]=rd.filter(x=>FSTG(x.신약과정)===s).length);
     let rb='',rm=-1; pre.forEach(s=>{ if(rc[s]>rm){rm=rc[s];rb=s;} });
     t+='<tr><td style="font-weight:700">'+rp+'</td>';
     pre.forEach(s=>{ const hl=(s===rb&&rm>0); t+='<td style="text-align:center;'+(hl?'background:#fef3c7;font-weight:800;color:#b45309':'')+'">'+(rc[s]||'-')+'</td>'; });
-    t+='<td style="text-align:center;color:#16a34a;font-weight:700">'+(rc['처방']||'-')+'</td><td style="font-size:12px;font-weight:700;color:#b45309">'+(rm>0?FSHORT[rb]:'-')+'</td></tr>';
+    t+='<td style="text-align:center;color:#16a34a;font-weight:700">'+(rc['코딩']||'-')+'</td><td style="font-size:12px;font-weight:700;color:#b45309">'+(rm>0?FSHORT[rb]:'-')+'</td></tr>';
   });
   t+='</tbody></table>'; document.getElementById('pipeline-body').innerHTML=bar+t;
 }
 function renderMboStage(d){
   const prog=d.filter(x=>x.신약과정&&x.신약과정.trim()); const sm=a=>a.reduce((q,x)=>q+(x.MBO||0),0);
-  const cards=[['대상(진행)',prog,'#0ea5e9'],['DC접수',d.filter(x=>x.신약과정==='DC신청'),'#ca8a04'],['DC통과',d.filter(x=>x.신약과정==='DC통과'),'#16a34a'],['코딩',d.filter(x=>x.신약과정==='코딩'),'#7c3aed'],['처방',d.filter(x=>x.신약과정==='처방'),'#dc2626']];
+  const cards=[['대상(진행)',prog,'#0ea5e9'],['DC접수',d.filter(x=>x.신약과정==='DC신청'),'#ca8a04'],['DC통과',d.filter(x=>x.신약과정==='DC통과'),'#16a34a'],['코딩(완료)',d.filter(x=>x.신약과정==='코딩'||x.신약과정==='처방'),'#7c3aed']];   // [v90] 처방 칸 삭제 — 코딩에 합침
   document.getElementById('mbostage-body').innerHTML=cards.map(c=>'<div class="sc" style="border-left-color:'+c[2]+'"><div class="num" style="font-size:18px">'+fmtMBOm(sm(c[1]))+'</div><div class="lbl">'+c[0]+' MBO</div><div class="sub">'+c[1].length+'건</div></div>').join('');
 }
 function daysDiff(a,b){ const da=new Date(a),db=new Date(b); if(isNaN(da.getTime())||isNaN(db.getTime()))return null; return Math.round((db-da)/86400000); }
@@ -2003,7 +2013,7 @@ function renderAging(d){
   const PRE_DOC=['미시작','업체확인(DC진행여부)'];
   const rows=[];
   d.forEach(x=>{
-    if(x.신약과정==='처방') return;
+    if(x.신약과정==='처방'||x.신약과정==='코딩') return;   // [v90] 코딩 = 완료 → 정체 판정 제외
     if(x.DC접수월 && x.DC접수월>cym) return; // DC계획월(접수월)이 현재월보다 미래=아직 도래 전이라 지연 아님 → 정체 제외
     const g=daysDiff(x.작성일, now); // 미갱신 일수(오늘-작성일)
     const gv=(g===null?-1:g);
@@ -3014,6 +3024,40 @@ tr.clickable.sel td{background:var(--blue-lt)}   /* [v58] 업체 현황 선택 �
 .crm-dl{border:1px solid var(--hair);background:#fff;border-radius:50px;padding:7px 13px;font-size:13px;font-weight:700;color:var(--blue);cursor:pointer;font-family:inherit}
 .crm-dl:hover{border-color:var(--blue)} .crm-dl[disabled]{opacity:.55;cursor:wait}
 .crm-gt{margin:6px 0 0 18px;padding:0;font-size:13px;line-height:1.6;color:var(--gray5)}
+/* [v90] 4. 파이프라인(이번 달 코딩 → 처방 확인 자동) · 4-1. 최근 3개월 코딩 병원 · 🤝 이슈 품목 약속 — 시안_v90.html 화면 1·2 */
+.crm-stage.v90{grid-template-columns:repeat(4,1fr) 26px 1.25fr;align-items:stretch}
+.crm-stage .st.end{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue) inset}
+.crm-stage .st.auto{background:var(--ok-lt);border-color:#b9dcc2;border-style:dashed}
+.crm-stage .arrow{display:flex;align-items:center;justify-content:center;color:var(--gray3);font-size:18px}
+.c90-bar{height:8px;border-radius:50px;background:#eef0f3;overflow:hidden;min-width:44px;flex:1}
+/* [v90 QA Y1] 4-1 표 — 1100px에서 가로 스크롤 없이: 병원·품목·CSO는 줄바꿈 허용, 여백·글자 축소, 숫자 칸은 nowrap 그대로 */
+.fc-tbl.c90-t th,.fc-tbl.c90-t td{padding:6px 6px;font-size:12.5px}
+.fc-tbl.c90-t td.w{white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-align:left;line-height:1.35}
+.fc-tbl.c90-t td.w.c{text-align:center}
+.fc-tbl.c90-t td.w{min-width:76px}.fc-tbl.c90-t td.w:first-child{min-width:100px}   /* 휴대폰 폭에서 한 글자씩 접히지 않게 — 좁으면 표 칸 안에서 가로 스크롤 */
+.fc-tbl.c90-t .crm-badge{font-size:11.5px;padding:2px 8px;white-space:nowrap}
+.fc-tbl.c90-t .c90-tag{font-size:10.5px;line-height:1.3}
+.c90-bar i{display:block;height:100%;background:var(--ok);border-radius:50px}
+.crm-badge.mute{background:#eef0f3;color:var(--gray3)}
+.c90-tag{font-size:11px;color:var(--watch);margin-top:2px;white-space:normal}
+.fc-tbl tr.c90-sum td{font-weight:700;background:#fafafa;border-top:2px solid var(--gray2)}
+.c90-old{margin-top:10px;border:1px solid var(--hair);border-radius:12px;padding:9px 12px}
+.c90-old>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--watch)}
+.pm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.pm{border:1px solid var(--hair);border-radius:14px;padding:13px 15px;background:#fff;min-width:0}
+.pm .n{font-size:14px;font-weight:800}
+.pm .row{display:flex;gap:18px;margin-top:6px;align-items:baseline;flex-wrap:wrap}
+.pm .k{font-size:11.5px;color:var(--gray3)}
+.pm .v{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.pm .v small{font-size:13px;font-weight:600;color:var(--gray4)}
+.pm .t{font-size:12px;color:var(--gray4);margin-top:5px}
+.pm .cum{margin-top:8px}
+.pm .cum svg{display:block;width:100%;height:auto}
+.pm .cum .ax{font-size:9.5px;fill:#86868b}
+.pm .cum .lab{font-size:11px;font-weight:700;fill:#0058b0}
+.c90-note{font-size:12px;color:var(--gray3);margin-top:8px;line-height:1.6}
+.c90-note b{color:var(--gray4)}
+@media(max-width:760px){.pm-grid{grid-template-columns:1fr}.crm-stage.v90{grid-template-columns:repeat(2,1fr)}.crm-stage.v90 .arrow{display:none}}
 </style>
 <script>
 var crmData=null, crmLoaded=false, crmLoading=false;
@@ -3117,6 +3161,8 @@ function renderCrm(){
     +'<span id="crm-snap" style="margin-left:10px;font-size:12px;color:var(--gray4)">'+__snapHtml('crm')+'</span>';   // [v77] 저장본 HH:MM 기준 · 새 자료 도착 단추(저장본이 아니면 빈칸)
   // CRM 탭은 MBO Excel 없이도 독립 동작 → 로드되면 탭 바를 바로 노출(기존 노출 지점은 그대로 유지)
   var nav=document.getElementById('tab-nav'); if(nav&&nav.style.display==='none') nav.style.display='flex';
+  try{ if(typeof allData!=='undefined'&&allData&&allData.length) renderStats(getFiltered()); }catch(e){}   // [v90] 전체현황 '처방 확인' 칸 = 성과보드 응답 뒤 채움
+  try{ renderCrmPromise(); }catch(e){ var pe=document.getElementById('crm-promise'); if(pe) pe.innerHTML=''; }   // [v90] 새 블록이 실패해도 나머지 화면은 그림
   renderFcHQ(crmHqShape(crmData.team||{}), meta);
   renderCrmDouble((crmData.team||{}).doublePath||null);
   renderFcYearly(crmData.yearly||{}, meta);
@@ -3156,6 +3202,98 @@ function renderCrmDouble(dp){
     +'</div></div>';
 }
 
+/* ── [v90 12-20 박본님 ⑥] 🤝 이슈 품목 약속 현황 — team.promise(서버 '약속현황' 탭 누계, 원). 매출예측 탭 맨 위 + 지부장 상세 그 지부장 줄.
+   누계 = 시작일부터 날짜별 신규 입력의 합(월 초기화 없음 D11) · 이번 주 = 월요일~오늘(D27, 서버 week 우선) · 마지막 입력 7일 이상 = 갈색(시안 · I4) · 종료일 뒤에도 보임(D28) ── */
+function pmTeam(){ var t=(crmData&&crmData.team)||{}; var p=t.promise; return (p&&Array.isArray(p.items)&&p.items.length)?p:null; }
+function pmMD(ymd){ var a=crmYmd(ymd); return a?(a.m+'/'+a.d):''; }
+function pmMan(won){ return fcMan(won)+'만'; }
+function pmDayN(a,b){ var x=crmYmd(a), y=crmYmd(b); if(!x||!y) return null; return Math.round((Date.UTC(y.y,y.m-1,y.d)-Date.UTC(x.y,x.m-1,x.d))/86400000); }
+function pmAddDay(ymd,n){ var a=crmYmd(ymd); var d=new Date(Date.UTC(a.y,a.m-1,a.d+n)); return d.getUTCFullYear()+'-'+('0'+(d.getUTCMonth()+1)).slice(-2)+'-'+('0'+d.getUTCDate()).slice(-2); }
+function pmMonday(ymd){ var a=crmYmd(ymd); var w=new Date(Date.UTC(a.y,a.m-1,a.d)).getUTCDay(); return pmAddDay(ymd,-((w+6)%7)); }
+function pmLastCell(last){
+  if(!last) return '<span style="color:var(--watch);font-weight:700">입력 없음</span>';
+  var ag=crmDaysAgo(last), s=fcEsc(String(last).slice(5,10));
+  return (ag!=null&&ag>=7)?('<span style="color:var(--watch);font-weight:700">'+s+' · '+ag+'일 전</span>'):s;
+}
+/* 지부장×품목 표 — dirs = [{name, mine:{품목:{n,amt,last}}}] · sum = 합계 줄 */
+function pmTableHtml(items,dirs,sum){
+  var head='<tr><th rowspan="2" style="text-align:left">지부장</th>'+items.map(function(x){ return '<th colspan="2">'+fcEsc(x['품목'])+'</th>'; }).join('')+'<th colspan="2">합계</th><th rowspan="2">마지막 입력</th></tr>'
+    +'<tr>'+items.map(function(){ return '<th>처수</th><th>예상 매출</th>'; }).join('')+'<th>처수</th><th>예상 매출</th></tr>';
+  var tot={}, tn=0, ta=0;
+  var body=dirs.map(function(d){ var m=d.mine||{}, sn=0, sa=0, last='';
+    var cells=items.map(function(x){ var c=m[x['품목']]||{}, n=Number(c.n)||0, a=Number(c.amt)||0; sn+=n; sa+=a; if(c.last&&String(c.last)>last) last=String(c.last);
+      var t=tot[x['품목']]||(tot[x['품목']]={n:0,a:0}); t.n+=n; t.a+=a; return '<td>'+n.toLocaleString()+'</td><td>'+pmMan(a)+'</td>'; }).join('');
+    tn+=sn; ta+=sa;
+    return '<tr><td style="text-align:left;font-weight:700">'+fcEsc(crmDirLabel(d.name))+'</td>'+cells+'<td><b>'+sn.toLocaleString()+'</b></td><td><b>'+pmMan(sa)+'</b></td><td>'+pmLastCell(last)+'</td></tr>'; }).join('');
+  if(sum) body+='<tr class="c90-sum"><td style="text-align:left">MS팀 합계</td>'+items.map(function(x){ var t=tot[x['품목']]||{n:0,a:0}; return '<td>'+t.n.toLocaleString()+'</td><td>'+pmMan(t.a)+'</td>'; }).join('')+'<td>'+tn.toLocaleString()+'</td><td>'+pmMan(ta)+'</td><td></td></tr>';
+  return '<div class="tbl-wrap"><table class="fc-tbl"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
+}
+/* 약속 처수 누계 계단선(시안 3판) — 가로 = 시작일~종료일, 세로 점선 = 달 시작, 오른쪽 빈 칸 = 앞으로 쌓일 자리 */
+function pmCumSvg(item,daily,today){
+  var s=String(item['시작일']||'').slice(0,10), e=String(item['종료일']||'').slice(0,10); if(!crmYmd(s)||!crmYmd(e)) return '';
+  var days=Math.max(1,pmDayN(s,e)), by={};
+  (daily||[]).forEach(function(r){ if(r['품목']!==item['품목']) return; var k=String(r['일자']||'').slice(0,10); if(k<s||k>e) return; by[k]=(by[k]||0)+(Number(r.n)||0); });
+  var end=(today<e)?today:e, ks=Object.keys(by).filter(function(k){ return k<=end; }).sort(), cum=0, pts=[[0,0]];
+  ks.forEach(function(k){ cum+=by[k]; pts.push([pmDayN(s,k),cum]); });
+  var last=Math.max(0,Math.min(days,pmDayN(s,end)));
+  var W=300,H=86,L=4,R=4,T=14,B=16, maxY=Math.max(5,Math.ceil(cum*1.3));
+  var X=function(d){ return L+(W-L-R)*d/days; }, Y=function(v){ return T+(H-T-B)*(1-v/maxY); };
+  var line='M'+X(0).toFixed(1)+' '+Y(0).toFixed(1), prev=0;
+  pts.slice(1).forEach(function(p){ line+=' L'+X(p[0]).toFixed(1)+' '+Y(prev).toFixed(1)+' L'+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1); prev=p[1]; });
+  line+=' L'+X(last).toFixed(1)+' '+Y(prev).toFixed(1);
+  var area=line+' L'+X(last).toFixed(1)+' '+Y(0).toFixed(1)+' Z';
+  var marks='', a=crmYmd(s), mm=new Date(Date.UTC(a.y,a.m,1));   // 다음 달 1일부터
+  while(true){ var k=mm.getUTCFullYear()+'-'+('0'+(mm.getUTCMonth()+1)).slice(-2)+'-01'; if(k>e) break; var dx=X(pmDayN(s,k));
+    marks+='<line x1="'+dx.toFixed(1)+'" y1="'+T+'" x2="'+dx.toFixed(1)+'" y2="'+Y(0).toFixed(1)+'" stroke="#c9a13a" stroke-dasharray="3 3"/><text class="ax" x="'+(dx+3).toFixed(1)+'" y="'+(T+8)+'">'+(mm.getUTCMonth()+1)+'월 시작</text>';
+    mm=new Date(Date.UTC(mm.getUTCFullYear(),mm.getUTCMonth()+1,1)); }
+  var future=(today<e)?('<text class="ax" x="'+((X(last)+W-R)/2).toFixed(1)+'" y="'+(Y(0)-8).toFixed(1)+'" text-anchor="middle">앞으로 쌓일 자리</text>'):'';
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+fcEsc(item['품목'])+' 약속 처수 누계 그래프">'
+    +'<line x1="'+L+'" y1="'+Y(0).toFixed(1)+'" x2="'+(W-R)+'" y2="'+Y(0).toFixed(1)+'" stroke="#d2d2d7"/>'+marks
+    +'<path d="'+area+'" fill="#dbe9fb"/><path d="'+line+'" fill="none" stroke="#0071e3" stroke-width="2"/>'
+    +'<circle cx="'+X(last).toFixed(1)+'" cy="'+Y(prev).toFixed(1)+'" r="3.2" fill="#0071e3"/>'
+    +'<text class="lab" x="'+Math.min(X(last)+7,W-60).toFixed(1)+'" y="'+(Y(prev)+4).toFixed(1)+'">'+(today<=e?'오늘 ':'')+prev.toLocaleString()+'처</text>'
+    +'<text class="ax" x="'+L+'" y="'+(H-3)+'">'+fcEsc(pmMD(s))+'</text>'
+    +((last>4&&last<days-4)?('<text class="ax" x="'+X(last).toFixed(1)+'" y="'+(H-3)+'" text-anchor="middle">'+fcEsc(pmMD(end))+'</text>'):'')
+    +'<text class="ax" x="'+(W-R)+'" y="'+(H-3)+'" text-anchor="end">'+fcEsc(pmMD(e))+'</text>'+future+'</svg>';
+}
+function renderCrmPromise(){
+  var el=document.getElementById('crm-promise'); if(!el) return;
+  var p=pmTeam(); if(!p){ el.innerHTML=''; return; }
+  var items=p.items, today=crmToday(), mon=pmMonday(today), daily=Array.isArray(p.daily)?p.daily:[];
+  var st=items.map(function(x){ return String(x['시작일']||''); }).filter(Boolean).sort()[0]||'', en=items.map(function(x){ return String(x['종료일']||''); }).filter(Boolean).sort().slice(-1)[0]||'';
+  var tot=p.total||{}, bm=p.byMonth||{}, wk=p.week||null;
+  var wkOf=function(nm){ if(wk&&wk[nm]) return wk[nm]; var o={n:0,amt:0}; daily.forEach(function(r){ var k=String(r['일자']||'').slice(0,10); if(r['품목']===nm&&k>=mon&&k<=today){ o.n+=Number(r.n)||0; o.amt+=Number(r.amt)||0; } }); return o; };
+  var tiles=items.map(function(x){ var nm=x['품목'], t=tot[nm]||{n:0,amt:0}, w=wkOf(nm);
+    var ms=[], a=crmYmd(x['시작일']), z=String(x['종료일']||'').slice(0,7);
+    if(a){ var y=a.y, m=a.m; for(var i=0;i<24;i++){ var k=y+'-'+('0'+m).slice(-2); if(z&&k>z) break; ms.push(k); m++; if(m>12){m=1;y++;} } }
+    var mtxt=ms.map(function(k){ var c=(bm[nm]||{})[k]; return crmMon(k)+' '+((c&&Number(c.n))?(Number(c.n).toLocaleString()+'처'):'—'); }).join(' · ');
+    return '<div class="pm"><div class="n">'+fcEsc(nm)+(x.inPeriod===false?' <span class="crm-badge mute" style="padding:1px 8px">기간 끝 · 입력 닫힘</span>':'')+'</div>'
+      +'<div class="row"><div><div class="k">약속 처수 누계('+fcEsc(pmMD(x['시작일']))+'~)</div><div class="v">'+(Number(t.n)||0).toLocaleString()+'<small>처</small></div></div>'
+      +'<div><div class="k">예상 매출 누계(월)</div><div class="v">'+fcMan(t.amt)+'<small>만</small></div></div></div>'
+      +'<div class="t">'+fcEsc(mtxt)+' &nbsp;·&nbsp; 이번 주 +'+(Number(w.n)||0).toLocaleString()+'처 · +'+pmMan(w.amt)+'</div>'
+      +'<div class="cum">'+pmCumSvg(x,daily,today)+'</div></div>'; }).join('');
+  var dirs=crmDirs().map(function(d){ return {name:d.name,mine:(p.byDir||{})[d.name]||{}}; });
+  Object.keys(p.byDir||{}).forEach(function(n){ if(!dirs.some(function(d){ return d.name===n; })) dirs.push({name:n,mine:p.byDir[n]}); });
+  var dl=daily.slice().sort(function(a,b){ var x=String(b['일자']).localeCompare(String(a['일자'])); return x||String(a['지부장']).localeCompare(String(b['지부장'])); });
+  var dHtml='<details style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;font-weight:700;color:var(--gray4)">날짜별 입력 보기 (지부장 · 품목 · 처수 · 예상 매출) '+dl.length+'건</summary>'
+    +'<div class="tbl-wrap" style="margin-top:8px"><table class="fc-tbl"><thead><tr><th>일자</th><th style="text-align:left">지부장</th><th style="text-align:left">품목</th><th>약속 처수</th><th>예상 매출</th></tr></thead><tbody>'
+    +(dl.length?dl.map(function(r){ return '<tr><td>'+fcEsc(String(r['일자']||'').slice(5,10))+'</td><td style="text-align:left">'+fcEsc(crmDirLabel(r['지부장']))+'</td><td style="text-align:left">'+fcEsc(r['품목']||'')+'</td><td>'+(Number(r.n)||0).toLocaleString()+'</td><td>'+pmMan(r.amt)+'</td></tr>'; }).join(''):'<tr><td colspan="5" style="color:var(--gray3);padding:12px">아직 입력이 없습니다</td></tr>')
+    +'</tbody></table></div></details>';
+  var head='<h3>🤝 이슈 품목 약속 현황 <span style="font-size:12px;color:var(--gray3);font-weight:400">'+fcEsc(pmMD(st))+'부터 누계 · '
+    +(today<=en?('오늘 '+fcEsc(pmMD(today))+'까지 · '+fcEsc(crmMon(en.slice(0,7)))+' 말까지 이어서 누적'):(fcEsc(pmMD(en))+' 입력 마감 · 누계는 계속 표시'))
+    +' · 품목 = '+items.map(function(x){ return fcEsc(x['품목']); }).join(' / ')+'</span></h3>';
+  el.innerHTML='<div class="section-card">'+head+'<div class="pm-grid">'+tiles+'</div>'+pmTableHtml(items,dirs,true)+dHtml
+    +'<div class="c90-note">· 그래프 = <b>약속 처수 누계</b>(매일 새로 보고한 건이 쌓이는 선, 세로 점선 = 달 시작). &nbsp;· 누계 = '+fcEsc(pmMD(st))+'부터 날짜별 신규 입력의 합 — 달이 바뀌어도 이어서 쌓이고, 품목 칸의 월별 숫자로 나눠 볼 수 있습니다(같은 날 다시 보내면 그날 값만 바뀜). &nbsp;· 예상 매출 = 약속받은 처의 월 예상 매출 합(지부장 입력). &nbsp;· 이번 주 = 월요일부터 오늘까지. &nbsp;· 지부장 상세 화면에도 같은 표가 그 지부장 줄만 보입니다.</div></div>';
+}
+/* 지부장 상세 — 그 지부장 줄(d.promise.mine 우선, 없으면 team.promise.byDir) */
+function pmDirHtml(d){
+  var tp=pmTeam(), dp=d.promise||null, items=(dp&&Array.isArray(dp.items)&&dp.items.length)?dp.items:(tp?tp.items:null);
+  if(!items) return '';
+  var mine=(dp&&dp.mine)||((tp&&tp.byDir)||{})[d.name]||{};
+  return '<div class="section-card"><h3>🤝 이슈 품목 약속 <span style="font-size:12px;color:var(--gray3);font-weight:400">'+fcEsc(pmMD(items.map(function(x){ return String(x['시작일']||''); }).filter(Boolean).sort()[0]||''))+'부터 누계 · 일일보고 폼에서 매일 신규 입력 · MS팀 전체는 매출예측 탭 맨 위</span></h3>'
+    +pmTableHtml(items,[{name:d.name,mine:mine}],false)+'</div>';
+}
+
 /* ── 지부장 통합 표 (실적 + CRM 요약) ── */
 function crmMonthCols(){
   var meta=crmMeta(), set={};
@@ -3170,10 +3308,12 @@ function renderCrmDirectors(){
   var el=document.getElementById('crm-directors'), meta=crmMeta(), dirs=crmDirs();
   if(!dirs.length){el.innerHTML='<div class="section-card"><h3>👥 지부장 성과 통합</h3><div class="no-data">지부장 데이터가 없습니다</div></div>';return;}
   var cols=crmMonthCols();
+  var gbNextM=''; dirs.forEach(function(d){ var g=d.goalBasis||{}; if(!gbNextM&&g.nextMonth&&g.nextMonth!==meta.nowMonth) gbNextM=g.nextMonth; });   // [v90] 서버가 다음 달 근거 기간을 열었을 때만 칸을 보인다
   var head='<tr><th style="text-align:left">지부장</th>';
   cols.forEach(function(m){head+='<th>'+parseInt(m.slice(5,7),10)+'월</th>';});
   head+='<th style="background:var(--gray1)">'+crmMon(meta.prevMonth)+' 예측</th>'
       +'<th style="background:var(--blue-lt);color:var(--blue-dk)">'+crmMon(meta.nowMonth)+' 목표</th>'
+      +(gbNextM?('<th style="background:var(--gray1)">'+crmMon(gbNextM)+' 목표 근거<br><span style="font-size:10px;color:var(--gray3)">작성일</span></th>'):'')   // [v90] OCS 마감 다음 날부터 열리는 다음 달 근거 — 학소 전 작성 확인
       +'<th style="background:var(--gray1)">파이프라인<br><span style="font-size:10px;color:var(--gray3)">건 · MBO</span></th>'
       +'<th style="background:var(--gray1)">업체 상태<br><span style="font-size:10px;color:var(--gray3)">순항·관찰·부진 (이번달)</span></th>'
       +'<th style="background:var(--gray1)">할일 이행<br><span style="font-size:10px;color:var(--gray3)">90~30일 전 할일 → 30일 내 한일</span></th>'
@@ -3195,6 +3335,7 @@ function renderCrmDirectors(){
     sumCnt+=Number(pl.count)||0; sumMbo+=Number(pl.mbo)||0; sumIss+=snap.issues.length;
     row+='<td style="background:var(--gray1)">'+(pv?fcEok(pv):'<span style="color:var(--gray3)">-</span>')+'</td>';
     row+='<td style="background:var(--blue-lt);color:var(--blue-dk);font-weight:700">'+(gv?fcEok(gv):'<span style="color:var(--gray3)">-</span>')+'</td>';
+    if(gbNextM){ var nw=(d.goalBasis||{}).nextWritten; row+='<td style="background:var(--gray1)">'+(nw?fcEsc(String(nw).slice(5,10)):'<span style="color:var(--gray3)">미작성</span>')+'</td>'; }   // [v90]
     row+='<td style="background:var(--gray1)">'+(Number(pl.count)||0)+'건 <span style="color:var(--gray3)">·</span> '+fcEok(pl.mbo)+'억</td>';
     row+='<td style="background:var(--gray1)"><span style="color:var(--ok);font-weight:700">'+(Number(vs['순항'])||0)+'</span> · <span style="color:var(--watch);font-weight:700">'+(Number(vs['관찰'])||0)+'</span> · <span style="color:var(--bad);font-weight:700">'+(Number(vs['부진'])||0)+'</span></td>';
     var td=d.todo||{}, alc=Number(d.alertCount)||0; sumTd+=Number(td.done)||0; sumTt+=Number(td.total)||0; sumAl+=alc;   /* [v57] 서버 buildCrm_ [7-1] 산출 — 구버전 백엔드(todo 없음)는 '-' */
@@ -3206,7 +3347,7 @@ function renderCrmDirectors(){
   });
   var sumRow='<tr style="background:var(--gray1);font-weight:700"><td style="text-align:left">MS팀 합계</td>';
   cols.forEach(function(m){sumRow+='<td>'+fcEok(sumM[m]||0)+'</td>';});
-  sumRow+='<td>'+fcEok(sumPrev)+'</td><td style="color:var(--blue-dk)">'+fcEok(sumGoal)+'</td><td>'+sumCnt+'건 · '+fcEok(sumMbo)+'억</td><td>-</td>'
+  sumRow+='<td>'+fcEok(sumPrev)+'</td><td style="color:var(--blue-dk)">'+fcEok(sumGoal)+'</td>'+(gbNextM?('<td>'+dirs.filter(function(d){ return !!(d.goalBasis||{}).nextWritten; }).length+'/'+dirs.length+'명</td>'):'')+'<td>'+sumCnt+'건 · '+fcEok(sumMbo)+'억</td><td>-</td>'
     +'<td>'+(sumTt?(Math.round(sumTd/sumTt*100)+'% <span style="color:var(--gray3);font-size:11px;font-weight:400">'+sumTd+'/'+sumTt+'</span>'):'-')+'</td><td>'+(sumAl||'-')+'</td><td>'+(sumIss||'-')+'</td><td></td></tr>';
   el.innerHTML='<div class="section-card"><h3>👥 지부장 성과 통합 <span style="font-size:12px;color:var(--gray3);font-weight:400">단위: 억원 · 실적=확정월까지 · 행을 클릭하면 지부장 상세로 전환</span></h3>'
     +'<div class="tbl-wrap"><table class="btbl fc-tbl crm-tbl"><thead>'+head+'</thead><tbody>'+body+sumRow+'</tbody></table></div></div>';
@@ -3384,7 +3525,7 @@ function crmGbHtml(d,meta,plans,planTbl){
     +(v70?box('② PRM 신청처 처방 개시',fcMan(s.램프업합)+'만',redo2?'재작성 필요 — 저장분 합계 제외':s2sub)
          :box('② 램프업',fcMan(s.램프업합)+'만',redo2?'재작성 필요 — 저장분 합계 제외':('최근 시작 PRM 블럭 증분 · 목록 '+(Number(s.목록수)||0)+'블럭')))
     +(g.kpi2?box('③ 추가 볼륨 예측',fcMan(s.볼륨업합)+'만','업체·거래처 단위 — 더 나올 금액'):box('③ 추가 볼륨업',fcMan(s.볼륨업합)+'만','기존 처방처 증량'))   // [v71] 이름
-    +box('④ 신규계획',fcMan(s.신규합)+'만','처방 단계 신약 · 새 처방')
+    +box('④ 신규계획',fcMan(s.신규합)+'만','코딩까지 온 신약 · 새 처방')
     +box('근거 합',crmMoney(s.근거합),fcMan(s.근거합)+'만')
     +box(fcEsc(crmMon(ym))+' 목표 <span class="crm-badge'+(tKind==='확정'?' on':' wait')+'" style="padding:1px 7px">'+fcEsc(tKind)+'</span>',crmMoney(tgt),fcMan(tgt)+'만')
     +box('GAP (목표 − 근거 합)',gapTxt,gapMan===0?'근거가 목표와 맞음':'아래 GAP 극복을 위한 할 일','color:'+(gapMan===0?'var(--ok)':'var(--bad)'))
@@ -3494,6 +3635,88 @@ function crmGb72Html(d){
   return h+'</div>';
 }
 
+/* ════ [v90 12-20 박본님] 코딩까지 관리 · 처방은 평가실적 자동 — 정본 = _workspace\v90_코딩기준_약속현황\(v90_요구사항.md · 01_architect_design.md §3 · 시안_v90.html 화면 1) ════ */
+function c90Ym(m){ m=String(m||''); return /^\d{4}-\d{2}/.test(m)?(m.slice(2,4)+'.'+parseInt(m.slice(5,7),10)+'월'):'-'; }   // 2026-09 → 26.9월
+function c90Diff(a,b){ a=String(a||''); b=String(b||''); if(!/^\d{4}-\d{2}/.test(a)||!/^\d{4}-\d{2}/.test(b)) return null; return (+b.slice(0,4)-a.slice(0,4))*12+(+b.slice(5,7)-a.slice(5,7)); }   // b − a (달 수)
+/* 4. 신약 파이프라인 — 진행 전 · DC신청 · DC통과 · 이번 달 코딩 → 처방 확인(평가실적 자동) */
+function crmPipe90Html(d,meta){
+  var pipe=d.pipeline||{}, st=pipe.stages||[], rx=pipe.rx||{}, nowM=meta.nowMonth||'';
+  var cnt=function(s){ return Number(s.count!=null?s.count:s.n)||0; };
+  var tot=pipe.total, tc=(tot&&typeof tot==='object')?Number(tot.count!=null?tot.count:tot.n)||0:(tot!=null?Number(tot)||0:st.reduce(function(a,s){ return a+cnt(s); },0));
+  var tm=(tot&&typeof tot==='object'&&tot.mbo!=null)?Number(tot.mbo)||0:st.reduce(function(a,s){ return a+(Number(s.mbo)||0); },0);
+  var cells=st.map(function(s){ var now=(s.key==='codingNow');
+    return '<div class="st'+(now?' end':'')+'"><div class="l">'+fcEsc(s.label||s.key||'')+(now?'<span style="display:block;color:var(--blue);font-weight:700;white-space:nowrap">지부장 관리 끝</span>':'')+'</div><div class="c">'+cnt(s)+'</div><div class="m">'+fcEok(s.mbo)+'억'+(now?(' · '+fcEsc(crmMon(nowM))+' 코딩분만'):'')+'</div>'
+      +((Number(s.riskCount)||0)?'<div class="r">이슈 '+s.riskCount+'</div>':'')+'</div>'; }).join('');
+  var ok=(rx.ok!==false), asOf=rx.asOf||meta.confirmedMonth||'';
+  var auto='<div class="st auto"><div class="l" style="color:var(--ok)">처방 확인 · 평가실적 자동</div>'
+    +(ok?('<div class="c" style="color:var(--ok)">'+(Number(rx.n)||0)+'<span style="font-size:13px;color:var(--gray4);font-weight:600"> / 지난달까지 코딩 '+(Number(rx.den)||0)+'건</span></div>'
+          +'<div class="m">'+fcEsc(c90Ym(asOf))+' 실적 기준 · 실적 없음 '+(Number(rx.none)||0)+' · 실적 대기 '+(Number(rx.wait)||0)+'</div>')
+        :'<div class="c" style="font-size:15px;color:var(--gray3)">—</div><div class="m">평가실적 자료 없음(숫자 0 아님)</div>')+'</div>';
+  return '<div class="section-card"><h3>🔁 4. 신약 파이프라인 <span style="font-size:12px;color:var(--gray3);font-weight:400">진행 중 합계 '+tc+'건 · MBO '+fcEok(tm)+'억 · 코딩 칸은 이번 달('+fcEsc(crmMon(nowM))+') 코딩분만</span></h3>'
+    +'<div class="crm-stage v90">'+cells+'<div class="arrow">→</div>'+auto+'</div>'
+    +'<div style="font-size:12px;color:var(--gray3);margin-top:8px">코딩 칸은 <b style="color:var(--gray4)">이번 달에 코딩된 건만</b> 세고 달이 바뀌면 0부터 다시 셉니다. 지난달까지 코딩된 건은 오른쪽 \'처방 확인\' 칸의 분모('+(Number(rx.den)||0)+'건)와 아래 4-1 표로 넘어갑니다. 지부장이 올리던 \'처방\' 칸은 없어집니다.</div></div>';
+}
+/* 4-1. 최근 3개월 코딩 병원 — coded3(코딩월 nowM−3 ~ nowM−1) · codedOld(그보다 앞 · 실적 없음, 접는 목록) */
+function crmCoded3Html(d,meta){
+  var rows=(d.coded3||[]).slice(), old=(d.codedOld||[]).slice(), rx=(d.pipeline&&d.pipeline.rx)||{}, T=rx.asOf||meta.confirmedMonth||'';
+  var rank={rx:0,none:1,wait:2}, rk=function(s){ return rank[s]!=null?rank[s]:3; };   // [v90 QA Y2] 판정 못 한 건(st 빈 값 등) = 맨 뒤
+  rows.sort(function(a,b){ return (rk(a.st)-rk(b.st))||String(a.codingM).localeCompare(String(b.codingM))||((Number(b.mbo)||0)-(Number(a.mbo)||0)); });
+  var mbo=function(r){ return Number(r.mbo)||0; }, amt=function(r){ return Number(r.amtT)||0; };
+  var rxR=rows.filter(function(r){ return r.st==='rx'; }), noR=rows.filter(function(r){ return r.st==='none'; }), wtR=rows.filter(function(r){ return r.st==='wait'; }), unR=rows.filter(function(r){ return rank[r.st]==null; });
+  var S=d.coded3Sum||{}, sum=function(a,f){ return a.reduce(function(x,r){ return x+f(r); },0); };
+  var n=S.n!=null?Number(S.n):rows.length, mSum=S.mbo!=null?Number(S.mbo):sum(rows,mbo);
+  var rxN=S.rxN!=null?Number(S.rxN):rxR.length, rxAmt=S.rxAmt!=null?Number(S.rxAmt):sum(rxR,amt), noN=S.noneN!=null?Number(S.noneN):noR.length;
+  var room=S.room!=null?Number(S.room):sum(rows,function(r){ return Math.max(mbo(r)-amt(r),0); });   // I2 = 건별 max(MBO − 확정월 매출, 0)의 합
+  var rxM=sum(rxR,mbo), pct=rxM>0?Math.round(rxAmt/rxM*100):null;
+  var nowM=meta.nowMonth||'', from=crmMonthShift(-3), to=crmMonthShift(-1);
+  var box=function(l,v,u,s,st,bst){ return '<div class="b"'+(bst?' style="'+bst+'"':'')+'><div class="l">'+l+'</div><div class="v"'+(st?' style="'+st+'"':'')+'>'+v+'<span style="font-size:14px;color:var(--gray3)">'+u+'</span></div><div class="s">'+s+'</div></div>'; };
+  var h='<div class="section-card"><h3 style="flex-wrap:wrap;gap:2px 8px"><span style="white-space:nowrap">🏥 4-1. 최근 3개월 코딩 병원</span><span style="font-size:12px;color:var(--gray3);font-weight:400">코딩월 '+fcEsc(c90Ym(from).replace('월',''))+' ~ '+fcEsc(c90Ym(to))+' · 매출 성장 예측의 근거 · 실적 = 평가실적 '+fcEsc(c90Ym(T))+'</span></h3>';
+  h+='<div class="crm-stat" style="margin-bottom:12px">'
+    +box('최근 3개월 코딩',n,'건','MBO 합 월 '+fcMan(mSum)+'만'+(unR.length?(' · 평가실적 자료 없음 '+unR.length+'건'):''))
+    +box('처방 확인(실적 잡힘)',rxN,'건',fcEsc(c90Ym(T))+' 실적 합 '+fcMan(rxAmt)+'만'+(pct!=null?(' · MBO 대비 '+pct+'%'):''),'color:var(--ok)')
+    +box('아직 실적 없음',noN,'건','코딩 뒤 실적 0 · MBO '+fcMan(sum(noR,mbo))+'만','color:var(--watch)')
+    +box('남은 성장 여지',fcMan(room),'만','MBO − 현재 실적'+(wtR.length?('(실적 대기 '+wtR.length+'건 포함)'):''),'color:var(--blue)','border-color:var(--blue)')+'</div>';
+  var tag=function(r){ return (r.noHosp?'<div class="c90-tag" style="color:var(--gray4)">평가실적에 병원 없음</div>':''); };   // D25 — 판정은 그대로, 꼬리표만
+  var via=function(r){ var v=(r.via||[]).filter(Boolean); return v.length?('<div class="c90-tag">실적 경유 업체: '+fcEsc(v.join(', '))+'</div>'):''; };
+  var tr=function(r){ var base='<tr><td class="w"><b>'+fcEsc(r.hosp||'-')+'</b></td><td class="w">'+fcEsc(r.prod||'-')+'</td><td class="w c">'+fcEsc(r.vendor||'-')+'</td><td>'+fcEsc(c90Ym(r.codingM))+'</td><td><b>'+fcMan(mbo(r))+'만</b></td>';
+    if(r.st==='rx'){ var p=mbo(r)>0?Math.round(amt(r)/mbo(r)*100):null;
+      return base+'<td><span class="crm-badge on">처방 확인</span>'+via(r)+tag(r)+'</td><td>'+fcEsc(c90Ym(r.firstM))+'</td><td><b>'+fcMan(amt(r))+'만</b></td>'
+        +'<td>'+(p==null?'-':('<div style="display:flex;align-items:center;gap:7px"><div class="c90-bar"><i style="width:'+Math.max(0,Math.min(100,p))+'%"></i></div><span>'+p+'%</span></div>'))+'</td></tr>'; }
+    if(r.st==='none'){ var k=c90Diff(r.codingM,T);
+      return base+'<td><span class="crm-badge wait">실적 없음</span>'+tag(r)+'</td><td style="color:var(--gray3)">—</td><td style="color:var(--gray3)">0</td><td style="color:var(--gray3);text-align:left">'+(k>0?('코딩 뒤 '+(k+1)+'개월째 0'):'코딩 월 0')+'</td></tr>'; }
+    if(rank[r.st]==null) return base+'<td><span class="crm-badge mute">평가실적 자료 없음</span>'+tag(r)+'</td><td style="color:var(--gray3)">—</td><td style="color:var(--gray3)">—</td><td style="color:var(--gray3)">—</td></tr>';   // [v90 QA Y2] 파이프라인 칸과 같은 문구 · 확인/없음/대기 수에 넣지 않음
+    return base+'<td><span class="crm-badge mute">실적 대기</span>'+tag(r)+'</td><td style="color:var(--gray3)">—</td><td style="color:var(--gray3)">'+fcEsc(crmMon(r.codingM))+' 실적 미도착</td><td style="color:var(--gray3)">—</td></tr>'; };
+  h+='<div class="tbl-wrap"><table class="fc-tbl c90-t"><thead><tr><th style="text-align:left">병원</th><th style="text-align:left">품목</th><th>CSO</th><th>코딩월</th><th>MBO(월)</th><th>처방(평가실적)</th><th>첫 실적월</th><th>'+fcEsc(c90Ym(T))+' 매출</th><th>MBO 대비</th></tr></thead><tbody>'
+    +(rows.length?rows.map(tr).join(''):'<tr><td colspan="9" style="color:var(--gray3);padding:12px">최근 3개월에 코딩된 건이 없습니다</td></tr>')
+    +(rows.length?('<tr class="c90-sum"><td style="text-align:left" colspan="4">합계 '+n+'건</td><td>'+fcMan(mSum)+'만</td><td>확인 '+rxN+' · 없음 '+noN+' · 대기 '+wtR.length+(unR.length?(' · 자료 없음 '+unR.length):'')+'</td><td></td><td>'+fcMan(rxAmt)+'만</td><td style="text-align:left">남은 여지 '+fcMan(room)+'만</td></tr>'):'')
+    +'</tbody></table></div>';
+  h+='<div class="c90-note">· 실적이 잡힌 병원은 <b>기존 MBO와 실제 매출</b>을 나란히 보여 줍니다. &nbsp;· 처방 확인 = 코딩한 달부터 그 병원·품목 평가실적 매출이 조금이라도 잡힌 건(다른 업체 경유여도 확인, 경유 업체를 함께 표시). &nbsp;· 코딩된 지 3개월이 지나면 이 표에서 빠집니다 — 그때까지 실적이 없는 건은 아래 접는 목록에 남습니다. &nbsp;· 새 평가실적이 오면 자동으로 다시 셉니다.</div>';
+  if(old.length){ old.sort(function(a,b){ return String(a.codingM).localeCompare(String(b.codingM)); });
+    h+='<details class="c90-old"><summary>코딩 후 3개월 넘게 실적 없음 '+old.length+'건 · MBO 합 '+fcMan(sum(old,mbo))+'만 <span style="font-weight:400;color:var(--gray3)">— 누르면 펼침</span></summary>'
+      +'<div class="tbl-wrap" style="margin-top:8px"><table class="fc-tbl c90-t"><thead><tr><th style="text-align:left">병원</th><th style="text-align:left">품목</th><th>CSO</th><th>코딩월</th><th>MBO(월)</th><th>코딩 후</th></tr></thead><tbody>'
+      +old.map(function(r){ var k=c90Diff(r.codingM,T); return '<tr><td class="w"><b>'+fcEsc(r.hosp||'-')+'</b>'+tag(r)+'</td><td class="w">'+fcEsc(r.prod||'-')+'</td><td class="w c">'+fcEsc(r.vendor||'-')+'</td><td>'+fcEsc(c90Ym(r.codingM))+'</td><td><b>'+fcMan(mbo(r))+'만</b></td><td>'+(k!=null?((k+1)+'개월째 실적 없음'):'실적 없음')+'</td></tr>'; }).join('')
+      +'</tbody></table></div></details>'; }
+  return h+'</div>';
+}
+/* 3. 목표 근거 — [v90 D23] 다음 달 근거가 열렸으면(OCS 마감 다음 날부터) 다음 달을 위에 펼치고 이번 달은 아래 접기 + 작성일. 아니면 지금 그대로(crmGbHtml) */
+function crmGb90Wrap(d,meta,plans,planTbl){
+  var g=d.goalBasis||{}, v=g.v72||null, nowM=meta.nowMonth||'';
+  var pM=v?(((v.periods||[]).filter(function(p){ return p.kind==='월'; })[0]||{}).month||''):'';
+  var opened=!!(v && !g.error && pM && nowM && pM!==nowM && ((v.cut&&v.cut.opened)||(g.nextMonth&&g.nextMonth===pM)));
+  if(!opened) return crmGbHtml(d,meta,plans,planTbl);
+  var wr=g.nextWritten?('<span class="crm-badge on" style="padding:1px 9px">'+fcEsc(crmMon(pM))+' 근거 작성 '+fcEsc(String(g.nextWritten).slice(5,10))+'</span>'):'<span class="crm-badge wait" style="padding:1px 9px">'+fcEsc(crmMon(pM))+' 근거 미작성</span>';
+  var cut=v.cut||{}, perf=cut.perfMonth||'', md=String(cut.date||'');
+  var top;
+  if(v.saved&&(v.saved.rows||[]).length) top=crmGb72Html(d).replace('</h3>',' '+wr+'</h3>');
+  else top='<div class="section-card"><h3 style="flex-wrap:wrap;gap:6px">🎯 3. 목표 근거 <span style="font-size:14px;font-weight:600;color:var(--gray4)">'+(v.periods||[]).map(function(p){ return fcEsc(p.label||p.key); }).join(' · ')+'</span> '+wr+'</h3>'
+    +'<div class="crm-note">'+fcEsc(crmMon(pM))+' 목표 근거가 아직 없습니다'+(perf?(' — '+fcEsc(crmMon(perf))+'분 OCS 마감'+(md.length>=10?('('+parseInt(md.slice(5,7),10)+'/'+parseInt(md.slice(8,10),10)+')'):'')+' 다음 날부터 폼 ②에서 적을 수 있습니다'):'')+'. MS팀 학습과 소통 전에 작성합니다.</div></div>';
+  var cur=g.v72cur||null, low='';
+  if(cur&&cur.saved&&(cur.saved.rows||[]).length){
+    low='<details class="crm-gb-det" style="margin:-4px 0 12px"><summary>이번 달('+fcEsc(crmMon(nowM))+') 목표 근거 — '+(cur.periods||[]).map(function(p){ return fcEsc(p.label||p.key); }).join(' · ')+' <span style="font-weight:400;color:var(--gray3)">· 눌러서 펼침</span></summary><div style="padding:0 8px 8px">'+crmGb72Html({goalBasis:{v72:cur}})+'</div></details>';
+  }else if(cur){ low='<div class="crm-sub2" style="margin:-4px 0 12px">이번 달('+fcEsc(crmMon(nowM))+') 목표 근거 저장분이 없습니다.</div>'; }
+  return top+low;
+}
+
 /* ── 지부장 상세 9블록 ([v57] 7 할일 이행·상태 경보 추가 → 8 미팅 업체+히스토리 검색 → 9 이슈) ── */
 function renderCrmDirector(){
   var el=document.getElementById('crm-detail'), meta=crmMeta();
@@ -3552,21 +3775,31 @@ function renderCrmDirector(){
   }).join(''):'<tr><td colspan="4" style="color:var(--gray3);padding:14px">이번달 등록된 계획이 없습니다 (폼 ② 이번달 주요계획)</td></tr>';
   /* [v69] 3번 = 목표 근거 분해표(goalBasis.saved). 저장분이 없거나 GAS v68이면 기존 월간계획 표(pbody)를 폴백으로 그대로 */
   var planTbl='<div class="tbl-wrap"><table class="btbl fc-tbl"><thead><tr><th>유형</th><th style="text-align:left">거래처</th><th style="text-align:left">품목</th><th>MBO</th></tr></thead><tbody>'+pbody+'</tbody></table></div>';
-  if(d.goalBasis) h+=crmGbHtml(d,meta,plans,planTbl);
+  if(d.goalBasis) h+=crmGb90Wrap(d,meta,plans,planTbl);   // [v90] 다음 달 근거가 열렸으면 다음 달 위 · 이번 달 접기(D23), 아니면 지금 그대로
   else h+='<div class="section-card"><h3>🎯 3. 목표 근거 <span style="font-size:12px;color:var(--gray3);font-weight:400">'+fcEsc(meta.nowMonth||'')+' · '+plans.length+'건 · MBO 합 '+fcMan(d.planSum)+'만원</span></h3>'
     +planTbl+'</div>';
 
+  /* [v90] 🤝 그 지부장 이슈 품목 약속 줄(team.promise·d.promise 없으면 빈칸) */
+  try{ h+=pmDirHtml(d); }catch(e){}
+
   /* [v69] 성장동력 확보 — 4 파이프라인 · 5 진행 중인 신약 · 지연/실패 묶음(데이터·내용 무변경, 제목·안내만) */
-  h+='<div class="crm-grp"><div class="crm-grp-h">🌱 성장동력 확보 <span>병원신약 파이프라인 — 이 묶음의 MBO는 이번달 목표 근거 합계에 넣지 않습니다(처방 단계에 온 건만 3번 ④ 신규계획에서 따로 반영)</span></div>';
+  var pipe=d.pipeline||{}, stages=pipe.stages||[], ptot=pipe.total||{};
+  var v90=!!(pipe.rx&&typeof pipe.rx==='object');   // [v90] 서버가 처방 확인(rx)을 주면 새 파이프라인 · 없으면(옛 서버·옛 저장본) 지금 그대로
+  h+='<div class="crm-grp"><div class="crm-grp-h">🌱 성장동력 확보 <span>'+(v90?'병원신약 파이프라인 — 지부장은 <b style="color:var(--gray5)">코딩까지</b> 관리, 처방은 매월 평가실적으로 자동 확인'
+    :'병원신약 파이프라인 — 이 묶음의 MBO는 이번달 목표 근거 합계에 넣지 않습니다(처방 단계에 온 건만 3번 ④ 신규계획에서 따로 반영)')+'</span></div>';
 
   /* 4. 신약 파이프라인 5구간 */
-  var pipe=d.pipeline||{}, stages=pipe.stages||[], ptot=pipe.total||{};
+  if(v90){ try{ h+=crmPipe90Html(d,meta); }catch(e){ h+='<div class="section-card"><h3>🔁 4. 신약 파이프라인</h3><div class="no-data">파이프라인 표시 오류 — '+fcEsc(e.message)+'</div></div>'; } }
+  else{
   var scells=stages.length?stages.map(function(s){
     return '<div class="st"><div class="l">'+fcEsc(s.label||s.key||'')+'</div><div class="c">'+(Number(s.count)||0)+'</div><div class="m">'+fcEok(s.mbo)+'억</div>'
       +((Number(s.riskCount)||0)?'<div class="r">이슈 '+s.riskCount+'</div>':'')+'</div>';
   }).join(''):'<div class="no-data">파이프라인 데이터가 없습니다</div>';
   h+='<div class="section-card"><h3>🔁 4. 신약 파이프라인 <span style="font-size:12px;color:var(--gray3);font-weight:400">현재까지 보고 전체 기준 · 합계 '+(Number(ptot.count)||0)+'건 · MBO '+fcEok(ptot.mbo)+'억</span></h3>'
     +'<div class="crm-stage">'+scells+'</div></div>';
+  }
+  /* 4-1. [v90] 최근 3개월 코딩 병원(coded3 없으면 그리지 않음) */
+  if(Array.isArray(d.coded3)){ try{ h+=crmCoded3Html(d,meta); }catch(e){} }
 
   /* 5. 진행 중인 신약 (track) + 지연·실패 별도 박스
      [fix3] 표기 변경만 — 백엔드가 보내는 목록(월 무관 전체)은 그대로 전부 표시.
@@ -3574,6 +3807,11 @@ function renderCrmDirector(){
             ② 각 행에 마지막 보고일(작성일) 표시, 이번달 보고분 배지 강조
             ③ 지연·실패는 경과일 표기 + 3개월 이상 미갱신 건 접기 */
   var nd=d.newDrugs||{}, track=nd.track||[], delayed=nd.delayed||[];
+  /* [v90 D·요청 3] 지난달까지 코딩된 건은 빼고(서버가 뺀 수 = hiddenN) — 행에 코딩월이 있으면 앞단에서도 한 번 더 거른다(옛 저장본·방어) */
+  var nowM90=meta.nowMonth||'', isCod=function(r){ var s=r['신약과정']; return s==='코딩'||s==='처방'; };
+  var hide90=v90?track.filter(function(r){ var cm=String(r['코딩월']||'').slice(0,7); return isCod(r)&&cm&&nowM90&&cm<nowM90; }):[];
+  if(hide90.length) track=track.filter(function(r){ return hide90.indexOf(r)<0; });
+  var hiddenN=v90?((nd.hiddenN!=null?Number(nd.hiddenN)||0:0)+hide90.length):0;
   var ndMonth=Number(nd.monthCount)||0;
   var recentFrom=crmMonthShift(-2); /* 최근 = 기준월 대비 2개월 이내 보고분 */
   var trackThisMonth=track.filter(function(r){return crmMonthsAgo(r['작성일'])===0;}).length;
@@ -3585,14 +3823,15 @@ function renderCrmDirector(){
       +'<td style="text-align:left">'+fcEsc(r['기준품명']||'-')+'</td>'
       +'<td>'+fcEsc(r['업체명']||'-')+'</td>'
       +'<td style="font-weight:700">'+fcMan(r['MBO'])+'만</td>'
-      +'<td><span class="crm-badge">'+fcEsc(r['신약과정']||'-')+'</span></td>'
+      +'<td>'+((v90&&isCod(r))?('<span class="crm-badge on">코딩'+(r['코딩월']?(' · '+fcEsc(crmMon(String(r['코딩월']).slice(0,7)))):'')+'</span>'):('<span class="crm-badge">'+fcEsc(r['신약과정']||'-')+'</span>'))+'</td>'   // [v90] '처방' 행도 코딩으로
       +'<td>'+crmReportCell(r['작성일'])+'</td>'
       +'<td>'+fcEsc(r['DC접수월']||'-')+'</td><td>'+fcEsc(r['코딩예측월']||'-')+'</td>'
       +'<td style="text-align:left;color:var(--gray4)">'+fcEsc(r['진행사항']||'-')+'</td></tr>';
-  }).join(''):'<tr><td colspan="9" style="color:var(--gray3);padding:14px">DC신청~처방 단계의 정상 진행 건이 없습니다</td></tr>';
+  }).join(''):'<tr><td colspan="9" style="color:var(--gray3);padding:14px">DC신청~'+(v90?'코딩':'처방')+' 단계의 정상 진행 건이 없습니다</td></tr>';
   h+='<div class="section-card"><h3 style="flex-wrap:wrap;gap:4px">💉 5. 진행 중인 신약 — 전체 '+track.length+'건 · MBO 합 '+fcMan(trackMbo)+'만 (이번달 보고 '+ndMonth+'건)'
-    +'<span style="font-size:12px;color:var(--gray3);font-weight:400">목록은 DC신청~처방 단계만 · 기준월 '+fcEsc(meta.nowMonth||'')+'</span></h3>'
-    +'<div class="crm-note">이 목록은 <b>이번달 보고와 무관하게 지금 진행 중인 건 전부</b>(DC신청~처방 단계)입니다. '
+    +'<span style="font-size:12px;color:var(--gray3);font-weight:400">'+(v90?('DC신청 ~ 코딩(이번 달 코딩분까지) · 기준월 '+fcEsc(meta.nowMonth||'')):('목록은 DC신청~처방 단계만 · 기준월 '+fcEsc(meta.nowMonth||'')))+'</span></h3>'
+    +(v90?('<div class="crm-note">지난달까지 <b>코딩이 끝난 '+hiddenN+'건</b>은 이 목록에서 빠졌습니다 — 최근 3개월 코딩분은 위 <b>4-1 표</b>에서 실적과 함께 봅니다. 이번 달('+fcEsc(crmMon(nowM90))+')에 코딩된 건은 달이 바뀔 때까지 여기 남습니다.</div>'):'')
+    +'<div class="crm-note">이 목록은 <b>이번달 보고와 무관하게 지금 진행 중인 건 전부</b>('+(v90?'DC신청~코딩 단계':'DC신청~처방 단계')+')입니다. '
     +'괄호 안 <b>이번달 보고 '+ndMonth+'건</b>은 '+fcEsc(meta.nowMonth||'')+'에 새로 보고가 올라온 건수로, <b>모든 단계를 합한 수</b>라 위 목록 건수와 그대로 대응하지 않습니다'
     +'(위 목록 '+track.length+'건 중 이번달 보고가 갱신된 건은 <b>'+trackThisMonth+'건</b>). '
     +'각 행의 <b>마지막 보고</b>가 오래됐다면 진행이 멈춘 것이 아니라 <b>보고가 갱신되지 않은 것</b>입니다.</div>'
@@ -3652,7 +3891,7 @@ function renderCrmDirector(){
       +'<div class="b"><div class="l">최근 4주 할일</div><div class="v">'+(td&&td.recent?(td.recent.done+'<span style="font-size:14px;color:var(--gray3)">/'+td.recent.total+'</span>'):'-')+'</div><div class="s">판정 진행 중(30일 미경과 포함) · 참고</div></div>'
       +'<div class="b"><div class="l">상태 전이 경보</div><div class="v" style="color:'+(alLive.length?'var(--bad)':'var(--ok)')+'">'+alLive.length+'건</div><div class="s">부진行 '+alBad+' · 관찰行 '+(alLive.length-alBad)+' · 회복 '+(als.length-alLive.length)+'</div></div>'
       +'</div>'
-      +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px;margin-top:12px">'
+      +'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:12px;margin-top:12px">'   // [v90 D42] 칸 최소폭을 화면 폭 이하로 — 360px 넘는 화면은 그대로, 표는 칸 안에서만 가로 스크롤
       +'<div><div style="font-size:13px;font-weight:700;margin-bottom:5px">미이행 할일 <span style="font-size:11.5px;color:var(--gray3);font-weight:400">'+pend.length+'건 · 최신순(최대 12)</span></div>'
       +'<div class="tbl-wrap"><table class="btbl fc-tbl"><thead><tr><th style="text-align:left">업체</th><th>할일 일자</th><th style="text-align:left">할일 내용</th></tr></thead><tbody>'+pbody7+'</tbody></table></div></div>'
       +'<div><div style="font-size:13px;font-weight:700;margin-bottom:5px">상태 전이 경보 <span style="font-size:11.5px;color:var(--gray3);font-weight:400">'+als.length+'건 · 부진行·진행 중 먼저</span></div>'
@@ -3939,7 +4178,7 @@ function vbDefAoa(){
     ['전분기比','최근 분기 월평균 ÷ 전분기 월평균 − 1'],
     ['전년 동분기比','최근 분기에 실적이 있는 달과 전년 같은 달의 합 비교'],
     ['최근 상태·경보','최근 한일 보고 상태(순항·관찰·부진) · 경보 = 최근 60일 상태 하락 전이·부진 2회 연속(미회복)'],
-    ['신약 진행/처방/전체','MBO 업체명 기준 블럭 수 — 진행 = DC신청~코딩 정상 건, 처방 = 처방 단계'],
+    ['신약 진행/처방/전체','MBO 업체명 기준 블럭 수 — 진행 = 코딩 전 단계 정상 건(코딩된 건 제외), 처방 = 평가실적으로 처방이 확인된 건'],
     ['PRM 블럭','PRM블럭신청현황 CSO명 기준 신청 건·거래처 수·최근 계획년월'],
     ['정산 매출·최종 수수료·혜택','수수료정산(VAT 포함 매출) — 혜택 = 구간 인센 + 품목 인센, 혜택률 = 혜택 ÷ 최종 수수료, 최종 수수료율 = 최종 수수료 ÷ 정산 매출. 원천 '+(F&&F.sources?Object.values(F.sources).join(' / '):'-')],
     ['품목별 매출(세부)','평가실적 대표품목 기준 실매출 · 원천 '+(S&&S.source||'-')],

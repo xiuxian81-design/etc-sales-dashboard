@@ -1,4 +1,7 @@
 <!DOCTYPE html>
+<!-- [v90 12-20] (박본님 확정 D1~D28): ③ 단계 선택 3곳에서 '처방' 제거(시트의 '처방' 행은 '코딩'으로 보이고 값 유지) + 안내 한 줄 ·
+     ② 목표 근거 = 서버 goalBasis.v72.cut이 있으면 카드 머리 '○월 목표 근거' + 'OCS 마감 다음 날부터' 안내 · 새 카드 🤝 이슈 품목 약속(④·⑤ 사이, payload 약속[]).
+     정본 = _workspace\v90_코딩기준_약속현황\v90_요구사항.md · 01_architect_design.md §3 · 02_contract_changes.md -->
 <!-- [sg 12-15] (2026-12-15 박본님 ①): ⑤ 오늘 한일 글에 병원·품목·진척어가 함께 나오면 그 아래 줄 — 미등록[신약 진행에 등록]·추가 등록=단계 빈칸[단계 입력]·반영됨✓ (12-17: 14일 미갱신 제외).
      전송 전 미반영이 남으면 확인창 1번(그냥 보내기 가능). 규칙 = MS팀_1천억달성관리\scripts\shinyak_gap.py(23시·07시 점검)와 동일. payload·시트·메일·엑셀 무변경, GAS 무변경. -->
 <!-- form.html v30 — 2026-06-28 재설계: 작성자=지부장4명 / ①마감예측(월1회·잠금) / ②신약진행 자동표시3종+검색 / ③볼륨업 / 마스터 병원명 자동완성.
@@ -124,7 +127,9 @@ async function sendToSheets() {
   const ndItems = dirtyItems();
   // [v69] ② 목표 근거 — 이 카드에서 고친 게 있을 때만 실린다({}=안 보냄 · {err}=차단 · {payload})
   const gbc = gbCollect();
-  if (!ndItems.length && !hasClosing && !volumeUp.length && !hasDaily && !gbc.payload && !gbc.err) { toast('목표·목표 근거·신약진행·볼륨업·한일/할일/이슈 중 하나 이상 입력하세요'); return; }
+  const pmc = pmCollect();   // [v90] 🤝 이슈 품목 약속 — 약속만 넣어도 전송 가능
+  if (!ndItems.length && !hasClosing && !volumeUp.length && !hasDaily && !gbc.payload && !gbc.err && !pmc.payload && !pmc.err) { toast('목표·목표 근거·신약진행·볼륨업·약속·한일/할일/이슈 중 하나 이상 입력하세요'); return; }
+  if (pmc.err) { toast('🤝 약속 — ' + pmc.err.msg); showSendResult('⚠️ 🤝 이슈 품목 약속 — ' + pmc.err.msg, false); pmFocus(pmc.err); return; }
   // ⑤ 한일의 상태(순항/관찰/부진)는 필수 — 대시보드 업체 칩 색의 원천
   if (doneRows.some(r => !r.상태)) { toast('오늘 한일의 상태(순항/관찰/부진)를 선택해주세요'); renderDone(); return; }
   // [v68 박본님 11-07] 예측을 저장값보다 낮추면 사유 필수 — 빈 채로는 전송하지 않는다
@@ -248,12 +253,14 @@ async function sendToSheets() {
   if (issueTxt)        payload.이슈 = issueTxt;
   // [v69] ② 목표 근거 (지부장+대상월 단위 전체 교체 — 서버 saveGoalBasis_, 마감예측 저장 '뒤'에 처리)
   if (gbc.payload)     payload.목표근거 = gbc.payload;
+  if (pmc.payload)     payload.약속 = pmc.payload;   // [v90] 지부장+일자+품목 교체(서버 savePromise_)
 
   // ★전송이 '확실히 성공'했을 때만 호출한다(fix1-H2). 실패·미확인이면 스냅샷을 유지해 재전송이 가능해야 한다.
   const finalizeSend = () => {
     if (hasClosing && hasGoal && !gbNext) closing.목표확정 = true;
     closing._force = false;
     if (gbc.payload) gbAfterSent(gbc.s);   // [v69] 근거 저장 확인 → 초안 삭제·'저장됨' 표시
+    if (pmc.payload) pmAfterSent(pmc.payload);   // [v90] 약속 누계 = 그날 값 교체로 갱신
     // [v39b] 전송된 신약 건은 스냅샷을 현재값으로 갱신 → dirty에서 빠져 같은 값이 재전송되지 않는다
     // [fix1-M4] 신규블럭(_new)도 _sent 표시 후 스냅샷을 찍어 dirty에서 뺀다 → 2회차 전송에서 중복 재전송 없음
     // [fix1-H1] 전송분을 lastSentItems에 보관 → 전송 직후 이메일·엑셀에서 신약이 사라지지 않는다
@@ -775,6 +782,20 @@ textarea.fi{min-height:44px;line-height:1.6;resize:none;overflow:hidden}
 .g72-gp{color:#a0521c}.g72-ok{color:var(--ok)}
 .g72-msg{font-size:12.5px;color:#a0521c;font-weight:700;padding-bottom:4px}
 @media(max-width:400px){.g72-goal{grid-template-columns:1fr 1fr}.g72-goal .fixed{grid-column:1/-1}}
+/* [v90] 단계 안내 · ② 기간 안내(갈색) · 🤝 이슈 품목 약속 카드 — 시안_v90.html 화면 3 */
+.stage-rx-note{font-size:12px;line-height:1.55;background:var(--blue-lt);color:var(--blue-dk);border-radius:8px;padding:7px 9px;margin-top:6px}
+.g90-open{font-size:12.5px;line-height:1.6;background:#fff6d9;color:#7a4b00;border-radius:10px;padding:9px 11px;margin-bottom:10px;overflow-wrap:anywhere}
+.pm-h,.pm-r{display:grid;grid-template-columns:minmax(0,1fr) 84px 104px;gap:7px;align-items:center}
+.pm-h{font-size:11.5px;color:var(--gray3);padding-bottom:3px}
+.pm-h span:nth-child(n+2){text-align:right}
+.pm-r{padding:8px 0;border-bottom:1px solid #f0f0f3}
+.pm-r:last-of-type{border-bottom:none}
+.pm-r .nm{font-weight:700;font-size:14.5px;overflow-wrap:anywhere}
+.pm-r .cu{font-size:11.5px;color:var(--gray3);font-weight:400;display:block;margin-top:1px}
+.pm-r .fi{text-align:right;padding:9px 8px;min-width:0}
+.pm-r .fi.on{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-lt)}
+.pm-note{font-size:12px;color:var(--gray3);margin-top:8px;line-height:1.55}
+.pm-first{font-size:12.5px;line-height:1.6;background:#fff6d9;color:#7a4b00;border-radius:10px;padding:9px 11px;margin:9px 0 0}
 </style>
 </head>
 <body>
@@ -863,6 +884,12 @@ textarea.fi{min-height:44px;line-height:1.6;resize:none;overflow:hidden}
           <button class="add-vu-btn" onclick="addVU()">＋ 볼륨업 예측처 추가 <span style="font-size:12px;font-weight:400">(거래처·품목·증대MBO)</span></button>
         </div>
       </div>
+    </div>
+
+    <!-- [v90 12-20 박본님 ⑥] 🤝 이슈 품목 약속 — ④와 ⑤ 사이, 번호 없음(⑤⑥⑦ 번호 유지). 서버 d.promise(gb=1)의 기간 안 품목이 없으면 숨김 -->
+    <div class="card" id="c-pm" style="display:none">
+      <div class="card-hd"><span>🤝 이슈 품목 약속</span> <span class="sec-help">오늘 새로 받은 것만</span></div>
+      <div class="card-bd" id="pm-body"></div>
     </div>
 
     </div><!-- /fg-col 좌 -->
@@ -996,7 +1023,8 @@ textarea.fi{min-height:44px;line-height:1.6;resize:none;overflow:hidden}
         <div class="ig"><label>코딩예측월</label><input type="month" id="nb-cd"></div>
         <div class="ig full"><label>상정과/KOL <span style="font-size:11px;color:var(--gray3);font-weight:400">상정과 및 담당 DR</span></label><input type="text" id="nb-kol" placeholder="예) 내과 / 홍길동 DR"></div>
         <div class="ig"><label>신약과정</label>
-          <select id="nb-st" onchange="nbMultiHint()"><option value="">-- 선택 --</option><option>미시작</option><option>업체확인(DC진행여부)</option><option>서류준비</option><option>DC신청</option><option>DC통과</option><option>코딩</option><option>처방</option></select>
+          <select id="nb-st" onchange="nbMultiHint()"><option value="">-- 선택 --</option><option>미시작</option><option>업체확인(DC진행여부)</option><option>서류준비</option><option>DC신청</option><option>DC통과</option><option>코딩</option></select>
+          <div class="stage-rx-note">코딩 뒤 <b>처방은 매월 평가실적으로 자동 확인</b>됩니다 — 따로 올리지 않아도 됩니다. '코딩'을 고르면 코딩한 달이 자동으로 기록됩니다.</div>
         </div>
         <div class="ig"><label>이슈상태</label>
           <select id="nb-iss" onchange="paintIssueSelect(this)"><option value="">-- 선택 --</option><option>정상</option><option>DC지연</option><option>오픈블럭</option><option>DC실패(재도전)</option><option>DC실패(종결)</option><option>업체변경</option></select>
@@ -1333,7 +1361,11 @@ textarea.fi{min-height:44px;line-height:1.6;resize:none;overflow:hidden}
 </datalist>
 
 <script>
-const STAGES=['미시작','업체확인(DC진행여부)','서류준비','DC신청','DC통과','코딩','처방'];
+/* [v90 12-20 박본님] 지부장 관리는 코딩까지 — 선택지에서 '처방' 제거(처방은 매월 평가실적으로 자동 확인).
+   시트에 이미 '처방'으로 남은 행은 선택칸에 '코딩'으로 보이되 값은 그대로 둔다(안 고치면 다시 보낼 때 단계가 내려가지 않음). STAGE_IDX·색은 '처방'을 계속 안다 */
+const STAGES=['미시작','업체확인(DC진행여부)','서류준비','DC신청','DC통과','코딩'];
+const STAGE_RX_NOTE='코딩 뒤 <b>처방은 매월 평가실적으로 자동 확인</b>됩니다 — 따로 올리지 않아도 됩니다. \'코딩\'을 고르면 코딩한 달이 자동으로 기록됩니다.';
+function stageSelOf(v){ return v==='처방'?'코딩':v; }   // [v90] 표시용 — '처방' 행은 '코딩'으로 보임
 const STAGE_IDX={'미시작':0,'업체확인(DC진행여부)':1,'서류준비':2,'DC신청':3,'DC통과':4,'코딩':5,'처방':6};
 const SC={'미시작':'#e2e8f0','업체확인(DC진행여부)':'#cffafe','서류준비':'#dbeafe','DC신청':'#fef9c3','DC통과':'#dcfce7','코딩':'#ede9fe','처방':'#fee2e2'};
 const STC={'미시작':'#475569','업체확인(DC진행여부)':'#155e75','서류준비':'#1e40af','DC신청':'#92400e','DC통과':'#166534','코딩':'#5b21b6','처방':'#b91c1c'};
@@ -1723,6 +1755,7 @@ function selRpm(r,btn){
   buildAutoGroups();
   renderList();
   renderVU();
+  pmRender();   // [v90] 🤝 이슈 품목 약속(gb=1 목록이 오면 다시 그림)
   document.getElementById('bot').style.display='flex';
   gbBarPos();   // [v69] 하단 버튼줄이 보인 뒤 높이 실측
   document.getElementById('btn-sheets').disabled=false;
@@ -1783,7 +1816,7 @@ function gbListLoad(dir){
     if(crm&&Array.isArray(crm.directors)){ const i=crm.directors.findIndex(x=>x&&x.name===dir); if(i>=0) crm.directors[i]=r.d; }
     if(gbList.dir===dir) gbList.st='ok';
   }).catch(function(){ if(gbList.dir===dir) gbList.st='fail'; })
-    .then(function(){ if(rpm===dir){ gbReset(); renderWhenIdle('c-gb',gbRender); actStars('done'); actStars('todo'); } });   // [11-25] ★ 다시
+    .then(function(){ if(rpm===dir){ gbReset(); renderWhenIdle('c-gb',gbRender); actStars('done'); actStars('todo'); if(!PM.dirty){ PM.rpm=''; renderWhenIdle('c-pm',pmRender); } } });   // [11-25] ★ 다시 · [v90] 약속 카드(고친 게 없을 때만 다시 채움)
 }
 /* 업체명 자동완성 마스터 = 서버 vendors(최근 활동순) ∪ 기존 CSO 업체 datalist */
 function buildVendorMaster(){
@@ -1822,7 +1855,7 @@ function nbMultiHint(){
   if(!rep){el.style.display='none';return;}
   const subs=multiOpen.filter(r=>same(r['기준품명'],r['사업자번호'],r['실납처명']));
   const vendors=[{v:rep.업체명,s:rep.신약과정,r:rep.담당RPM,rep:true}].concat(subs.map(r=>({v:r['업체명'],s:r['신약과정'],r:r['담당RPM']})));
-  const si=s=>STAGES.indexOf(String(s||'').trim());
+  const si=s=>{ const k=String(s||'').trim(); return (k in STAGE_IDX)?STAGE_IDX[k]:-1; };   // [v90] STAGES에서 '처방'이 빠져도 처방 행 = 코딩 이상(5↑)
   const list=vendors.map(x=>`${esc(x.v||'(업체 미기재)')} <span style="color:var(--gray3)">${esc(x.s||'단계 미입력')}${x.r?' · '+esc(x.r):''}</span>${x.rep?' <b style="color:#1a4fa0">대표</b>':''}`).join(' / ');
   const mine=v?vendors.filter(x=>normVendorKey(x.v)===normVendorKey(v))[0]:null;
   const is110=!!rep.is110||!!(document.getElementById('nb-is110')||{}).checked;   // 복수오픈은 110대 병원만(박본님 10-25)
@@ -3447,12 +3480,18 @@ function gb72DelO(i){
 function gb72Render(){
   const body=document.getElementById('gb-body'); if(!body) return;
   const v=gb72V(), s=gb72State(), P=v.periods, keys=gb72Keys(), bm=(v.base&&v.base.month)||'', bmL=monLbl(bm), nm=gb72NowM();
-  const ttl=document.getElementById('gb-title'); if(ttl) ttl.textContent='② 목표 근거 — '+P.map(gb72Lbl).join(' · ');
   const pM=P.filter(p=>p.kind==='월')[0]||P[0], pQ=P.filter(p=>p.kind==='분기')[0]||P[1];
+  const v90=Object.prototype.hasOwnProperty.call(v,'cut'), cut=v.cut||null;   // [v90] 서버가 cut 키를 주면(v90 GAS) 기간 = 전월분 OCS 마감 다음 날부터 다음 달 · 없으면(v72~v89) 지금 그대로
+  const ttl=document.getElementById('gb-title'); if(ttl) ttl.textContent=v90?('② '+gb72Lbl(pM)+' 목표 근거'):('② 목표 근거 — '+P.map(gb72Lbl).join(' · '));
   const rule=String(v.rule||'OCS 마감 후, 학습과 소통 전에 갱신').trim();
   let h='<div style="font-size:12px;color:var(--gray3);text-align:right;margin:-2px 0 6px">작성 기준 '+esc(monLbl(nm))+'</div>';
-  h+='<div class="g72-rule"><b>언제</b> — '+esc(/갱신$/.test(rule)?rule+'합니다.':rule)+'<br><b>무엇을</b> — <b>이번 달 근거</b> + <b>분기 근거</b>. 분기의 첫째·둘째 달엔 그 분기, 셋째 달이 되면 다음 분기를 적습니다.'
-    +(pM.month!==nm?('<br><b>이번만 예외</b> — '+esc(monLbl(nm))+' 대신 <b>'+esc(gb72Lbl(pM))+' 근거</b>와 <b>'+esc(gb72Lbl(pQ))+' 근거</b>를 적습니다.'):'')
+  if(v90 && cut && cut.opened && pM.month!==nm){   // [v90] 맨 위 안내 — "○월분 OCS 마감(M/D) 다음 날부터 ○월 목표 근거가 열렸습니다"
+    const perf=cut.perfMonth||(cut.month?(function(m){ const d=new Date(+m.slice(0,4),+m.slice(5,7)-2,1); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'); })(cut.month):'');
+    const md=String(cut.date||'').length>=10?(parseInt(cut.date.slice(5,7),10)+'/'+parseInt(cut.date.slice(8,10),10)):'';
+    h+='<div class="g90-open"><b>지금이 작성 기간입니다</b> — '+esc(monLbl(perf))+'분 OCS 마감'+(md?('('+esc(md)+')'):'')+' 다음 날부터 <b>'+esc(monLbl(pM.month))+' 목표 근거</b>가 열렸습니다. <b>MS팀 학습과 소통 전</b>에 적어 주세요.</div>';
+  }
+  h+='<div class="g72-rule"><b>언제</b> — '+esc(/갱신$/.test(rule)?rule+'합니다.':rule)+'<br><b>무엇을</b> — <b>'+(v90&&pM.month!==nm?(esc(monLbl(pM.month))+' 근거'):'이번 달 근거')+'</b> + <b>분기 근거</b>. 분기의 첫째·둘째 달엔 그 분기, 셋째 달이 되면 다음 분기를 적습니다.'
+    +((pM.month!==nm && !v90)?('<br><b>이번만 예외</b> — '+esc(monLbl(nm))+' 대신 <b>'+esc(gb72Lbl(pM))+' 근거</b>와 <b>'+esc(gb72Lbl(pQ))+' 근거</b>를 적습니다.'):'')
     +'<br><b>금액</b> — 모두 <b>마지막 평가실적('+esc(bmL)+') 대비 성장금액</b>입니다. 분기는 <b>분기 마지막 달('+esc(gb72Short(pQ))+' = '+esc(monLbl(pQ.month))+')</b> 월매출 기준입니다.</div>';
   // [QA Y6] 내려받기는 카드 맨 아래 Word 하나만(대상 리스트 엑셀 = 폼에서 뺀 PRM 미처방 목록이라 v72 카드엔 없음)
   if(s.sentAt) h+='<div class="gb-info">✅ 이번 전송으로 목표 근거를 저장했습니다('+esc(s.sentAt)+').</div>';
@@ -3461,7 +3500,7 @@ function gb72Render(){
   // 목표 3칸
   h+='<div class="g72-goal"><div class="g72-gc fixed"><span class="g72-gl">① 기반 · '+esc(bmL)+' 평가실적</span><span class="g72-gv">'+eok(numOf(v.base&&v.base.value))+'</span><span class="g72-gs">자동</span></div>';
   P.forEach(p=>{ const ro=gb72Ro(p), lab=p.kind==='분기'?(gb72Lbl(p)+' 목표 ('+monLbl(p.month)+' 월매출, 억)'):(gb72Lbl(p)+' 목표 (억)');
-    const sub=p.kind==='분기'?'분기 근거':('이번 달 근거'+(p.month!==nm?('(이번만 '+gb72Lbl(p)+')'):''));
+    const sub=p.kind==='분기'?'분기 근거':((v90&&p.month!==nm)?(monLbl(p.month)+' 근거'):('이번 달 근거'+(p.month!==nm?('(이번만 '+gb72Lbl(p)+')'):'')));   // [v90] 다음 달 기간은 예외가 아니라 규칙
     h+='<div class="g72-gc'+(ro?' fixed':'')+'"><span class="g72-gl">'+esc(lab)+'</span>'
       +(ro?('<span class="g72-gv" id="g72-tg-'+esc(p.key)+'">'+(gb72Tgt(s,p)>0?eok(gb72Tgt(s,p)):'<span style="font-size:14px;color:#a0521c">① 목표 칸에 먼저</span>')+'</span><span class="g72-gs">'+esc(sub)+' · ① 목표 칸 값</span>')
           :('<input id="g72-tg-'+esc(p.key)+'" inputmode="decimal" placeholder="예: '+(p.kind==='분기'?'18.0':'17.5')+'" value="'+esc(wonToEok(s.tg[p.key]))+'" oninput="gb72Tg(\''+esc(p.key)+'\',this)"><span class="g72-gs">'+esc(sub)+'</span>'))+'</div>'; });
@@ -3911,8 +3950,9 @@ function buildRI(it,i){
         <div class="ig"><label>신약과정</label>
           <select onchange="setF(${i},'신약과정',this.value)">
             <option value="">-- 선택 --</option>
-            ${STAGES.map(s=>`<option${it.신약과정===s?' selected':''}>${s}</option>`).join('')}
+            ${STAGES.map(s=>`<option${stageSelOf(it.신약과정)===s?' selected':''}>${s}</option>`).join('')}
           </select>
+          <div class="stage-rx-note">${STAGE_RX_NOTE}</div>
         </div>
         <div class="ig"><label>📅 DC접수월 <span style="font-size:11px;color:var(--gray3);font-weight:400">변경 시 수정</span></label>
           <input type="month" value="${it.DC접수월||''}" onchange="setF(${i},'DC접수월',this.value)" style="width:100%;border:1.5px solid var(--gray2);border-radius:8px;padding:7px 10px;font-size:14px;font-family:inherit;outline:none;color:var(--gray5)" onfocus="this.style.borderColor='var(--blue)'" onblur="this.style.borderColor='var(--gray2)'">
@@ -4416,6 +4456,75 @@ function buildLegacyEmail(){
   return body;
 }
 /* 일일결산 전문 — 1.목표 ~ 5.내일 할일 */
+/* ════════════ [v90 12-20 박본님 ⑥] 🤝 이슈 품목 약속 — 그날 새로 받은 약속(처수·예상 매출 만원)만, 누계는 서버(약속현황 탭) ════════════
+   응답 = 지부장 카드 d.promise {items:[{품목,시작일,종료일,inPeriod}](기간 안만), mine:{품목:{n,amt(원),last,today:{n,amt(원)}|null}}, firstTime}
+   payload 약속 = [{품목, 처수:정수|'', 매출만원:정수|''}] — 이 카드에서 고친 게 있을 때만, 기간 안 품목 전부(두 칸 빈 품목 = 그날 행 지움, D13 당일 교체) */
+let PM={rpm:'',v:{},dirty:false,bad:{}};
+function pmData(){ const me=myDir(); return (me&&me.promise)||null; }
+function pmItems(){ const p=pmData(); return ((p&&Array.isArray(p.items))?p.items:[]).filter(x=>x&&x.품목&&x.inPeriod!==false); }
+function pmMD(ymd){ const s=String(ymd||''); return s.length>=10?(parseInt(s.slice(5,7),10)+'/'+parseInt(s.slice(8,10),10)):''; }
+function pmReset(){
+  PM={rpm:rpm,v:{},v0:{},dirty:false,bad:{}};   // [v90 QA Y6] v0 = 불러온 값 — 이것과 달라진 품목만 보낸다
+  const mine=(pmData()||{}).mine||{};
+  pmItems().forEach(x=>{ const t=(mine[x.품목]||{}).today; PM.v[x.품목]={n:(t&&t.n!=null)?String(Math.round(numOf(t.n))):'',a:(t&&t.amt!=null)?String(Math.round(numOf(t.amt)/1e4)):''}; PM.v0[x.품목]={n:PM.v[x.품목].n,a:PM.v[x.품목].a}; });
+}
+function pmRender(){
+  const card=document.getElementById('c-pm'), body=document.getElementById('pm-body'); if(!card||!body) return;
+  const its=pmItems();
+  if(!rpm||!its.length){ card.style.display='none'; return; }
+  if(PM.rpm!==rpm) pmReset();
+  const p=pmData()||{}, mine=p.mine||{};
+  const mo=its.map(x=>String(x.시작일||'').slice(0,7)).concat(its.map(x=>String(x.종료일||'').slice(0,7))).filter(Boolean).sort();
+  const rng=mo.length?(mo[0]===mo[mo.length-1]?monLbl(mo[0]):(monLbl(mo[0]).replace('월','')+'~'+monLbl(mo[mo.length-1]))):'';
+  const st0=its.map(x=>String(x.시작일||'')).filter(Boolean).sort()[0]||'', endM=mo[mo.length-1]||'';
+  let h='<div class="pm-h"><span>이슈 품목'+(rng?('('+esc(rng)+')'):'')+'</span><span>약속 처수</span><span>예상 매출(만원)</span></div>';
+  its.forEach((x,i)=>{ const m=mine[x.품목]||{}, v=PM.v[x.품목]||{n:'',a:''};
+    h+='<div class="pm-r"><div class="nm">'+esc(x.품목)+'<span class="cu">'+esc(pmMD(x.시작일))+'부터 누계 '+Math.round(numOf(m.n)).toLocaleString()+'처 · '+Math.round(numOf(m.amt)/1e4).toLocaleString()+'만</span></div>'
+      +'<input class="fi'+(v.n!==''?' on':'')+'" id="pm-n-'+i+'" type="text" inputmode="numeric" placeholder="0" value="'+esc(v.n)+'" oninput="pmIn('+i+',\'n\',this)">'
+      +'<input class="fi'+(v.a!==''?' on':'')+'" id="pm-a-'+i+'" type="text" inputmode="numeric" placeholder="0" value="'+esc(v.a)+'" oninput="pmIn('+i+',\'a\',this)"></div>'; });
+  h+='<div class="pm-note">오늘 <b>새로</b> 받은 약속만 적습니다(없으면 비워 둠). 누계는 자동으로 더해지고'+((endM&&endM>nowMonth())?(', '+esc(monLbl(endM))+'에도 이어서 쌓입니다'):'')+'. 잘못 넣었으면 <b>같은 날 다시 보내면</b> 그날 값이 바뀝니다.</div>';
+  if(p.firstTime===true) h+='<div class="pm-first"><b>'+esc(pmMD(st0))+'부터 오늘까지 받은 약속을 합쳐서</b> 넣어 주세요. 내일부터는 새로 받은 것만 적습니다.</div>';
+  card.style.display='';
+  body.innerHTML=h;
+}
+function pmIn(i,k,el){
+  const x=pmItems()[i]; if(!x) return; if(PM.rpm!==rpm) pmReset();
+  const s=String(el.value==null?'':el.value).replace(/[,\s]/g,'');
+  const ok=(s==='')||(/^\d+$/.test(s) && (k!=='a' || Number(s)<=MAN_MAX));
+  (PM.v[x.품목]||(PM.v[x.품목]={n:'',a:''}))[k]=s; PM.dirty=true; PM.bad[x.품목+'|'+k]=!ok;
+  el.classList.toggle('over',!ok); el.classList.toggle('on',ok&&s!=='');
+  if(!ok) toast(k==='a'&&/^\d+$/.test(s)?manOverMsg(Number(s)):'약속 칸은 0 이상 정수만 넣을 수 있습니다');
+}
+/* sendToSheets가 부른다 → {} (보낼 것 없음) | {err:{msg,id}} | {payload} */
+function pmCollect(){
+  if(PM.rpm!==rpm||!PM.dirty) return {};
+  const its=pmItems(); if(!its.length) return {};
+  for(let i=0;i<its.length;i++){ const x=its[i];
+    if(PM.bad[x.품목+'|n']) return {err:{msg:x.품목+' 약속 처수는 0 이상 정수로 적어 주세요',id:'pm-n-'+i}};
+    if(PM.bad[x.품목+'|a']) return {err:{msg:x.품목+' 예상 매출은 만원 단위 0 이상 정수로 적어 주세요 — 예) 350',id:'pm-a-'+i}}; }
+  // [v90 QA Y6] 사용자가 바꾼 품목만(불러온 값과 다른 것 — 일부러 비운 칸도 '바뀐 것'). 안 건드린 품목은 보내지 않아 낡은 화면이 그 품목의 오늘 행을 지우지 않는다
+  const ch=its.filter(x=>{ const v=PM.v[x.품목]||{n:'',a:''}, o=(PM.v0||{})[x.품목]||{n:'',a:''}; return String(v.n)!==String(o.n)||String(v.a)!==String(o.a); });
+  if(!ch.length) return {};
+  return {payload:ch.map(x=>{ const v=PM.v[x.품목]||{n:'',a:''}; return {품목:x.품목,처수:v.n===''?'':Number(v.n),매출만원:v.a===''?'':Number(v.a)}; })};
+}
+function pmFocus(err){ const el=err&&document.getElementById(err.id); if(el){ el.classList.add('over'); el.scrollIntoView({behavior:'smooth',block:'center'}); try{ el.focus(); }catch(e){} } }
+/* 저장 확인 뒤 — 누계를 그날 값 교체로 고쳐 보이고(서버와 같은 식) 고친 표시를 지운다 */
+function pmAfterSent(rows){
+  const p=pmData(); if(!p) return; const mine=p.mine||(p.mine={});
+  (rows||[]).forEach(r=>{ const m=mine[r.품목]||(mine[r.품목]={n:0,amt:0,today:null}), t=m.today||{n:0,amt:0};
+    const n=r.처수===''?0:numOf(r.처수), a=r.매출만원===''?0:numOf(r.매출만원)*1e4, blank=(r.처수===''&&r.매출만원==='');
+    m.n=numOf(m.n)-numOf(t.n)+n; m.amt=numOf(m.amt)-numOf(t.amt)+a; m.today=blank?null:{n:n,amt:a}; if(!blank) m.last=today();
+    const v=PM.v[r.품목]; if(v&&PM.v0) PM.v0[r.품목]={n:v.n,a:v.a}; });   // [v90 QA Y6] 보낸 값 = 새 기준
+  PM.dirty=false; pmRender();
+}
+/* 일일결산 메일 한 줄(D24) — 오늘 적은(또는 이미 보낸) 약속만 */
+function pmEmailLine(){
+  const its=pmItems(); if(!its.length) return '';
+  if(PM.rpm!==rpm) pmReset();
+  const L=its.map(x=>{ const v=PM.v[x.품목]||{}; if((v.n===''||v.n==null)&&(v.a===''||v.a==null)) return ''; return x.품목+' '+(v.n===''?0:Number(v.n))+'처·'+(v.a===''?0:Number(v.a)).toLocaleString()+'만'; }).filter(Boolean);
+  return L.length?(' ∙ 이슈 품목 약속(오늘 새로): '+L.join(' / ')+(PM.dirty?' (전송 전)':'')+'\n\n'):'';
+}
+
 function buildDailyClosingEmail(){
   const now=new Date();
   const ds=`${now.getFullYear()}.${now.getMonth()+1}.${now.getDate()}`;
@@ -4448,6 +4557,7 @@ function buildDailyClosingEmail(){
   body+=nd?nd:'  ∙ 변동 없음\n\n';
   body+=' 2) 매출증대(볼륨업)\n';
   body+=vu?vu:'  ∙ 변동 없음\n\n';
+  body+=pmEmailLine();   // [v90 D24] 이슈 품목 약속 — 한 줄만(없으면 줄 없음)
   body+=' 3) 고민·이슈\n';
   body+=(daily.이슈||'').trim()?`${(daily.이슈||'').trim()}\n\n`:'  ∙ 없음\n\n';
   // 4. 오늘 한일 (김종훈=오늘의 인사이트)
