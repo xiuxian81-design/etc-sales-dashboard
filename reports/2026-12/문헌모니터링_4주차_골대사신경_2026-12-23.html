@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[문헌모니터링] 4주차 골대사·신경 (2026.12.23)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Malgun Gothic','Apple SD Gothic Neo',sans-serif; font-size: 15px; line-height: 1.7; color: #1a1a2e; background: #f0f2f5; padding: 20px 0; }
+  .container { max-width: 820px; margin: 0 auto; padding: 0 16px; }
+  .info-box { background: #fff3e0; border: 2px solid #FF9800; border-radius: 10px; padding: 20px; margin-bottom: 24px; }
+  .info-box h2 { color: #E65100; font-size: 18px; margin-bottom: 12px; }
+  .copy-btn { background: #FF9800; color: #fff; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; }
+  .mail-body { background: #fff; border-radius: 10px; padding: 28px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 24px; }
+  .report-header { background: linear-gradient(135deg,#003366 0%,#1a5276 100%); color: #fff; border-radius: 14px; padding: 28px 32px; margin-bottom: 24px; }
+  .report-header h1 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+  .stat-row { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+  .stat-pill { background: rgba(255,255,255,0.15); border-radius: 8px; padding: 8px 16px; font-size: 13px; }
+  .stat-pill span { font-size: 20px; font-weight: 800; color: #1A5276; }
+  .exec-box { background: #fff; border-left: 5px solid #003366; border-radius: 0 10px 10px 0; padding: 18px 22px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .exec-box h3 { font-size: 13px; color: #003366; margin-bottom: 10px; font-weight: 700; }
+  .paper { background: #fff; border-radius: 14px; margin-bottom: 28px; box-shadow: 0 3px 12px rgba(0,0,0,0.08); overflow: hidden; border: 1px solid #e8eaf0; }
+  .paper-header { padding: 16px 22px; display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid #f0f2f5; }
+  .paper-num { background: #003366; color: #fff; font-size: 12px; font-weight: bold; padding: 3px 10px; border-radius: 20px; }
+  .stars-high { color: #c0392b; font-size: 16px; }
+  .stars-mid { color: #e67e22; font-size: 16px; }
+  .stars-low { color: #95a5a6; font-size: 16px; }
+  .tag-direct { background: #e8f4fd; color: #1a5276; font-size: 11px; font-weight: bold; padding: 3px 10px; border-radius: 20px; }
+  .tag-open { background: #e8f8e8; color: #1e8449; font-size: 11px; font-weight: bold; padding: 3px 10px; border-radius: 20px; }
+  .tag-wall { background: #fdf2f8; color: #7d3c98; font-size: 11px; font-weight: bold; padding: 3px 10px; border-radius: 20px; }
+  .paper-body { padding: 20px 22px; }
+  .paper-title { font-size: 15px; font-weight: 700; color: #1a1a2e; margin-bottom: 4px; line-height: 1.5; }
+  .paper-url { font-size: 12px; color: #1a5276; margin-bottom: 14px; display: block; }
+  .design-badge { display: inline-block; background: #eaf2ff; color: #1a5276; font-size: 12px; font-weight: bold; padding: 3px 12px; border-radius: 6px; margin-bottom: 14px; }
+  .summary-grid { background: #fafbfc; border-radius: 10px; padding: 16px; margin-bottom: 14px; border: 1px solid #e8eaf0; }
+  .summary-grid h4 { font-size: 12px; color: #888; margin-bottom: 10px; }
+  .s-row { display: grid; grid-template-columns: 80px 1fr; gap: 6px 12px; margin-bottom: 8px; font-size: 13.5px; }
+  .s-label { font-weight: 700; color: #003366; }
+  .s-val { color: #333; line-height: 1.8; }
+  .s-val em { background: #fff3cd; padding: 0 4px; border-radius: 3px; font-style: normal; font-weight: bold; }
+  .key-nums { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .knum { background: #003366; color: #fff; border-radius: 10px; padding: 12px 16px; flex: 1; min-width: 140px; text-align: center; }
+  .knum .val { font-size: 22px; font-weight: 900; color: #1A5276; display: block; }
+  .knum .desc { font-size: 11px; color: rgba(255,255,255,0.8); margin-top: 2px; }
+  .viz-section { border: 2px solid #e8eaf0; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+  .viz-section h4 { font-size: 13px; font-weight: 700; color: #003366; margin-bottom: 4px; }
+  .chart-wrap { position: relative; height: 200px; }
+  .paywall-notice { background: #fdf2f8; border: 1px solid #d7bde2; border-radius: 8px; padding: 14px 18px; font-size: 13px; color: #7d3c98; }
+  .usage { background: linear-gradient(135deg,#fff8f0,#fff3e0); border-left: 4px solid #1A5276; border-radius: 0 10px 10px 0; padding: 14px 18px; font-size: 13.5px; line-height: 1.8; }
+  .usage h4 { font-size: 12px; color: #1A5276; font-weight: 700; margin-bottom: 6px; }
+  .usage li { margin-bottom: 4px; }
+  .legend { background: #fff; border-radius: 10px; padding: 18px 22px; margin-top: 8px; border: 1px solid #e8eaf0; font-size: 13px; }
+  .legend h4 { color: #003366; margin-bottom: 10px; }
+  .legend table { width: 100%; border-collapse: collapse; }
+  .legend td { padding: 6px 8px; border-bottom: 1px solid #f0f0f0; }
+</style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style>/*BR_EXTRA_CSS*/
+.papers{max-width:920px;margin:0 auto;padding:0 8px}
+.paper{border:1px solid #e3e7ee;border-radius:14px;margin:0 auto 26px;box-shadow:0 3px 12px rgba(0,0,0,.07);overflow:hidden;background:#fff}
+.paper-header{background:linear-gradient(135deg,#1A5276,#003366);color:#fff;padding:18px 22px}
+.paper-header .paper-title{color:#fff;font-size:16px;font-weight:800;line-height:1.5;margin:0 0 12px}
+.paper-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:#e3ecf6}
+.paper-meta-item{display:flex;align-items:center;gap:4px}
+.paper-meta-item strong{color:#fff;font-weight:600}
+.importance-badge{padding:3px 11px;border-radius:20px;font-weight:800;color:#1a1a2e}
+.importance-high{background:#FFD54F}.importance-mid{background:#90CAF9;color:#0d2b45}.importance-low{background:#cfd8dc;color:#37474f}
+.evidence-tag{padding:3px 11px;border-radius:20px;font-weight:700;color:#fff;background:#2E8B72}
+.evidence-ref{background:#8896a5}
+.bd-request-btn{background:#fff;color:#003366;border:none;padding:7px 16px;border-radius:7px;font-size:12.5px;font-weight:800;cursor:pointer;margin-left:auto;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.bd-request-btn:hover{background:#ffe9b3}.bd-request-btn:disabled{background:#b9c2cc;color:#fff;cursor:not-allowed}
+.paper-header a,.paper-url{color:#cfe0f5 !important;font-size:11px;word-break:break-all}
+.paper-content{padding:18px 22px}
+.content-section{border-left:4px solid #d3dce6;padding:6px 0 6px 16px;margin:0 0 12px}
+.content-section-title{font-size:13px;font-weight:800;color:#1A5276;margin-bottom:4px;letter-spacing:.2px}
+.content-section-text{font-size:13.5px;line-height:1.7;color:#2b2b38}
+.content-section-text strong{color:#003366}
+.content-section.cs-key{border-left-color:#003366;background:#f3f8fd;border-radius:8px;padding:11px 16px}
+.content-section.cs-key .content-section-title{color:#003366}
+.key-numbers{background:#fff8e6;border:1px solid #f1dea0;border-radius:10px;padding:13px 18px;margin:14px 0}
+.key-numbers h4{margin:0 0 8px;color:#8a6a00;font-size:13.5px}
+.key-numbers ul{margin:0;padding-left:20px}.key-numbers li{font-size:13px;line-height:1.55;margin:4px 0;color:#5a4600}
+.viz-section{background:#f5f9fd;border:1px solid #d9e6f2;border-radius:10px;padding:15px 18px;margin:14px 0}
+.viz-section h4{margin:0 0 10px;color:#003366;font-size:13.5px}
+.usage-box{background:#ecf7f3;border:1px solid #bfe2d7;border-left:5px solid #2E8B72;border-radius:10px;padding:14px 18px;margin:14px 0}
+.usage-box h4{margin:0 0 8px;color:#1d6b59;font-size:13.5px}
+.usage-head{font-weight:800;color:#135344;font-size:13.5px;line-height:1.55;margin-bottom:7px;padding-bottom:7px;border-bottom:1px dashed #bfe2d7}
+.usage-box ul{margin:0;padding-left:20px}.usage-box li{font-size:13px;line-height:1.6;margin:5px 0;color:#244b43}
+</style>
+
+</head>
+<body>
+<div class="container">
+<div class="info-box">
+  <h2>📧 메일 발송 안내</h2>
+  <div style="margin: 8px 0;"><strong>수신자:</strong> aaaa81@hanall.co.kr</div>
+  <div style="margin: 8px 0;"><strong>제목:</strong> <span id="mailSubject">[문헌모니터링] 4주차 골대사·신경 (2026.12.23)</span></div>
+  <button class="copy-btn" onclick="copyText()">본문 복사</button>
+</div>
+
+<div class="mail-body">
+  <div id="mailContent">
+    <div class="report-header">
+      <span style="display:inline-block; background: #1A5276; color: #fff; font-size: 11px; font-weight: bold; padding: 3px 10px; border-radius: 20px; margin-bottom: 12px;">4주차 골대사·신경</span>
+      <h1>알파본D + 프레논OD 월간 업데이트</h1>
+      <div style="font-size: 13px; color: rgba(255,255,255,0.75); margin-top: 12px; display: flex; gap: 16px; flex-wrap: wrap;">
+        <span>📅 2026.12.23</span>
+        <span>🏥 신경병증성 통증·골대사</span>
+      </div>
+      <div class="stat-row">
+        <div class="stat-pill">논문 <span>8</span>건</div>
+        <div class="stat-pill">★★★ <span>1</span>건</div>
+        <div class="stat-pill">직접근거 <span>4</span>건</div>
+        <div class="stat-pill">오픈액세스 <span>4</span>건</div>
+      </div>
+    </div>
+
+    <div class="exec-box">
+      <h3>EXECUTIVE SUMMARY</h3>
+      <p>2025~2026년 alfacalcidol 및 pregabalin 관련 주요 문헌을 검토한 결과, <strong>pregabalin 영역에서 활발한 연구 성과</strong>가 발표되었다. Lancet Neurology에 게재된 NeuPSIG 가이드라인 업데이트(313개 RCT, 48,789명)에서 α2δ-리간드(pregabalin 포함)가 신경병증성 통증 1차 치료제로 강력 권고되었고, pregabalin이 gabapentin 대비 우월한 진통 효과를 보인 메타분석, 요통 및 당뇨병성 신경병증에서의 효능·안전성 데이터가 축적되고 있다.</p>
+    </div>
+        <div class="papers">
+
+            <!-- ━━━ 논문 #1 (골대사·신경) ━━━ -->
+            <div class="paper">
+                <div class="paper-header">
+                    <div class="paper-title">Combination therapy with pregabalin and thioctic acid offers safer pain control in diabetic neuropathy: a multicenter, double-blind, non-inferiority trial</div>
+                    <div class="paper-meta">
+                        <div class="paper-meta-item"><span class="importance-badge importance-high">★★★</span></div>
+                        <div class="paper-meta-item"><span class="evidence-tag evidence-direct">직접근거</span></div>
+                        <div class="paper-meta-item"><strong>Journal:</strong> Brain Communications</div>
+                        <div class="paper-meta-item"><strong>Published:</strong> 2026-02-24</div>
+                        <button class="bd-request-btn" data-title="Combination therapy with pregabalin and thioctic acid offers safer pain control in diabetic neuropathy: a multicenter, double-blind, non-inferiority trial" data-session="골대사·신경" data-num="1" onclick="openBDModal(this)" title="이 논문으로 BD 제작 요청">📌 BD 신청</button>
+                    </div>
+                    <div><a href="https://pubmed.ncbi.nlm.nih.gov/41809439/" class="paper-url" target="_blank">PubMed Link</a></div>
+                </div>
+                <div class="paper-content">
+                    <div class="content-section ">
+                        <div class="content-section-title">연구 디자인</div>
+                        <div class="content-section-text">다기관 이중눈가림 무작위 비열등성 3상</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">배경</div>
+                        <div class="content-section-text">통증성 당뇨병성 말초신경병증(PDPN)에서 프레가발린은 널리 처방되지만, 어지럼·졸림 같은 용량 의존적 중추신경계 이상반응이 감량·중단으로 이어지는 것이 한계다. 티옥트산(알파리포산)은 항산화·신경보호 기전을 가진 보조요법으로, 프레가발린 용량을 낮추면서 진통 효과를 유지할 수 있는지가 관심사였다. 이에 저용량 프레가발린+티옥트산 고정용량 복합제가 표준용량 프레가발린 대비 비열등한지를 멕시코 9개 기관에서 검증했다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">대상/방법</div>
+                        <div class="content-section-text">다기관·이중눈가림·평행군·비열등성 3상(2017.11~2020.3). 18~75세 제2형 당뇨병, 신경병증성 통증 6개월 초과, VAS 4점 이상, LANSS 12점 이상·DN4 4점 이상 환자가 대상(크레아티닌청소율 60mL/min 미만 제외). 프레가발린 75mg 1일 2회 적정기에 통증이 50% 이상 감소한 조기 반응자는 제외하고, 비반응자 439명을 1:1 배정: 프레가발린 150mg 1일 2회군 220명 vs 프레가발린 80mg+티옥트산 400mg 1일 2회군 219명, 12주. 1차 평가변수는 12주차 평균 통증점수(VAS, 비열등성 한계 0.735, 계획서 순응군 297명 기준). 2차는 30%·50% 통증감소 반응률, SF-MPQ, LANSS, SF-36, 안전성.</div>
+                    </div>
+                    <div class="content-section cs-key">
+                        <div class="content-section-title">핵심 결과</div>
+                        <div class="content-section-text"><strong>1차 평가변수:</strong> 12주 평균 통증의 군간 차이(복합제−프레가발린 단독)는 계획서 순응군에서 0.04, 신뢰상한 0.6243으로 비열등성 한계 0.735보다 낮아 비열등성이 입증됐다.<br/>
+ITT(LOCF) 분석도 −0.01(신뢰상한 0.5797)로 일관됐다.<br/>
+주별 통증 추이도 군간 차이가 없었다(LS mean −0.09, p=0.7044).<br/>
+2차 평가변수인 30% 이상 통증감소 상대위험은 1.026(97.5% 신뢰하한 0.925), 50% 이상은 0.955(신뢰하한 0.817)로 점추정치는 비슷했으나 신뢰하한이 한계를 넘어 공식적인 비열등성은 입증되지 않았다.<br/>
+LANSS는 프레가발린 단독 5.75(95% CI 4.82–6.68), 복합제 6.41(95% CI 5.51–7.31)로 두 군 모두 신경병증성 통증 기준점(12점) 아래로 내려갔다(군간 차이 0.53, 95% CI −0.48 to 1.55, p=0.3043).</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">안전성</div>
+                        <div class="content-section-text">ITT 안전성 집단에서 어지럼은 복합제군 34%(75/219) vs 프레가발린 300mg/일군 52%(114/220)(RR 0.66, 95% CI 0.53–0.82, p=0.0002), 구갈 10% vs 20%(RR 0.48, 95% CI 0.30–0.77, p=0.0029)로 낮았다. 졸림은 36% vs 40%(p=0.4309), 말초부종은 10% vs 7%(p=0.3027)로 차이가 없었다. 이상반응을 1건 이상 경험한 환자는 61% vs 66%(p=0.2756)로 유의한 차이가 아니었다. 중대한 이상반응 증가는 보고되지 않았다. 계획서 순응군에서 빠진 환자는 프레가발린군 220명 중 72명, 복합제군 219명 중 70명이었고, 이 가운데 이상반응·방문 누락·순응도 불량 등에 따른 동의 철회가 66명 vs 64명으로 비슷했다. 두 군의 프레가발린 용량이 달라(80mg vs 150mg, 각 1일 2회) 어지럼 감소는 티옥트산의 효과가 아니라 용량 차이를 반영했을 수 있다. 안전성 p값은 다중비교를 보정하지 않은 명목값이다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">결론 및 한계</div>
+                        <div class="content-section-text">저자 결론: 저용량 프레가발린+티옥트산은 1차 평가변수에서 표준용량 프레가발린에 비열등하고 어지럼·구갈이 적어, 증량 대신 쓸 수 있는 전략이다. 한계: 적정기 비반응자만 배정한 선별 설계, 계획서 순응군 제외가 많았음(72명 vs 70명), 12주 추적, 티옥트산 단독군 없음, SF-MPQ·SF-36 등 2차 평가변수의 비열등성 미입증, 제약사 소속 저자 참여. 반대 근거로, 저자들이 인용한 PAIN-CARE 교차시험에서는 최대 내약용량 병용이 프레가발린 단독보다 통증을 더 줄이지 못했다. 2026-09호에 실은 OPTIMUM(국내 공개 4상, 프레가발린 단독이 병용에 비열등한지 검증)과는 다른 별개 시험으로, 이번 연구는 이중눈가림으로 저용량 병용과 고용량 단독을 비교했다. 프레논OD 관점: 프레가발린 75mg 1일 2회로 통증이 50% 이상 줄지 않아 증량을 고려하는 PDPN 환자에서 증량과 저용량 병용을 비교해 논의할 자료다. 복합제(80mg)로 수행된 연구라 국내 용량·구강붕해정에 그대로 대입하지 않는다.</div>
+                    </div>
+                    <div class="key-numbers">
+                        <h4>💡 핵심 수치</h4>
+                        <ul>
+                            <li>12주 통증 군간 차이 0.04(신뢰상한 0.6243 &lt; 비열등성 한계 0.735)</li>
+                            <li>어지럼 34% vs 52%(RR 0.66, p=0.0002) — 저용량 병용군에서 낮음</li>
+                            <li>구갈 10% vs 20%(RR 0.48, p=0.0029)</li>
+                        </ul>
+                    </div>
+                    <div class="usage-box">
+                        <h4>💡 활용 포인트 — 이 논문 어떻게 쓰나</h4>
+                        <div class="usage-head">🎯 핵심 주제: 통증성 당뇨병성 신경병증에서 저용량 프레가발린+티옥트산 병용 — 표준용량 프레가발린 대비 진통 비열등, 어지럼·구갈은 감소</div><ul><li>디테일링: 프레가발린 75mg 1일 2회로 통증이 50% 이상 줄지 않아 증량을 고려하는 당뇨병 환자에 대해, 내분비내과·신경과에서 &#x27;150mg 1일 2회로 증량&#x27;과 &#x27;저용량+티옥트산 병용&#x27;의 이중눈가림 비교 결과를 설명</li><li>균형 정보: 30%·50% 반응률, SF-MPQ, SF-36은 비열등성이 입증되지 않았고 PAIN-CARE 시험에서는 병용의 추가 진통 이득이 없었다. 어지럼 감소는 프레가발린 용량 차이 때문일 수 있다는 점도 함께 전달</li><li>주의: 고정용량 복합제(프레가발린 80mg) 연구이므로 구강붕해정의 제형 우월성이나 자사 제품의 이상반응 감소로 표현하지 않는다</li></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ━━━ 논문 #2 (골대사·신경) ━━━ -->
+            <div class="paper">
+                <div class="paper-header">
+                    <div class="paper-title">Association between postoperative anti-osteoporosis therapy and structural healing and shoulder function after arthroscopic rotator cuff repair in elderly patients with osteoporotic rotator cuff tears: A retrospective cohort study</div>
+                    <div class="paper-meta">
+                        <div class="paper-meta-item"><span class="importance-badge importance-mid">★★☆</span></div>
+                        <div class="paper-meta-item"><span class="evidence-tag evidence-ref">참고근거</span></div>
+                        <div class="paper-meta-item"><strong>Journal:</strong> Medicine (Baltimore)</div>
+                        <div class="paper-meta-item"><strong>Published:</strong> 2026-12-04</div>
+                        <button class="bd-request-btn" data-title="Association between postoperative anti-osteoporosis therapy and structural healing and shoulder function after arthroscopic rotator cuff repair in elderly patients with osteoporotic rotator cuff tears: A retrospective cohort study" data-session="골대사·신경" data-num="2" onclick="openBDModal(this)" title="이 논문으로 BD 제작 요청">📌 BD 신청</button>
+                    </div>
+                    <div><a href="https://pubmed.ncbi.nlm.nih.gov/43150513/" class="paper-url" target="_blank">PubMed Link</a></div>
+                </div>
+                <div class="paper-content">
+                    <div class="content-section ">
+                        <div class="content-section-title">연구 디자인</div>
+                        <div class="content-section-text">후향적 코호트 연구(120명)</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">배경</div>
+                        <div class="content-section-text">회전근개 파열 봉합술 뒤 재파열은 고령 환자에서 흔한 문제이며, 골다공증이 있으면 봉합나사 고정력과 힘줄-뼈 치유가 약해질 수 있다. 수술 후 골다공증 약물치료가 구조적 치유에 도움이 되는지는 소규모·단일 약제 연구가 대부분이어서 불확실했다. 이에 칼슘·비타민D3+알파칼시돌+알렌드로네이트 병용요법과 재파열·기능의 연관성을 살폈다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">대상/방법</div>
+                        <div class="content-section-text">중국 허베이종합병원 단일기관 후향적 코호트(2020.1~2023.12 수술). 60세 이상, 요추 T-score −2.5 이하, 관절경 봉합술 후 12개월 이상 추적된 120명을 실제 투약 기록에 따라 치료군 58명 vs 대조군 62명(골다공증 약물 미투여)으로 구분. 치료군은 탄산칼슘(원소칼슘 600mg)+비타민D3 125IU 1일 1회, 알파칼시돌 0.5μg 1일 1회, 알렌드로네이트 70mg 주 1회를 12주 계획으로 투여(8주 이상 복용자만 포함). 58명 중 41명은 12주 이후에도 알렌드로네이트를 계속 복용해 총 치료기간 중앙값은 12개월이었다. 1차 평가변수는 구조적 치유(MRI Sugaya I~III형 또는 초음파 기준), 2차는 VAS 통증, ASES 기능점수, 관절가동범위, 합병증. 영상은 눈가림된 영상의학과 전문의 2명이 판독했다.</div>
+                    </div>
+                    <div class="content-section cs-key">
+                        <div class="content-section-title">핵심 결과</div>
+                        <div class="content-section-text">구조적 치유율은 치료군 89.7%(52/58) vs 대조군 74.2%(46/62)(p=0.029), 재파열률은 10.3% vs 25.8%로 절대위험차 −15.5%(95% CI −28.7 to −1.5)였다.<br/>
+치유율과 재파열률은 한 번의 영상평가를 반대로 표현한 값이라 별개의 이득이 아니다.<br/>
+MRI 환자의 Sugaya 유형 분포는 군간 차이가 유의하지 않았다(p=0.210).<br/>
+파열 크기를 보정한 재파열 오즈비는 0.31(95% CI 0.11–0.91, p=0.033), 지방침윤까지 보정한 민감도 분석에서도 0.26(95% CI 0.082–0.84, p=0.024)이었으나, 재파열이 22건뿐이라 회귀분석은 모두 탐색적이다.<br/>
+통증 VAS 보정 평균차는 3개월 −0.58(95% CI −0.92 to −0.24), 6개월 −0.66(95% CI −0.99 to −0.33)으로 치료군이 낮았지만 임상적 최소차이 1.4점에는 못 미쳤다.<br/>
+ASES 점수 보정차는 12개월 6.5점(95% CI 3.2–9.8)으로 임상적 최소차이 6.4점을 근소하게 넘었다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">안전성</div>
+                        <div class="content-section-text">수술 관련 합병증은 치료군 6.9%(4명) vs 대조군 11.3%(7명)(p=0.532). 약물 관련 이상반응은 치료군 22.4%(13명)로 소화불량·상복부 불편 12.1%, 역류·속쓰림 5.2%, 변비 3.4%, 무증상 저칼슘혈증 1.7%였다. 위장관 증상으로 12.1%가 일시 중단했고 3.4%는 8~10주 뒤 알렌드로네이트를 영구 중단했다. 위장관 출혈, 턱뼈괴사, 비전형 대퇴골 골절, 증상성 저칼슘혈증은 없었다. 의무기록 기반 수집이라 실제보다 적게 잡혔을 수 있다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">결론 및 한계</div>
+                        <div class="content-section-text">저자 결론: 수술 후 골다공증 치료는 높은 구조적 치유율·낮은 재파열률과 연관됐으나, 비무작위 연구라 효능의 증거가 아닌 연관성이다. 한계: 단일기관 후향 설계, 처방 선택 편향(E-value 신뢰한계 1.4), 8주 미만 중단자 제외, 12주 이후 알렌드로네이트 지속 여부가 표준화되지 않음, 골밀도·골표지자 변화 미측정. 특히 세 약제를 함께 투여해 알파칼시돌 단독 기여도는 분리할 수 없다. 알파본D 관점: 골다공증을 동반한 고령 어깨수술 환자에서 &#x27;활성형 비타민D를 포함한 골다공증 치료를 놓치지 말자&#x27;는 정형외과 대화 소재이며, 알파칼시돌이 힘줄 치유를 돕는다고 표현해서는 안 된다.</div>
+                    </div>
+                    <div class="key-numbers">
+                        <h4>💡 핵심 수치</h4>
+                        <ul>
+                            <li>구조적 치유율 89.7% vs 74.2%(p=0.029)</li>
+                            <li>재파열 보정 오즈비 0.31(95% CI 0.11–0.91, p=0.033)</li>
+                            <li>12개월 ASES 보정차 6.5점(95% CI 3.2–9.8)</li>
+                        </ul>
+                    </div>
+                    <div class="usage-box">
+                        <h4>💡 활용 포인트 — 이 논문 어떻게 쓰나</h4>
+                        <div class="usage-head">🎯 핵심 주제: 골다공증 동반 고령 회전근개 봉합 환자 — 알파칼시돌을 포함한 골다공증 병용치료군에서 재파열이 적었다는 후향적 연관성</div><ul><li>디테일링: 어깨수술을 많이 하는 정형외과에서 &#x27;수술 전 골밀도 확인 → 골다공증이면 수술 후 치료 시작&#x27; 흐름을 제안하고, 칼슘·활성형 비타민D·비스포스포네이트 병용 구성의 실제 사례로 소개</li><li>균형 정보: 통증 개선 폭은 임상적 최소차이에 못 미쳤고 비무작위 연구라는 점, 소화기 이상반응이 있었다는 점을 함께 설명</li><li>주의: 알파칼시돌 단독 효과가 아니며 힘줄 치유는 허가 적응증이 아니다. 골다공증 치료 맥락에서만 사용</li></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ━━━ 논문 #3 (골대사·신경) ━━━ -->
+            <div class="paper">
+                <div class="paper-header">
+                    <div class="paper-title">A Prospective, Multicenter, Single-arm, Phase IV Study to Assess the Safety and Effectiveness of a Fixed-Dose Combination of Pregabalin Prolonged Release and Etoricoxib in Patients with Chronic Low Back Pain with a Neuropathic Component</div>
+                    <div class="paper-meta">
+                        <div class="paper-meta-item"><span class="importance-badge importance-mid">★★☆</span></div>
+                        <div class="paper-meta-item"><span class="evidence-tag evidence-direct">직접근거</span></div>
+                        <div class="paper-meta-item"><strong>Journal:</strong> Drugs - Real World Outcomes</div>
+                        <div class="paper-meta-item"><strong>Published:</strong> 2026-03-12</div>
+                        <button class="bd-request-btn" data-title="A Prospective, Multicenter, Single-arm, Phase IV Study to Assess the Safety and Effectiveness of a Fixed-Dose Combination of Pregabalin Prolonged Release and Etoricoxib in Patients with Chronic Low Back Pain with a Neuropathic Component" data-session="골대사·신경" data-num="3" onclick="openBDModal(this)" title="이 논문으로 BD 제작 요청">📌 BD 신청</button>
+                    </div>
+                    <div><a href="https://pubmed.ncbi.nlm.nih.gov/41813869/" class="paper-url" target="_blank">PubMed Link</a></div>
+                </div>
+                <div class="paper-content">
+                    <div class="content-section ">
+                        <div class="content-section-title">연구 디자인</div>
+                        <div class="content-section-text">다기관 단일군 4상</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">배경</div>
+                        <div class="content-section-text">만성 요통은 통각수용성 통증과 신경병증성 통증이 섞인 혼합통증이 많아, 소염진통제만으로는 신경병증성 요소를 조절하기 어렵다. 프레가발린과 COX-2 억제제를 함께 쓰면 두 기전을 동시에 겨냥하고 복약 부담도 줄일 수 있다. 인도에서 허가된 프레가발린 서방형 75mg+에토리콕시브 60mg 복합제의 시판 후 안전성과 효과를 실제 진료환경에서 확인하기 위한 규제 요구 연구다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">대상/방법</div>
+                        <div class="content-section-text">인도 9개 병원 전향적·공개·단일군 4상(2022.8~2023.1). 18~65세, 3개월 이상 지속된 만성 요통에 무릎 아래 방사통·하지직거상 양성·발목반사 저하·근력저하·L5/S1 감각저하 중 1개 이상이 있고 NRS 4점 이상인 환자 185명 등록(안전성·mITT 분석 181명). 복합제 1정을 저녁 식후 1일 1회, 8주 투여하고 구제약은 파라세타몰만 허용. 4주 이후 구제약을 2일 넘게 쓴 환자는 연구에서 중단시켰다. 1차 평가변수는 이상반응·중대한 이상반응 발생, 2차는 NRS·RDQ(기능장애)·VAS 변화와 구제약 사용. 대조군은 없다.</div>
+                    </div>
+                    <div class="content-section cs-key">
+                        <div class="content-section-title">핵심 결과</div>
+                        <div class="content-section-text">181명 분석에서 통증 NRS는 기저 6.9에서 4주 5.2(변화 −1.7, 95% CI −1.85 to −1.55), 8주 3.6(변화 −3.4, 95% CI −3.65 to −3.15)으로 감소했다(모두 p&lt;0.0001).<br/>
+기능장애 RDQ는 12.8에서 8주 5.5로 7.3점 감소(95% CI −7.80 to −6.80, p&lt;0.0001), 통증 VAS는 66.7mm에서 34.6mm로 32.1mm 감소(95% CI −34.33 to −29.87, p&lt;0.0001)했다.<br/>
+구제약이 필요한 환자는 기저 121명에서 4주 80명, 8주 34명으로 줄었다(8주 절대감소 48%, 95% CI 39–57, p&lt;0.0001).<br/>
+4주 이후 구제약을 2일 넘게 쓴 환자는 중단시키는 규정이 있어 8주 구제약 감소는 과대평가됐을 수 있다.<br/>
+모두 투여 전후 비교로, 군간 비교 결과가 아니다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">안전성</div>
+                        <div class="content-section-text">1차 평가변수인 안전성에서 치료 중 이상반응은 13명(7.18%)에 18건 발생했고 모두 경증 또는 중등증이었다. 어지럼 1.66%(3명), 기침·가려움·발진 각 1.10%(2명)가 흔했고, 말초부종과 얼굴부종이 각 0.55%(1명), 혈소판감소 1명이 보고됐다. 약물과 관련 가능성이 있다고 판단된 환자는 1.66%(3명)였다. 중대한 이상반응, 사망, 이상반응으로 인한 중단은 없었다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">결론 및 한계</div>
+                        <div class="content-section-text">저자 결론: 프레가발린 서방형+에토리콕시브 복합제는 신경병증성 요소가 있는 만성 요통에서 내약성이 좋고 통증·기능·구제약 사용이 개선됐다. 한계: 대조군 없는 단일군이라 자연경과·위약효과를 배제할 수 없고, 효과 평가를 위한 검정력이 없으며, 8주 추적, 인도 환자 한정, 의뢰사 소속 저자가 포함됐다. 프레논OD 관점: 인도에서 허가된 서방형 복합제의 8주 이상반응 자료다. 국내 속방형 프레가발린의 허가 용법(1일 2회 분할)과 다르고 구강붕해정은 해당 제품 허가사항을 따르므로, 용량·용법 제안에 쓰지 않는다.</div>
+                    </div>
+                    <div class="key-numbers">
+                        <h4>💡 핵심 수치</h4>
+                        <ul>
+                            <li>8주 NRS 변화 −3.4점(95% CI −3.65 to −3.15, 투여 전후 비교)</li>
+                            <li>치료 중 이상반응 7.18%(13/181명), 중대한 이상반응 0건</li>
+                            <li>구제약 필요 환자 121명 → 34명(8주)</li>
+                        </ul>
+                    </div>
+                    <div class="usage-box">
+                        <h4>💡 활용 포인트 — 이 논문 어떻게 쓰나</h4>
+                        <div class="usage-head">🎯 핵심 주제: 신경병증성 요소가 있는 만성 요통 — 프레가발린 서방형 75mg+에토리콕시브 60mg 복합제의 8주 이상반응과 통증 변화(단일군)</div><ul><li>학술 활용: 인도 서방형 복합제의 8주 이상반응 자료(이상반응 7.18%, 어지럼 1.66%)로만 소개한다. 국내 속방형 프레가발린의 허가 용법(1일 2회 분할)과 다르고 구강붕해정은 해당 제품 허가사항을 따르므로, 용량·용법 제안에 쓰지 않는다</li><li>균형 정보: 대조군이 없는 투여 전후 비교이므로 효과 크기를 병용요법의 순수 효과로 말하지 않는다. 좌골신경통에서 프레가발린이 위약과 차이가 없었던 연구도 있음을 염두에 둔다</li><li>주의: 서방형 복합제 연구이므로 구강붕해정과의 동등성이나 우월성 근거로 쓰지 않는다</li></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ━━━ 논문 #4 (골대사·신경) ━━━ -->
+            <div class="paper">
+                <div class="paper-header">
+                    <div class="paper-title">Combined vertebroplasty and pregabalin versus vertebroplasty alone for osteoporotic thoracolumbar fractures with referred pain: a retrospective cohort study</div>
+                    <div class="paper-meta">
+                        <div class="paper-meta-item"><span class="importance-badge importance-mid">★★☆</span></div>
+                        <div class="paper-meta-item"><span class="evidence-tag evidence-direct">직접근거</span></div>
+                        <div class="paper-meta-item"><strong>Journal:</strong> BMC Musculoskeletal Disorders</div>
+                        <div class="paper-meta-item"><strong>Published:</strong> 2026-03-04</div>
+                        <button class="bd-request-btn" data-title="Combined vertebroplasty and pregabalin versus vertebroplasty alone for osteoporotic thoracolumbar fractures with referred pain: a retrospective cohort study" data-session="골대사·신경" data-num="4" onclick="openBDModal(this)" title="이 논문으로 BD 제작 요청">📌 BD 신청</button>
+                    </div>
+                    <div><a href="https://pubmed.ncbi.nlm.nih.gov/41781948/" class="paper-url" target="_blank">PubMed Link</a></div>
+                </div>
+                <div class="paper-content">
+                    <div class="content-section ">
+                        <div class="content-section-title">연구 디자인</div>
+                        <div class="content-section-text">후향적 코호트 연구(108명)</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">배경</div>
+                        <div class="content-section-text">골다공증성 흉요추 압박골절 환자는 골절 부위뿐 아니라 허리 아래·엉덩이·다리 등 떨어진 부위의 연관통을 자주 호소한다. 경피적 척추성형술(PVP)은 국소 통증을 빠르게 줄이지만 연관통에는 한계가 있고, 그 배경으로 중추감작이 거론된다. 중추감작을 낮추는 프레가발린을 척추성형술에 더하면 수술 후 통증 조절이 나아지는지, 통증 민감도에 따라 효과가 다른지를 확인했다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">대상/방법</div>
+                        <div class="content-section-text">중국 단일기관 후향적 코호트(2022.1~2024.1 시술). 60세 이상, T-score −2.5 이하, 신경근·척수 압박 증상이 없는 단일 분절(T11~L2) 급성 골절 환자 108명(기존 신경학적 결손·신경근병증 제외): PVP+프레가발린군 55명(75mg 1일 2회, 3개월) vs PVP 단독군 53명. 두 군 모두 연어칼시토닌 비강분무, 칼슘·비타민D, 알파칼시돌 0.5μg 1일 1회를 기본 골다공증 치료로 투여. 평가변수는 VAS 통증(국소+원위 통증을 함께 평가), PSQ(통증 민감도), ODI(기능장애)이며 시술 후 1주·1·2·3개월에 측정했다.</div>
+                    </div>
+                    <div class="content-section cs-key">
+                        <div class="content-section-title">핵심 결과</div>
+                        <div class="content-section-text">국소와 원위 통증을 함께 평가한 VAS는 시술 1주 후 병용군 2.67 vs 단독군 3.40, 1개월 후 2.17 vs 3.05로 병용군이 낮았다(모두 p&lt;0.001).<br/>
+그러나 2개월 1.97 vs 2.08(p=0.409), 3개월 1.12 vs 1.14(p=0.663)로 차이가 사라졌다.<br/>
+통증 민감도 PSQ는 1주 6.91 vs 7.51(p=0.003), 1개월 4.51 vs 5.04, 2개월 3.51 vs 4.39(모두 p&lt;0.001)로 병용군이 낮았고 3개월에는 차이가 없었다(p=0.211).<br/>
+기능장애 ODI는 전 기간 차이가 없었다(3개월 14.73 vs 14.40, p=0.437).<br/>
+탐색적 하위군 분석에서, 기저 통증 민감도가 높은 환자는 1주 VAS 개선폭이 병용군 4.52점 vs 단독군 3.84점(p&lt;0.001)이었으나, 민감도가 낮은 환자에서는 3.92점 vs 3.67점(p=0.65)으로 차이가 없었다.<br/>
+신뢰구간은 제시되지 않았다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">안전성</div>
+                        <div class="content-section-text">시술 관련 합병증은 없었다. 프레가발린 병용군에서 88세 환자 1명이 어지럼과 무기력을 겪었고 약을 중단한 뒤 회복됐다. 그 밖의 이상반응은 관찰되지 않았다고 보고했다. 다만 외래·전화·의무기록을 조합한 후향적 수집이어서 경미한 이상반응이 누락됐을 수 있다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">결론 및 한계</div>
+                        <div class="content-section-text">저자 결론: 척추성형술에 프레가발린을 더하면 초기 시술 후 통증(국소+원위)이 더 줄고 이는 통증 민감도가 높은 환자에서 두드러졌지만(탐색적), 3개월에는 차이가 없다. 저자들은 초기 VAS 이득이 크지 않고 기능 개선으로 이어지지 않아 임상적 의미가 제한적일 수 있다고 했다. 한계: 단일기관·비무작위·후향 설계, 3개월 추적, 병용약·심리상태 등 교란요인 미보정, 저민감도 하위군이 15명으로 적음. 자사 품목 관점: 신경근·척수 압박과 신경근병증을 제외한 환자이므로 신경병증성 통증 연구가 아니며, 프레가발린의 이런 사용은 국내 허가 외다. 의료진 질의에 답하는 학술정보로만 쓰고 처방 권유에 쓰지 않는다. 알파칼시돌은 두 군 공통 투여라 효과를 비교한 연구가 아니다.</div>
+                    </div>
+                    <div class="key-numbers">
+                        <h4>💡 핵심 수치</h4>
+                        <ul>
+                            <li>시술 1개월 VAS 2.17 vs 3.05(p&lt;0.001) — 초기 1개월까지 병용군 우위</li>
+                            <li>3개월 VAS 1.12 vs 1.14(p=0.663) — 장기 차이 없음</li>
+                            <li>탐색적 하위군: 통증 민감도가 높은 군 1주 VAS 개선 4.52점 vs 3.84점(p&lt;0.001)</li>
+                        </ul>
+                    </div>
+                    <div class="usage-box">
+                        <h4>💡 활용 포인트 — 이 논문 어떻게 쓰나</h4>
+                        <div class="usage-head">🎯 핵심 주제: 골다공증성 척추골절 시술 후 통증(국소+원위) — 프레가발린 추가 시 초기 1개월 VAS 감소, 3개월에는 차이 없고 기능 개선도 없음</div><ul><li>의료진 질의 응답용 학술정보: 척추성형술 후 프레가발린 병용에 대한 질문을 받았을 때만 결과와 한계를 설명한다. 허가 외 사용이므로 처방 권유에 쓰지 않는다</li><li>골다공증 치료 지속: 척추골절 시술 뒤에도 골다공증 약물치료를 이어 가야 한다는 일반 메시지에 한정하고, 이 연구를 알파칼시돌 효과의 근거로 쓰지 않는다</li><li>주의: 신경근 압박·신경근병증이 제외된 환자의 통증이므로 신경병증성 통증이라 부르지 않는다. 고령자 어지럼·무기력 사례(1명, 중단 후 회복)도 함께 안내</li></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ━━━ 논문 #5 (골대사·신경) ━━━ -->
+            <div class="paper">
+                <div class="paper-header">
+                    <div class="paper-title">Effect of Multimodal Pre-emptive Analgesia with Pregabalin Versus Naproxen on Post-Thoracotomy Pain and Opioid Consumption: A Randomized Clinical Trial</div>
+                    <div class="paper-meta">
+                        <div class="paper-meta-item"><span class="importance-badge importance-mid">★★☆</span></div>
+                        <div class="paper-meta-item"><span class="evidence-tag evidence-direct">직접근거</span></div>
+                        <div class="paper-meta-item"><strong>Journal:</strong> Turkish Journal of Anaesthesiology and Reanimation</div>
+                        <div class="paper-meta-item"><strong>Published:</strong> 2026-08-28</div>
+                        <button class="bd-request-btn" data-title="Effect of Multimodal Pre-emptive Analgesia with Pregabalin Versus Naproxen on Post-Thoracotomy Pain and Opioid Consumption: A Randomized Clinical Trial" data-session="골대사·신경" data-num="5" onclick="openBDModal(this)" title="이 논문으로 BD 제작 요청">📌 BD 신청</button>
+                    </div>
+                    <div><a href="https://pubmed.ncbi.nlm.nih.gov/42664442/" class="paper-url" target="_blank">PubMed Link</a></div>
+                </div>
+                <div class="paper-content">
+                    <div class="content-section ">
+                        <div class="content-section-title">연구 디자인</div>
+                        <div class="content-section-text">무작위 평가자눈가림 활성대조 임상(군당 39명)</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">배경</div>
+                        <div class="content-section-text">개흉술은 수술 후 통증이 심해 심호흡과 기침을 제한하고 폐 합병증과 만성 통증으로 이어질 수 있다. 오피오이드 중심 진통은 구역·호흡억제 등 부작용이 있어 여러 기전을 함께 쓰는 선제적 다중진통이 권장된다. 중추감작을 줄이는 프레가발린과 말초 염증을 억제하는 나프록센을 개흉술에서 직접 비교한 근거가 부족해 두 약을 비교했다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">대상/방법</div>
+                        <div class="content-section-text">인도 3차병원 단일기관 전향적·무작위·활성대조·평가자눈가림 연구(CTRI/2022/07/043800). 18~70세, ASA I~II, 개흉술 예정 환자를 39명씩 배정: 프레가발린 2.5mg/kg vs 나프록센 7mg/kg(최대 500mg), 수술 2시간 전 1회 경구 투여. 전원 표준 전신마취와 흉부 경막외 진통을 받았다. 수술 후 2·6·12·24시간에 안정 시·심호흡 시·기침 시 NRS를 측정하고, NRS 3점 초과 시 구제 진통제를 투여했다. 구제약까지의 시간, 24시간 오피오이드 사용량, 수면방해, 이상반응을 함께 평가했으며 환자 눈가림은 하지 않았다.</div>
+                    </div>
+                    <div class="content-section cs-key">
+                        <div class="content-section-title">핵심 결과</div>
+                        <div class="content-section-text">안정 시 통증은 모든 시점에서 군간 차이가 없었다.<br/>
+구제 진통제가 필요한 환자는 프레가발린군 46.2% vs 나프록센군 69.2%(p=0.042)로 적었고, 첫 구제약까지의 시간은 7.6시간 vs 5.4시간(p=0.001)으로 길었으며, 24시간 오피오이드 사용량은 모르핀 환산 6.2mg vs 8.6mg(p=0.001)으로 적었다.<br/>
+심호흡 시 통증은 2시간 2.64 vs 3.08(p=0.033), 6시간 2.18 vs 2.62(p=0.019)로 낮았고, 기침 시 통증은 2시간 3.10 vs 3.74(p=0.004), 6시간 2.72 vs 3.26(p=0.010), 12시간 2.33 vs 2.71(p=0.040)로 낮았으나 24시간에는 차이가 없었다(p=0.265).<br/>
+신뢰구간은 제시되지 않았다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">안전성</div>
+                        <div class="content-section-text">2시간 진정점수(Ramsay)는 프레가발린군 2.38 vs 나프록센군 2.10(p=0.015)으로 높았고 6시간에는 차이가 없었다. 어지럼 23.1% vs 7.7%(p=0.059), 졸림 17.9% vs 5.1%(p=0.078), 관찰이 필요한 과진정 10.3% vs 2.6%(p=0.168), 혼돈 5.1% vs 0%(p=0.152)로 프레가발린군이 수치상 많았지만 통계적으로 유의하지 않았다. 표본이 작아 안전성 차이가 없다고 단정할 수 없다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">결론 및 한계</div>
+                        <div class="content-section-text">저자 결론: 선제적 프레가발린은 나프록센보다 기침·심호흡 시 통증과 오피오이드 사용을 줄였고, 다중진통의 한 요소로 추가 이득이 있을 수 있다. 한계: 단일기관·군당 39명의 작은 표본, 환자 눈가림 없음, 24시간 추적, 경막외 국소마취제 총량을 기록하지 않아 프레가발린의 독립적 효과를 분리하기 어려움, 만성 통증 미평가. 1차 평가변수를 따로 지정하지 않았고, 표본수 산출의 근거가 된 수술 후 1일차 통증에 해당하는 24시간 NRS는 안정(p=0.561)·심호흡(p=0.143)·기침(p=0.265) 모두 유의한 차이가 없었다. 프레논OD 관점: 저자들은 결과를 중추감작 억제로 추정했지만 중추감작을 측정하지 않아 기전을 입증한 자료는 아니다. 수술 후 급성통증은 국내 허가 적응증이 아니므로 판촉 메시지로 쓸 수 없다.</div>
+                    </div>
+                    <div class="key-numbers">
+                        <h4>💡 핵심 수치</h4>
+                        <ul>
+                            <li>구제 진통제 필요 환자 46.2% vs 69.2%(p=0.042)</li>
+                            <li>24시간 오피오이드 6.2mg vs 8.6mg(모르핀 환산, p=0.001)</li>
+                            <li>2시간 기침 시 통증 NRS 3.10 vs 3.74(p=0.004)</li>
+                        </ul>
+                    </div>
+                    <div class="usage-box">
+                        <h4>💡 활용 포인트 — 이 논문 어떻게 쓰나</h4>
+                        <div class="usage-head">🎯 핵심 주제: 개흉술 전 프레가발린 1회 vs 나프록센 — 안정 시 통증은 비슷, 기침·심호흡 시 통증과 오피오이드 사용은 감소</div><ul><li>학술 활용: 마취통증의학과·흉부외과 의료진이 개흉술 전 프레가발린을 질문할 때 결과를 소개한다. 중추감작 억제는 저자의 추정이며 이 연구에서 측정하지 않았다고 밝힌다</li><li>균형 정보: 투여 2시간 뒤 진정점수가 높았고 어지럼·졸림이 수치상 많았다는 점, 전원이 경막외 진통을 함께 받았다는 점을 반드시 병기</li><li>주의: 수술 전후 급성통증은 허가 외 사용이므로 처방 권유나 판촉물에 넣지 않고 의료진 질의에 대한 학술정보로만 제공</li></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ━━━ 논문 #6 (골대사·신경) ━━━ -->
+            <div class="paper">
+                <div class="paper-header">
+                    <div class="paper-title">Season of sampling and the relationship of serum 25-hydroxyvitamin D3 with mortality and fracture: A population-based cohort study</div>
+                    <div class="paper-meta">
+                        <div class="paper-meta-item"><span class="importance-badge importance-mid">★★☆</span></div>
+                        <div class="paper-meta-item"><span class="evidence-tag evidence-ref">참고근거</span></div>
+                        <div class="paper-meta-item"><strong>Journal:</strong> PLoS Medicine</div>
+                        <div class="paper-meta-item"><strong>Published:</strong> 2026-11-24</div>
+                        <button class="bd-request-btn" data-title="Season of sampling and the relationship of serum 25-hydroxyvitamin D3 with mortality and fracture: A population-based cohort study" data-session="골대사·신경" data-num="6" onclick="openBDModal(this)" title="이 논문으로 BD 제작 요청">📌 BD 신청</button>
+                    </div>
+                    <div><a href="https://pubmed.ncbi.nlm.nih.gov/43077409/" class="paper-url" target="_blank">PubMed Link</a></div>
+                </div>
+                <div class="paper-content">
+                    <div class="content-section ">
+                        <div class="content-section-title">연구 디자인</div>
+                        <div class="content-section-text">인구기반 전향적 코호트(12,301명)</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">배경</div>
+                        <div class="content-section-text">비타민D 보충은 널리 쓰이지만 무작위 임상에서는 골절·사망 감소 효과가 뚜렷하지 않았다. 진짜 결핍 환자를 가려내지 못한 것이 원인일 수 있다는 가설이 있다. 혈중 비타민D는 계절에 따라 크게 변하므로, 채혈 계절에 따라 낮은 수치의 임상적 의미가 달라지는지를 두 개의 스웨덴 인구 코호트에서 확인했다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">대상/방법</div>
+                        <div class="content-section-text">스웨덴 유방촬영코호트 여성 5,010명(평균 약 68세)과 베스트만란드 지역 남녀 7,291명을 합친 12,301명. 공복 채혈로 혈중 25-수산화비타민D3를 LC-MS/MS로 측정하고 전국 등록자료로 사망·골절을 추적(평균 11년). 수치를 6개 구간(40nmol/L 미만~80nmol/L 초과)으로, 채혈 시기를 4계절로 나누어 나이·성별·BMI·신기능·간기능·골절력·골작용 약물·칼슘 섭취·동반질환·흡연 등을 보정한 위험비(HR)를 산출했다.</div>
+                    </div>
+                    <div class="content-section cs-key">
+                        <div class="content-section-title">핵심 결과</div>
+                        <div class="content-section-text">추적 중 3,573명이 사망하고 3,134명이 골절(고관절골절 886명)을 겪었다.<br/>
+7~9월 채혈에서 40nmol/L 미만군은 80nmol/L 초과군 대비 모든 골절 HR 1.97(95% CI 1.35–2.89), 고관절골절 HR 2.82(95% CI 1.40–5.71), 사망 HR 2.86(95% CI 2.05–3.99)로 위험이 높았다.<br/>
+반면 1~3월 채혈에서는 모든 골절 HR 1.16(95% CI 0.89–1.50), 고관절골절 HR 1.47(95% CI 0.88–2.45)로 유의하지 않았고 사망 HR은 1.36(95% CI 1.05–1.77)이었다.<br/>
+골절 위험은 계절별로 유의하게 달랐다(이질성 p&lt;0.0001).<br/>
+40nmol/L 미만 비율은 여름 채혈에서 5%에 그쳤다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">안전성</div>
+                        <div class="content-section-text">약물을 투여한 중재연구가 아니어서 이상반응은 평가 대상이 아니다. 비타민D 보충제나 비스포스포네이트 복용 여성, eGFR 50mL/min 미만 여성, 혈청 칼슘 2.5mmol/L 초과자를 제외한 민감도 분석에서도 결과가 약해지지 않았다. 저자들은 서론에서 고용량 비타민D의 골절·암 사망 등 유해 가능성을 보고한 선행연구도 언급했다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">결론 및 한계</div>
+                        <div class="content-section-text">저자 결론: 낮은 비타민D 수치는 햇볕이 많은 계절에 측정됐을 때 임상적으로 의미가 클 수 있으며, 여름 측정으로 보충 대상을 고르는 연구가 필요하다. 한계: 관찰연구로 인과관계를 말할 수 없고 1회 측정, 백인 스웨덴인 한정, 역인과 가능성이 남는다. 알파본D 관점: &#x27;여름에도 낮은 환자는 만성 결핍이나 대사 이상을 의심&#x27;한다는 환자 선별 이야기로 연결할 수 있는 참고자료다. 혈중 비타민D와 골절의 관계를 본 연구이며 활성형 비타민D(알파칼시돌)의 골절 예방 효과를 보여 주지 않는다.</div>
+                    </div>
+                    <div class="key-numbers">
+                        <h4>💡 핵심 수치</h4>
+                        <ul>
+                            <li>여름 채혈 저비타민D군 골절 HR 1.97(95% CI 1.35–2.89)</li>
+                            <li>여름 채혈 저비타민D군 고관절골절 HR 2.82(95% CI 1.40–5.71)</li>
+                            <li>겨울 채혈 저비타민D군 골절 HR 1.16(95% CI 0.89–1.50, 비유의)</li>
+                        </ul>
+                    </div>
+                    <div class="usage-box">
+                        <h4>💡 활용 포인트 — 이 논문 어떻게 쓰나</h4>
+                        <div class="usage-head">🎯 핵심 주제: 비타민D 수치는 채혈 계절까지 봐야 한다 — 여름에도 낮은 사람에서 골절·사망 위험 연관이 뚜렷</div><ul><li>디테일링: 내과·정형외과에서 &#x27;비타민D 검사 결과를 받으면 채혈 시기를 함께 확인하자&#x27;는 실용 메시지로 골다공증 환자의 비타민D 상태 평가 대화를 시작</li><li>연결: 여름에도 낮은 환자라면 흡수·대사 문제와 신기능을 점검하자는 흐름으로 이어 가되, 활성형 비타민D 처방 여부는 허가 적응증과 칼슘 수치에 따라 판단하도록 안내</li><li>주의: 관찰연구이고 치료 효과 연구가 아니므로 알파칼시돌의 골절 예방 근거로 인용하지 않는다</li></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ━━━ 논문 #7 (골대사·신경) ━━━ -->
+            <div class="paper">
+                <div class="paper-header">
+                    <div class="paper-title">The effect of vitamin D supplementation on bone mineral density in postmenopausal women: evidence from randomized controlled trials</div>
+                    <div class="paper-meta">
+                        <div class="paper-meta-item"><span class="importance-badge importance-mid">★★☆</span></div>
+                        <div class="paper-meta-item"><span class="evidence-tag evidence-ref">참고근거</span></div>
+                        <div class="paper-meta-item"><strong>Journal:</strong> Open Life Sciences</div>
+                        <div class="paper-meta-item"><strong>Published:</strong> 2026-12-15</div>
+                        <button class="bd-request-btn" data-title="The effect of vitamin D supplementation on bone mineral density in postmenopausal women: evidence from randomized controlled trials" data-session="골대사·신경" data-num="7" onclick="openBDModal(this)" title="이 논문으로 BD 제작 요청">📌 BD 신청</button>
+                    </div>
+                    <div><a href="https://pubmed.ncbi.nlm.nih.gov/43189945/" class="paper-url" target="_blank">PubMed Link</a></div>
+                </div>
+                <div class="paper-content">
+                    <div class="content-section ">
+                        <div class="content-section-title">연구 디자인</div>
+                        <div class="content-section-text">메타분석(무작위 임상 7편)</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">배경</div>
+                        <div class="content-section-text">폐경 후 여성은 에스트로겐 감소로 골소실이 빨라지고 비타민D 결핍도 흔하다. 비타민D 보충은 골다공증 치료의 보조요법으로 널리 권장되지만, 골밀도 개선 여부는 연구마다 엇갈렸고 특히 칼슘 없이 비타민D만 준 연구에서 효과가 약했다. 용량·기간·칼슘 병용에 따른 차이를 정리하기 위해 폐경 후 여성 대상 무작위 임상을 종합했다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">대상/방법</div>
+                        <div class="content-section-text">PubMed·Embase·Web of Science·CNKI를 2024.9.25까지 검색(PRISMA 준수, PROSPERO 미등록). 폐경 후 여성에서 일반 비타민D(D3 또는 D2)를 단독 또는 칼슘과 함께 투여하고 위약·무처치와 비교한 무작위 임상 7편, 1,783명(비타민D군 869명, 대조군 914명)을 포함했다. 용량 800~6,500IU/일, 기간 2~36개월. 1차 분석은 DXA 골밀도 변화의 평균차(무작위효과 모형)이며 용량·칼슘 병용·기간·지역별 하위군, 메타회귀, 한 편씩 제외하는 민감도 분석을 시행했다. 활성형 비타민D(알파칼시돌·칼시트리올) 임상은 포함 대상이 아니다.</div>
+                    </div>
+                    <div class="content-section cs-key">
+                        <div class="content-section-title">핵심 결과</div>
+                        <div class="content-section-text">비타민D 보충군의 골밀도는 대조군보다 0.006g/cm² 높았다(95% CI 0.0001–0.012, p=0.046).<br/>
+이질성은 컸다(I² 75.8%).<br/>
+칼슘 병용 4편에서는 평균차 0.0040(95% CI 0.0012–0.0068, p=0.005, I² 0%)으로 유의했지만 칼슘 미병용 3편은 0.0237(95% CI −0.0029 to 0.0505, p=0.081)로 유의하지 않았다.<br/>
+24개월을 넘긴 2편에서는 0.0052(95% CI 0.0016–0.0087, p=0.004)로 유의했으나 12~24개월 연구는 유의하지 않았다(p=0.203).<br/>
+다만 하위군 간 차이는 칼슘 병용(p=0.071)과 기간(p=0.183) 모두 유의하지 않았다.<br/>
+운동을 함께 시행한 소규모 연구 1편을 제외하면 이질성이 0%로 줄고 평균차는 0.0040(95% CI 0.0014–0.0067, p=0.003)이었다.<br/>
+반면 Pop(p=0.059), Karkkainen(p=0.085), Nieves(p=0.054), Salovaara(p=0.064) 연구는 어느 하나만 빼도 전체 결과의 통계적 유의성이 사라져, 결론이 견고하지 않다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">안전성</div>
+                        <div class="content-section-text">이 메타분석은 이상반응을 결과변수로 통합하지 않아 군별 발생률이 없다. 저자들은 고찰에서 70세 이상 여성 2,256명에게 연 1회 50만 IU를 투여한 선행 임상의 낙상(p=0.03)·골절(p=0.047) 증가를 인용하며, 고용량 간헐 투여보다 적정 용량의 매일 투여를 권했다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">결론 및 한계</div>
+                        <div class="content-section-text">저자 결론: 비타민D 보충은 폐경 후 여성의 골밀도를 작지만 유의하게 높이며, 단독 치료가 아니라 칼슘과 함께 골다공증 종합치료의 한 요소로 써야 한다. 한계: 7편으로 적고 사전 등록이 없으며, 효과 크기가 DXA 측정오차(약 0.01~0.02g/cm²)보다 작아 임상적 의미가 제한적이다. 칼슘 병용 하위군 값이 초록(0.0043)과 본문·표(0.0040)에서 달라 본문 값을 썼다. 알파본D 관점: 일반 비타민D 보충만으로는 골밀도 개선 폭이 작다는 배경 자료이며, 이를 활성형 비타민D의 우월성 근거로 해석해서는 안 된다.</div>
+                    </div>
+                    <div class="key-numbers">
+                        <h4>💡 핵심 수치</h4>
+                        <ul>
+                            <li>골밀도 평균차 0.006g/cm²(95% CI 0.0001–0.012, p=0.046)</li>
+                            <li>칼슘 병용 시 0.0040(95% CI 0.0012–0.0068, p=0.005)</li>
+                            <li>포함 연구 무작위 임상 7편·1,783명, 이질성 I² 75.8%</li>
+                        </ul>
+                    </div>
+                    <div class="usage-box">
+                        <h4>💡 활용 포인트 — 이 논문 어떻게 쓰나</h4>
+                        <div class="usage-head">🎯 핵심 주제: 폐경 후 여성의 일반 비타민D 보충 — 골밀도 개선은 유의하지만 폭이 작고, 칼슘 병용·장기 투여는 하위군에서 유의했으나 탐색적 결과</div><ul><li>디테일링: 산부인과·내과에서 &#x27;비타민D 보충만으로 골다공증 치료가 끝난 것은 아니다&#x27;라는 메시지로 골밀도 재평가와 약물치료 필요성 논의를 시작</li><li>연결: 칼슘과 비타민D를 기본으로 두고 골흡수억제제 등 치료제를 더하는 종합치료 틀에서 활성형 비타민D의 허가 적응증과 역할을 별도 근거로 설명</li><li>주의: 일반 비타민D 연구이므로 알파칼시돌 효능으로 옮겨 말하거나 일반 비타민D보다 우월하다는 비교 근거로 쓰지 않는다</li></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ━━━ 논문 #8 (골대사·신경) ━━━ -->
+            <div class="paper">
+                <div class="paper-header">
+                    <div class="paper-title">Reconciling Mechanistic Heterogeneity with Guideline Divergence in Neuropathic Pain Management: An Explanatory Narrative Review</div>
+                    <div class="paper-meta">
+                        <div class="paper-meta-item"><span class="importance-badge importance-low">★☆☆</span></div>
+                        <div class="paper-meta-item"><span class="evidence-tag evidence-ref">참고근거</span></div>
+                        <div class="paper-meta-item"><strong>Journal:</strong> Journal of Pain Research</div>
+                        <div class="paper-meta-item"><strong>Published:</strong> 2026-12-12</div>
+                        <button class="bd-request-btn" data-title="Reconciling Mechanistic Heterogeneity with Guideline Divergence in Neuropathic Pain Management: An Explanatory Narrative Review" data-session="골대사·신경" data-num="8" onclick="openBDModal(this)" title="이 논문으로 BD 제작 요청">📌 BD 신청</button>
+                    </div>
+                    <div><a href="https://pubmed.ncbi.nlm.nih.gov/43202013/" class="paper-url" target="_blank">PubMed Link</a></div>
+                </div>
+                <div class="paper-content">
+                    <div class="content-section ">
+                        <div class="content-section-title">연구 디자인</div>
+                        <div class="content-section-text">서술적 종설(국제 가이드라인 6종 비교)</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">배경</div>
+                        <div class="content-section-text">신경병증성 통증은 성인의 약 7~10%가 겪지만 충분히 치료되지 않는다. 삼환계 항우울제(TCA), SNRI, 가바펜티노이드를 1차로 쓰는 데는 국제적으로 합의가 있지만 병용요법·국소제제·오피오이드에 대한 권고는 크게 다르다. 비슷한 근거에서 왜 다른 권고가 나오는지, 임상의는 어떻게 선택해야 하는지를 정리한 종설이다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">대상/방법</div>
+                        <div class="content-section-text">2016.1~2026.7 영어 문헌을 PubMed·Cochrane에서 검색하고 2026.7.28에 갱신한 서술적 종설(대만 치메이병원). NeuPSIG(2015·2025), NICE CG173, EAN-EFIC-NeuPSIG 진단 가이드라인, 프랑스신경학회(2020), 캐나다통증학회, 미국신경과학회(AAN 2022, 2025 재확인)의 6개 문서를 비교했다. 권고 차이를 기전·방법론·비과학적 요인(비용·접근성·정책)으로 분류하고, 동반질환에 따른 약제 선택표를 제안했다. 사전 등록, 비뚤림 위험 평가, 정량 통합은 하지 않았다.</div>
+                    </div>
+                    <div class="content-section cs-key">
+                        <div class="content-section-title">핵심 결과</div>
+                        <div class="content-section-text">2025년 NeuPSIG 갱신에서 통증 반응의 치료필요수(NNT)는 TCA 4.6(95% CI 3.2–7.7), SNRI 7.4(5.6–10.9), α2δ 리간드(가바펜틴·프레가발린 통합) 8.9(7.4–11.1)였고 근거 확실성은 모두 중등도였다.<br/>
+이상반응으로 인한 중단의 위해필요수(NNH)는 TCA 17.1, SNRI 13.9, α2δ 리간드 26.2였다.<br/>
+단 26.2는 가바펜틴과 프레가발린을 합친 값이다.<br/>
+2015년 분석에서는 프레가발린이 TCA·SNRI와 같은 약 12~14였고 약 26은 속방형 가바펜틴의 값이어서, 프레가발린의 중단 위험이 낮다고 볼 수 없다.<br/>
+약물치료를 다룬 5개 문서는 모두 가바펜티노이드를 1차 옵션으로 인정한다고 정리했으나, 프랑스 권고는 프레가발린을 2차로 둔다.<br/>
+좌골신경통 209명의 위약대조 임상에서는 프레가발린이 8주 다리 통증을 줄이지 못했고(보정차 0.5, 95% CI −0.2 to 1.2) 이상반응은 더 많았다.<br/>
+NICE 요통·좌골신경통 지침은 좌골신경통에 가바펜티노이드를 쓰지 않도록 권한다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">안전성</div>
+                        <div class="content-section-text">가바펜티노이드의 주의점으로 어지럼, 졸림, 체중증가, 오남용 가능성, 신장애 시 감량을 제시했다. 영국은 2019년 4월 프레가발린·가바펜틴을 통제약물(Class C)로 지정했다. 노쇠한 고령자에는 저용량으로 시작해 천천히 증량하고, 오남용 병력이 있으면 다른 약제를 우선하며, 오피오이드와의 무분별한 병용을 피하도록 권했다. 종설이라 자체적으로 수집한 이상반응 자료는 없다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">결론 및 한계</div>
+                        <div class="content-section-text">저자 결론: 가이드라인 차이는 오류가 아니라 대상·방법·의료환경의 차이를 반영하므로, 통증 위치와 표현형, 동반질환에 맞춰 약제를 고르고 부분반응자에는 기전이 다른 약의 병용을 고려한다. 한계: 서술적 종설로 선택 편향이 가능하고 제안한 선택표는 검증되지 않았으며, 병용요법의 직접 근거는 통증성 당뇨병성 신경병증에 한정된다. 본문 안에서도 프랑스 권고의 프레가발린 위치 서술이 합의 문장과 어긋난다. 프레논OD 관점: 고령·심장전도장애 등 TCA가 부담스러운 환자에서 프레가발린의 자리를 설명하고, 좌골신경통·항암 유발 신경병증처럼 근거가 약한 영역을 구분하는 데 유용하다.</div>
+                    </div>
+                    <div class="key-numbers">
+                        <h4>💡 핵심 수치</h4>
+                        <ul>
+                            <li>NNT: TCA 4.6 / SNRI 7.4 / α2δ 리간드 8.9(NeuPSIG 2025)</li>
+                            <li>이상반응 중단 NNH: 2025년 α2δ 리간드 26.2(두 약 통합값), 2015년 프레가발린 약 12~14</li>
+                            <li>좌골신경통 위약대조 임상(209명)에서 프레가발린 효과 없음(보정차 0.5, 95% CI −0.2 to 1.2)</li>
+                        </ul>
+                    </div>
+                    <div class="usage-box">
+                        <h4>💡 활용 포인트 — 이 논문 어떻게 쓰나</h4>
+                        <div class="usage-head">🎯 핵심 주제: 신경병증성 통증 국제 가이드라인 6종 비교 — 가바펜티노이드는 대부분 1차 옵션, 동반질환에 따라 약제 선택</div><ul><li>디테일링: 고령자나 심장전도장애로 TCA를 쓰기 어려운 신경병증성 통증 환자에서 가이드라인 기반 대안으로 프레가발린을 설명하고, 저용량 시작·느린 증량을 함께 안내</li><li>학술 활용: 약제군별 NNT와 NNH를 KOL 세미나 배경자료로 쓰되, NNH 26.2는 가바펜틴과의 통합값이고 2015년 프레가발린 값은 약 12~14로 TCA·SNRI와 비슷했다고 밝힌다. 프레가발린의 중단 위험이 낮다는 장점으로 말하지 않는다</li><li>균형 정보: 좌골신경통에서는 효과가 없고 이상반응이 더 많았으며 NICE가 가바펜티노이드를 권하지 않는다. 항암 유발 신경병증·뇌졸중 후 중추통증도 근거가 약하거나 부정적이며, 신장애 감량과 오남용 주의를 함께 병기</li></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="legend">
+      <h4>근거 분류 기준</h4>
+      <table>
+        <tr><td><span class="tag-direct">직접근거</span></td><td>자사 제품과 동일 성분(alfacalcidol, pregabalin) 사용 연구</td></tr>
+        <tr><td>참고근거</td><td>동일 계열이나 다른 제품 사용 연구. 직접 적용 시 주의 필요</td></tr>
+      </table>
+    </div>
+
+    <div class="legend" style="margin-top: 12px;">
+      <h4>중요도 기준</h4>
+      <table>
+        <tr><td><span class="stars-high">★★★</span></td><td>즉시 활용 — RCT, 메타분석, Phase 3-4. PM팀 디테일링 반영 가능</td></tr>
+        <tr><td><span class="stars-mid">★★☆</span></td><td>참고 활용 — 전임상, 소규모 임상. KOL 심포지엄·학술강연 소재</td></tr>
+        <tr><td><span class="stars-low">★☆☆</span></td><td>모니터링 — 동향 파악. 후속 연구 결과 확인 필요</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+(function(){
+  var h=decodeURIComponent(location.hash.slice(1)); if(!h) return;
+  var papers=document.querySelectorAll('.paper'),found=null;
+  for(var i=0;i<papers.length;i++){var t=papers[i].querySelector('.paper-title');var txt=t?t.textContent.trim().toLowerCase():'';if(txt.indexOf(h.toLowerCase())!==-1){found=papers[i];break;}}
+  if(!found) return;
+  for(var j=0;j<papers.length;j++){if(papers[j]!==found)papers[j].style.display='none';}
+  found.style.outline='3px solid #1A5276';found.style.borderRadius='10px';found.scrollIntoView({behavior:'smooth',block:'start'});
+  var btn=document.createElement('button');btn.textContent='📋 모든 논문 보기';
+  btn.style.cssText='position:fixed;bottom:24px;right:24px;z-index:999;padding:10px 20px;background:#003366;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.3);';
+  btn.onclick=function(){for(var k=0;k<papers.length;k++)papers[k].style.display='';found.style.outline='';btn.remove();window.scrollTo(0,0);};
+  document.body.appendChild(btn);
+})();
+</script>
+
+<!-- BD_REQUEST_MODAL_v2 -->
+<style>
+  #bd-modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9998;align-items:center;justify-content:center}
+  #bd-modal{background:#fff;border-radius:8px;padding:24px;min-width:420px;max-width:520px;box-shadow:0 8px 24px rgba(0,0,0,.2);font-family:'Malgun Gothic',sans-serif}
+  #bd-modal h3{margin:0 0 16px;color:#003366;border-bottom:2px solid #1A5276;padding-bottom:8px}
+  #bd-modal .field{margin:12px 0}
+  #bd-modal label{display:block;font-size:13px;font-weight:600;color:#333;margin-bottom:4px}
+  #bd-modal input,#bd-modal textarea{width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:13px;box-sizing:border-box;font-family:inherit}
+  #bd-modal textarea{min-height:60px;resize:vertical}
+  #bd-modal .radio-row label{display:inline-block;font-weight:400;margin-right:16px;cursor:pointer}
+  #bd-modal .actions{margin-top:20px;text-align:right}
+  #bd-modal button{padding:8px 16px;border:none;border-radius:4px;cursor:pointer;font-size:13px;margin-left:8px}
+  #bd-modal .submit{background:#003366;color:#fff;font-weight:600}#bd-modal .cancel{background:#ddd;color:#333}
+  #bd-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#003366;color:#fff;padding:12px 24px;border-radius:6px;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.2);z-index:9999;opacity:0;transition:opacity .3s}
+  #bd-toast.show{opacity:1}#bd-toast.error{background:#c0392b}
+</style>
+<div id="bd-modal-overlay" onclick="if(event.target.id==='bd-modal-overlay') closeBDModal()">
+  <div id="bd-modal">
+    <h3>📌 BD 제작 요청</h3>
+    <div class="field"><label>논문</label><div id="bd-modal-title" style="font-size:13px;color:#555;line-height:1.4"></div></div>
+    <div class="field"><label>세션</label><div id="bd-modal-session" style="font-size:13px;color:#555"></div></div>
+    <div class="field"><label>BD 포맷</label><div class="radio-row">
+      <label><input type="radio" name="bd-format" value="CLB" checked> CLB (학술브리프)</label>
+      <label><input type="radio" name="bd-format" value="BT"> BT (바이오톡)</label></div></div>
+    <div class="field"><label>요청자 이메일 *</label><input type="email" id="bd-modal-requester" placeholder="example@hanall.co.kr" required></div>
+    <div class="field"><label>메모 (선택)</label><textarea id="bd-modal-memo" placeholder="특별 요청사항"></textarea></div>
+    <div class="actions"><button class="cancel" onclick="closeBDModal()">취소</button><button class="submit" onclick="submitBDRequest()">요청 제출</button></div>
+  </div>
+</div>
+<div id="bd-toast"></div>
+<script>
+const BD_WEBHOOK_URL='https://script.google.com/macros/s/AKfycbynF7P1576GbRlzdIjBaxrOvjTU4HDP8F9jY4flxduhSqYR15Hr4AmhImuaS0wPJoOC/exec';let bdCurrentBtn=null;
+function openBDModal(b){bdCurrentBtn=b;document.getElementById('bd-modal-title').textContent=b.dataset.title;document.getElementById('bd-modal-session').textContent=b.dataset.session;document.getElementById('bd-modal-requester').value=localStorage.getItem('bd-requester')||'';document.getElementById('bd-modal-memo').value='';document.querySelector('input[name=bd-format][value=CLB]').checked=true;document.getElementById('bd-modal-overlay').style.display='flex';}
+function closeBDModal(){document.getElementById('bd-modal-overlay').style.display='none';bdCurrentBtn=null;}
+function showToast(m,e){var t=document.getElementById('bd-toast');t.textContent=m;t.className=e?'show error':'show';setTimeout(function(){t.className='';},3500);}
+function submitBDRequest(){if(!bdCurrentBtn)return;var title=bdCurrentBtn.dataset.title,session=bdCurrentBtn.dataset.session,format=document.querySelector('input[name=bd-format]:checked').value,requester=document.getElementById('bd-modal-requester').value.trim(),memo=document.getElementById('bd-modal-memo').value.trim();if(!requester){showToast('요청자 이메일은 필수입니다',true);return;}localStorage.setItem('bd-requester',requester);var cb='bdcb_'+Date.now();window[cb]=function(data){delete window[cb];document.head.removeChild(s);if(data.status==='ok'){showToast('✅ BD 요청 접수: '+format+' / '+title.slice(0,40)+'…');bdCurrentBtn.disabled=true;bdCurrentBtn.textContent='✓ 요청됨';closeBDModal();}else if(data.status==='duplicate'){showToast('⚠️ 동일 요청이 이미 대기 중입니다',true);closeBDModal();}else{showToast('❌ 오류: '+(data.message||'알 수 없음'),true);}};var params=new URLSearchParams({action:'requestBDQueue',title:title,session:session,format:format,requester:requester,memo:memo,callback:cb});var s=document.createElement('script');s.src=BD_WEBHOOK_URL+'?'+params.toString();s.onerror=function(){delete window[cb];showToast('❌ 네트워크 오류 — 잠시 후 다시 시도',true);};document.head.appendChild(s);}
+</script>
+
+</body>
+</html>
