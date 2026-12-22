@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[문헌모니터링] 4주차 장내미생물 (2026.12.23)</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Malgun Gothic','Apple SD Gothic Neo',sans-serif; font-size: 15px; line-height: 1.7; color: #1a1a2e; background: #f0f2f5; }
+.container { max-width: 820px; margin: 0 auto; padding: 24px 16px; }
+.report-header { background: linear-gradient(135deg,#003366 0%,#1a5276 100%); color: #fff; border-radius: 14px; padding: 28px 32px; margin-bottom: 24px; }
+.report-header .badge { display: inline-block; background: #1A5276; color: #fff; font-size: 11px; font-weight: bold; padding: 3px 10px; border-radius: 20px; margin-bottom: 12px; }
+.report-header h1 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+.report-header .meta { font-size: 13px; color: rgba(255,255,255,0.75); display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; }
+.stat-row { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+.stat-pill { background: rgba(255,255,255,0.15); border-radius: 8px; padding: 8px 16px; font-size: 13px; }
+.stat-pill span { font-size: 20px; font-weight: 800; display: block; }
+.exec-box { background: #fff; border-left: 5px solid #003366; border-radius: 0 10px 10px 0; padding: 18px 22px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.exec-box h3 { font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: #003366; margin-bottom: 10px; }
+.exec-box p { font-size: 14px; line-height: 1.9; color: #333; }
+.paper { background: #fff; border-radius: 14px; margin-bottom: 28px; box-shadow: 0 3px 12px rgba(0,0,0,0.08); overflow: hidden; border: 1px solid #e8eaf0; }
+.paper-header { padding: 16px 22px 12px; display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid #f0f2f5; }
+.paper-num { background: #003366; color: #fff; font-size: 12px; font-weight: bold; padding: 3px 10px; border-radius: 20px; white-space: nowrap; margin-top: 2px; }
+.stars-high { color: #c0392b; font-size: 16px; font-weight: 900; }
+.stars-mid  { color: #e67e22; font-size: 16px; font-weight: 900; }
+.stars-low  { color: #95a5a6; font-size: 16px; font-weight: 900; }
+.tag-direct { background: #e8f4fd; color: #1a5276; border: 1px solid #aed6f1; font-size: 11px; font-weight: bold; padding: 3px 10px; border-radius: 20px; }
+.tag-ref    { background: #f0f0f0; color: #666; border: 1px solid #ccc; font-size: 11px; font-weight: bold; padding: 3px 10px; border-radius: 20px; }
+.tag-open   { background: #e8f8e8; color: #1e8449; border: 1px solid #a9dfbf; font-size: 11px; font-weight: bold; padding: 3px 10px; border-radius: 20px; }
+.tag-wall   { background: #fdf2f8; color: #7d3c98; border: 1px solid #d7bde2; font-size: 11px; font-weight: bold; padding: 3px 10px; border-radius: 20px; }
+.journal-meta { font-size: 12px; color: #888; margin-top: 2px; }
+.paper-body { padding: 20px 22px; }
+.paper-title { font-size: 15px; font-weight: 700; color: #1a1a2e; margin-bottom: 4px; line-height: 1.5; }
+.paper-title-ko { font-size: 13px; color: #555; margin-bottom: 6px; font-style: italic; }
+.paper-url { font-size: 12px; color: #1a5276; margin-bottom: 14px; display: block; word-break: break-all; }
+.design-badge { display: inline-block; background: #eaf2ff; color: #1a5276; font-size: 12px; font-weight: bold; padding: 3px 12px; border-radius: 6px; margin-bottom: 14px; }
+.summary-grid { background: #fafbfc; border-radius: 10px; padding: 16px; margin-bottom: 14px; border: 1px solid #e8eaf0; }
+.summary-grid h4 { font-size: 12px; letter-spacing: 1px; color: #888; text-transform: uppercase; margin-bottom: 10px; }
+.s-row { display: grid; grid-template-columns: 80px 1fr; gap: 6px 12px; margin-bottom: 8px; align-items: baseline; font-size: 13.5px; }
+.s-label { font-weight: 700; color: #003366; white-space: nowrap; }
+.s-val { color: #333; line-height: 1.8; }
+.s-val em { background: #fff3cd; padding: 0 4px; border-radius: 3px; font-style: normal; font-weight: bold; color: #664d03; }
+.key-nums { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.knum { background: #003366; color: #fff; border-radius: 10px; padding: 12px 16px; flex: 1; min-width: 140px; text-align: center; }
+.knum .val { font-size: 22px; font-weight: 900; color: #1A5276; display: block; }
+.knum .desc { font-size: 11px; color: rgba(255,255,255,0.8); margin-top: 2px; line-height: 1.4; }
+.knum .pval { font-size: 10px; color: #aed6f1; margin-top: 3px; }
+.viz-section { border: 2px solid #e8eaf0; border-radius: 10px; padding: 16px; margin-bottom: 14px; }
+.viz-section h4 { font-size: 13px; font-weight: 700; color: #003366; margin-bottom: 4px; }
+.viz-subtitle { font-size: 12px; color: #888; margin-bottom: 14px; }
+.chart-wrap { position: relative; height: 200px; }
+.paywall-notice { background: #fdf2f8; border: 1px solid #d7bde2; border-radius: 8px; padding: 14px 18px; font-size: 13px; color: #7d3c98; }
+.usage { background: linear-gradient(135deg,#fff8f0,#fff3e0); border-left: 4px solid #1A5276; border-radius: 0 10px 10px 0; padding: 14px 18px; font-size: 13.5px; line-height: 1.8; }
+.usage h4 { font-size: 12px; color: #1A5276; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+.usage ul { margin-left: 16px; }
+.usage li { margin-bottom: 4px; }
+.legend { background: #fff; border-radius: 10px; padding: 18px 22px; margin-top: 8px; border: 1px solid #e8eaf0; font-size: 13px; }
+.legend h4 { color: #003366; margin-bottom: 10px; font-size: 14px; }
+.legend-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.legend-row span { padding: 3px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+  </style>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<style>/*BR_EXTRA_CSS*/
+.papers{max-width:920px;margin:0 auto;padding:0 8px}
+.paper{border:1px solid #e3e7ee;border-radius:14px;margin:0 auto 26px;box-shadow:0 3px 12px rgba(0,0,0,.07);overflow:hidden;background:#fff}
+.paper-header{background:linear-gradient(135deg,#1A5276,#003366);color:#fff;padding:18px 22px}
+.paper-header .paper-title{color:#fff;font-size:16px;font-weight:800;line-height:1.5;margin:0 0 12px}
+.paper-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:#e3ecf6}
+.paper-meta-item{display:flex;align-items:center;gap:4px}
+.paper-meta-item strong{color:#fff;font-weight:600}
+.importance-badge{padding:3px 11px;border-radius:20px;font-weight:800;color:#1a1a2e}
+.importance-high{background:#FFD54F}.importance-mid{background:#90CAF9;color:#0d2b45}.importance-low{background:#cfd8dc;color:#37474f}
+.evidence-tag{padding:3px 11px;border-radius:20px;font-weight:700;color:#fff;background:#2E8B72}
+.evidence-ref{background:#8896a5}
+.bd-request-btn{background:#fff;color:#003366;border:none;padding:7px 16px;border-radius:7px;font-size:12.5px;font-weight:800;cursor:pointer;margin-left:auto;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.bd-request-btn:hover{background:#ffe9b3}.bd-request-btn:disabled{background:#b9c2cc;color:#fff;cursor:not-allowed}
+.paper-header a,.paper-url{color:#cfe0f5 !important;font-size:11px;word-break:break-all}
+.paper-content{padding:18px 22px}
+.content-section{border-left:4px solid #d3dce6;padding:6px 0 6px 16px;margin:0 0 12px}
+.content-section-title{font-size:13px;font-weight:800;color:#1A5276;margin-bottom:4px;letter-spacing:.2px}
+.content-section-text{font-size:13.5px;line-height:1.7;color:#2b2b38}
+.content-section-text strong{color:#003366}
+.content-section.cs-key{border-left-color:#003366;background:#f3f8fd;border-radius:8px;padding:11px 16px}
+.content-section.cs-key .content-section-title{color:#003366}
+.key-numbers{background:#fff8e6;border:1px solid #f1dea0;border-radius:10px;padding:13px 18px;margin:14px 0}
+.key-numbers h4{margin:0 0 8px;color:#8a6a00;font-size:13.5px}
+.key-numbers ul{margin:0;padding-left:20px}.key-numbers li{font-size:13px;line-height:1.55;margin:4px 0;color:#5a4600}
+.viz-section{background:#f5f9fd;border:1px solid #d9e6f2;border-radius:10px;padding:15px 18px;margin:14px 0}
+.viz-section h4{margin:0 0 10px;color:#003366;font-size:13.5px}
+.usage-box{background:#ecf7f3;border:1px solid #bfe2d7;border-left:5px solid #2E8B72;border-radius:10px;padding:14px 18px;margin:14px 0}
+.usage-box h4{margin:0 0 8px;color:#1d6b59;font-size:13.5px}
+.usage-head{font-weight:800;color:#135344;font-size:13.5px;line-height:1.55;margin-bottom:7px;padding-bottom:7px;border-bottom:1px dashed #bfe2d7}
+.usage-box ul{margin:0;padding-left:20px}.usage-box li{font-size:13px;line-height:1.6;margin:5px 0;color:#244b43}
+</style>
+
+</head>
+<body>
+<div class="container">
+  <!-- ━━━ 헤더 ━━━ -->
+  <div class="report-header">
+    <span class="badge">장내미생물 세션 | 2026년 4주차</span>
+    <h1>월간 문헌 모니터링 리포트</h1>
+    <div class="meta">
+      <div>보고일: 2026.12.23</div>
+      <div>세션: 바이오탑 (C. butyricum, S. boulardii)</div>
+      <div>담당PM: 임범성 팀장, 박지현 PM</div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-pill">
+        <span>6</span>
+        신규 논문
+      </div>
+      <div class="stat-pill">
+        <span>4</span>
+        ★★★ 우수
+      </div>
+      <div class="stat-pill">
+        <span>4</span>
+        직접근거
+      </div>
+      <div class="stat-pill">
+        <span>5</span>
+        오픈액세스
+      </div>
+    </div>
+  </div>
+
+  <!-- ━━━ Executive Summary ━━━ -->
+  <div class="exec-box">
+    <h3>Executive Summary</h3>
+    <p>
+      <strong>① 바이오탑 낙산균(CBTOA) 기전 최초 규명</strong> — 2025년 3월 IJMS에 C. butyricum TO-A가 장내 락테이트·아세테이트를 기질로 낙산을 효율 생성하는 분자 경로가 첫 규명되었다. 경쟁 제품 대비 균주 차별화 근거 즉시 활용 가능.<br><br>
+      <strong>② TIPS 후 간성뇌증 예방 RCT</strong> — C. butyricum 투여가 오현성 간성뇌증 발생률을 3분의 1 수준으로 저하(26.5%→8.2%, p=0.016). 간 전문의 대상 고품질 임상근거.<br><br>
+      <strong>③ S. boulardii 다중 임상근거</strong> — H. pylori 박멸 11% 향상(19 RCT), 항생제 연관 설사 50% 감소 등 소화기 전역에서 효능 입증.
+    </p>
+  </div>
+
+    <!-- ━━━ 논문 #1 (장내미생물) ━━━ -->
+        <div class="papers">
+
+            <!-- ━━━ 논문 #1 (장내미생물) ━━━ -->
+            <div class="paper">
+                <div class="paper-header">
+                    <div class="paper-title">Safety of Clostridium butyricum TO-A as a novel food pursuant to Regulation (EU) 2015/2283</div>
+                    <div class="paper-meta">
+                        <div class="paper-meta-item"><span class="importance-badge importance-mid">★★☆</span></div>
+                        <div class="paper-meta-item"><span class="evidence-tag evidence-direct">직접근거</span></div>
+                        <div class="paper-meta-item"><strong>Journal:</strong> EFSA Journal</div>
+                        <div class="paper-meta-item"><strong>Published:</strong> 2025-05-02</div>
+                        <button class="bd-request-btn" data-title="Safety of Clostridium butyricum TO-A as a novel food pursuant to Regulation (EU) 2015/2283" data-session="장내미생물" data-num="1" onclick="openBDModal(this)" title="이 논문으로 BD 제작 요청">📌 BD 신청</button>
+                    </div>
+                    <div><a href="https://pubmed.ncbi.nlm.nih.gov/40321162/" class="paper-url" target="_blank">PubMed Link</a></div>
+                </div>
+                <div class="paper-content">
+                    <div class="content-section ">
+                        <div class="content-section-title">연구 디자인</div>
+                        <div class="content-section-text">규제기관 안전성 평가(유전체·전임상 독성)</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">배경</div>
+                        <div class="content-section-text">C. butyricum은 일부 균주가 병원성 인자를 가질 수 있어 유럽식품안전청(EFSA)이 종 전체에는 안전성 적격추정(QPS) 지위를 주지 않는다. 따라서 균주마다 독소·내성 유전자와 독성을 따로 확인해야 한다. TO-A는 3균주 복합제(BIO-THREE)의 성분으로 일본·중국·대만에서 수십 년간 쓰였으나 EU에서는 식품보충제 원료(신규식품)로 허가받기 위한 별도 심사가 필요했다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">대상/방법</div>
+                        <div class="content-section-text">TOA Biopharma가 제출한 자료를 EFSA NDA 패널이 Regulation (EU) 2015/2283에 따라 평가한 과학적 의견서다. 대상 균주는 건강인 장에서 분리된 C. butyricum TO-A(FERM BP-10866)로, 시험물질은 포자와 영양세포의 혼합물이다. 평가 항목은 ①전장유전체 분석(내성·독소·병독성 유전자)과 항생제 감수성 ②제조공정·5개 배치 조성·25개월 안정성 ③유전독성(복귀돌연변이·시험관 내 소핵·생체 내 소핵/코멧) ④랫드 28일 및 90일 반복투여 경구독성이다. 90일 시험은 Sprague Dawley 랫드 군당 암수 각 10마리에 TO-A 3000 mg/kg/일을 투여하고 감자전분 대조군과 비교했다. 효능은 평가 대상이 아니며, 사람 자료는 모두 3균주 복합제 연구여서 TO-A 단독의 안전성 근거로 채택되지 않았다.</div>
+                    </div>
+                    <div class="content-section cs-key">
+                        <div class="content-section-title">핵심 결과</div>
+                        <div class="content-section-text">전장유전체 분석에서 80% 동일성·70% 커버리지 기준을 넘는 항생제 내성 유전자가 없었고, 보툴리눔 등 주요 Clostridium 독소 및 신경독소 유전자도 검출되지 않았다.<br/>
+시험물질의 약 85%(범위 74~89%)가 포자였다.<br/>
+랫드 90일 반복투여에서 3000 mg/kg/일, 즉 9×10^8 CFU/kg/일까지 유해 영향이 없어 이 용량이 무독성량(NOAEL)으로 정해졌다.<br/>
+여기에 불확실성계수 200을 적용한 사람 안전용량은 4.5×10^6 CFU/kg/일이다.<br/>
+연령별 안전 섭취량은 3~10세 미만 1.0×10^8, 10~14세 미만 2.0×10^8, 14~18세 미만 2.8×10^8, 성인 3.2×10^8 CFU/일로 결론지었다.<br/>
+규제기관 평가서로 군간 효능 비교나 HR·RR 같은 효과추정치는 제시되지 않았다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">안전성</div>
+                        <div class="content-section-text">28일·90일 랫드 시험에서 사망은 없었고, 90일 시험의 안과·요·육안병리·조직병리·장기무게 검사에서 이상 소견이 없었다. 28일 시험의 혈액 배양에서도 균이 검출되지 않았다. 배양 상등액은 시험관 내 복귀돌연변이와 장시간 소핵시험에서 양성 신호가 있었으나 후속 생체 내 소핵·코멧시험에서 음성이어서 패널은 유전독성 우려가 없다고 판단했다. 아미노글리코사이드(겐타마이신·카나마이신·스트렙토마이신) 내성은 종 고유의 내재성으로 수평 전달이 예상되지 않는다고 평가했다. 알레르기 위험은 알 수 없으나 낮을 것으로 예상했다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">결론 및 한계</div>
+                        <div class="content-section-text">패널은 C. butyricum TO-A가 제시된 섭취량에서 만 3세 이상 소아·청소년·성인에게 안전하다고 결론지었고, 만 3세 미만과 임신·수유부는 권고 대상에서 제외했다. 한계는 TO-A 단독 인체 연구가 없어 안전용량을 랫드 자료에서 외삽했다는 점, 식품보충제 기준의 평가라 의약품 용법·용량이나 효능의 근거가 아니라는 점이다. 바이오탑 관점: 성분균주와 같은 TO-A에 대해 독소·내성 유전자 부재를 규제기관이 균주 단위로 확인한 자료로, 균주 안전성 질문에 답하는 직접 근거다.</div>
+                    </div>
+                    <div class="key-numbers">
+                        <h4>💡 핵심 수치</h4>
+                        <ul>
+                            <li>무독성량 9×10^8 CFU/kg/일 (랫드 90일)</li>
+                            <li>성인 안전 섭취량 3.2×10^8 CFU/일 (임신·수유부 제외)</li>
+                            <li>포자 비율 약 85% (범위 74~89%)</li>
+                        </ul>
+                    </div>
+                    <div class="usage-box">
+                        <h4>💡 활용 포인트 — 이 논문 어떻게 쓰나</h4>
+                        <div class="usage-head">🎯 핵심 주제: C. butyricum TO-A 균주 — 독소·항생제 내성 유전자 부재를 EFSA가 균주 단위로 확인</div><ul><li>&#x27;클로스트리디움이면 위험하지 않나&#x27;라는 질문에 TO-A는 전장유전체 분석에서 주요 독소·신경독소 유전자와 내성 유전자가 확인되지 않았다는 규제기관 평가로 답한다.</li><li>CBM588이 아닌 TO-A 자체를 평가한 문서이므로 성분균주의 직접 근거로 쓸 수 있다. 다만 효능 평가가 아니라는 점을 함께 밝힌다.</li><li>만 3세 미만과 임신·수유부는 제외됐고 섭취량은 식품보충제 기준이므로, 의약품 용법·용량은 국내 허가사항을 따르고 이 수치로 바꿔 말하지 않는다.</li><li>내성 유전자가 없다는 것이 모든 항생제에 감수성이라는 뜻은 아니다. 겐타마이신·카나마이신·스트렙토마이신에는 내성이며, 이는 종 고유의 내재성으로 평가됐다고 함께 설명한다.</li></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ━━━ 논문 #2 (장내미생물) ━━━ -->
+            <div class="paper">
+                <div class="paper-header">
+                    <div class="paper-title">Novel non-antibiotic triple therapy for Helicobacter pylori-positive functional dyspepsia patients resistant to conventional antibiotic treatments: an exploratory pilot study</div>
+                    <div class="paper-meta">
+                        <div class="paper-meta-item"><span class="importance-badge importance-mid">★★☆</span></div>
+                        <div class="paper-meta-item"><span class="evidence-tag evidence-direct">직접근거</span></div>
+                        <div class="paper-meta-item"><strong>Journal:</strong> Frontiers in Medicine</div>
+                        <div class="paper-meta-item"><strong>Published:</strong> 2026-02-11</div>
+                        <button class="bd-request-btn" data-title="Novel non-antibiotic triple therapy for Helicobacter pylori-positive functional dyspepsia patients resistant to conventional antibiotic treatments: an exploratory pilot study" data-session="장내미생물" data-num="2" onclick="openBDModal(this)" title="이 논문으로 BD 제작 요청">📌 BD 신청</button>
+                    </div>
+                    <div><a href="https://pubmed.ncbi.nlm.nih.gov/41756383/" class="paper-url" target="_blank">PubMed Link</a></div>
+                </div>
+                <div class="paper-content">
+                    <div class="content-section ">
+                        <div class="content-section-title">연구 디자인</div>
+                        <div class="content-section-text">후향 단일군 탐색 연구(2개 기관)</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">배경</div>
+                        <div class="content-section-text">H. pylori 제균은 항생제 내성이 늘면서 표준 비스무트 4제요법의 성공률이 떨어지고 반복 실패 환자가 늘고 있다. 여러 차례 실패한 환자에게 항생제를 다시 쓰면 다제내성과 이상반응 부담이 커지지만, 항생제를 전혀 쓰지 않는 구제요법의 근거는 드물다. 이에 C. butyricum TO-A가 든 3균주 제제(Bio-Three)를 포함한 비항생제 3제요법을 탐색했다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">대상/방법</div>
+                        <div class="content-section-text">중국 구이저우성 2개 병원 외래의 후향 단일군 연구(2022년 3월~2023년 2월). 만 18세 이상, Rome IV 기준 기능성 소화불량이며 H. pylori 양성이고 제균에 2회 이상 실패한 환자가 대상이다. 51명이 치료를 시작했고 추적 탈락 3명을 제외한 48명을 분석했다(대조군 없음). 중재는 14일간 위소과립 5 g, 베르베린 0.3 g, Bio-Three 400 mg(C. butyricum TO-A·E. faecalis T-110·B. mesentericus TO-A)을 각각 1일 3회 경구 투여했다. 1차 평가변수는 치료 후 최소 1개월의 요소호기검사 제균율, 2차는 증상 개선율·이상반응·복약순응도였다.</div>
+                    </div>
+                    <div class="content-section cs-key">
+                        <div class="content-section-title">핵심 결과</div>
+                        <div class="content-section-text">제균율은 72.9%(35/48)였다.<br/>
+이전 실패 2회 환자는 76.5%(26/34), 3회 환자는 64.3%(9/14)로 두 군 간 유의한 차이가 없었다(p=0.613).<br/>
+증상점수는 치료 전 2.75±1.02에서 치료 후 1.06±0.95로 낮아졌으나 이 전후 변화에 대한 p값과 신뢰구간은 제시되지 않았다.<br/>
+전체 증상 개선율은 77.08%로, 유효(50~79% 개선) 43.75%와 현저한 유효 33.33%를 합한 값이다.<br/>
+증상 개선 정도는 제균 성공 여부와 관련이 없었다(p=1.000).</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">안전성</div>
+                        <div class="content-section-text">이상반응은 48명 중 4명(8.3%)에서 구강건조 2건, 복부팽만 1건, 오심 1건이 발생했으며 모두 경증으로 별도 처치 없이 소실됐다. 복부팽만 환자 1명은 치료를 중단했고 제균에도 실패했다. 복약순응도는 91.67%였고 4명은 처방량의 80% 미만을 복용했다. 군간 비교가 없어 어떤 성분에 의한 이상반응인지는 구분할 수 없다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">결론 및 한계</div>
+                        <div class="content-section-text">저자들은 비항생제 3제요법이 반복 실패 환자의 대안이 될 가능성을 보인 예비 근거라고 결론지었다. 그러나 대조군 없는 후향 설계, 48명의 작은 규모, 추적 탈락자 제외 분석, 단일 지역이라는 한계가 크다. 특히 베르베린과 생약을 함께 써 프로바이오틱스의 기여를 분리할 수 없고, 저자들은 증상 개선을 주로 위소과립과 베르베린의 작용으로 해석했다. 바이오탑 관점: TO-A 균주가 포함된 병용요법의 사용 경험일 뿐 TO-A의 제균 효과를 보여 주는 자료가 아니며, S. boulardii가 없는 등 제제 구성도 다르다.</div>
+                    </div>
+                    <div class="key-numbers">
+                        <h4>💡 핵심 수치</h4>
+                        <ul>
+                            <li>제균율 72.9% (35/48)</li>
+                            <li>증상 개선율 77.08%</li>
+                            <li>이상반응 8.3% (4/48), 모두 경증</li>
+                        </ul>
+                    </div>
+                    <div class="usage-box">
+                        <h4>💡 활용 포인트 — 이 논문 어떻게 쓰나</h4>
+                        <div class="usage-head">🎯 핵심 주제: C. butyricum TO-A 함유 제제를 포함한 비항생제 병용요법 — 반복 제균 실패 환자의 탐색적 사용 경험</div><ul><li>반복 제균 실패 환자의 비항생제 병용에 대해 의료진의 질문이 있을 때 학술정보로만 답한다. 제균은 허가 외이므로 먼저 권하지 않으며, 대조군 없는 탐색 연구임을 함께 밝힌다.</li><li>베르베린·생약과 함께 쓴 결과이므로 72.9%를 TO-A나 바이오탑의 제균율로 말하지 않는다. 표준 제균요법을 대신한다는 표현도 쓰지 않는다.</li></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ━━━ 논문 #3 (장내미생물) ━━━ -->
+            <div class="paper">
+                <div class="paper-header">
+                    <div class="paper-title">Probiotic strain Bacillus subtilis TO-A modulates the formation of neutrophil extracellular traps</div>
+                    <div class="paper-meta">
+                        <div class="paper-meta-item"><span class="importance-badge importance-mid">★★☆</span></div>
+                        <div class="paper-meta-item"><span class="evidence-tag evidence-direct">직접근거</span></div>
+                        <div class="paper-meta-item"><strong>Journal:</strong> Gut Microbes Reports</div>
+                        <div class="paper-meta-item"><strong>Published:</strong> 2025-10-29</div>
+                        <button class="bd-request-btn" data-title="Probiotic strain Bacillus subtilis TO-A modulates the formation of neutrophil extracellular traps" data-session="장내미생물" data-num="3" onclick="openBDModal(this)" title="이 논문으로 BD 제작 요청">📌 BD 신청</button>
+                    </div>
+                    <div><a href="https://pubmed.ncbi.nlm.nih.gov/41909882/" class="paper-url" target="_blank">PubMed Link</a></div>
+                </div>
+                <div class="paper-content">
+                    <div class="content-section ">
+                        <div class="content-section-title">연구 디자인</div>
+                        <div class="content-section-text">전임상(in vitro 기전 연구)</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">배경</div>
+                        <div class="content-section-text">호중구 세포외덫(NET)은 병원체를 가두어 전신 확산을 막지만, 지나치면 염증성 장질환이나 NSAID 유발 소장염 같은 만성 장 염증을 악화시킨다. 따라서 상황에 맞게 조절하는 방법이 필요하지만 NET 형성에 영향을 준다고 보고된 프로바이오틱스는 L. rhamnosus GG뿐이었다. B. subtilis TO-A(당화균)는 C. butyricum TO-A 등과 함께 반세기 넘게 쓰였으나 NET와의 관계는 알려지지 않았다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">대상/방법</div>
+                        <div class="content-section-text">사람 전골수구 세포주 HL-60을 DMSO로 5일간 분화시킨 호중구 유사세포(nHL-60)에 B. subtilis TO-A 영양세포를 여러 비율로 1시간 공배양한 뒤 PMA로 4시간 NET 형성을 유도한 시험관 내 연구다. 주 지표는 상등액의 MPO-DNA 복합체(ELISA)이고 형광·주사전자현미경으로 확인했다. 유도제를 칼슘 이온운반체(CI)로 바꾼 실험, 배지 교체 실험, NET 분해 실험, 전사 억제제(flavopiridol) 실험과 마이크로어레이 전사체 분석을 추가했다. 통계는 Mann-Whitney U 검정과 Dunn 검정(Bonferroni 보정)을 사용했다.</div>
+                    </div>
+                    <div class="content-section cs-key">
+                        <div class="content-section-title">핵심 결과</div>
+                        <div class="content-section-text">균:세포 0.1:1의 낮은 비율에서는 NET 양이 늘고, 10:1의 높은 비율에서는 줄어 양방향 조절이 관찰됐다(각각 p&lt;0.05).<br/>
+CI로 유도했을 때는 높은 비율에서 억제 경향만 보였고 통계적으로 유의하지 않았다(p=0.057).<br/>
+배지를 새것으로 바꿔도 억제 효과가 유지됐고 이미 형성된 NET의 양은 변하지 않아, 영양분 고갈이나 NET 분해가 아니라 형성 과정에 작용하는 것으로 해석됐다.<br/>
+전사체 분석에서 낮은 비율은 43개 유전자 증가·24개 감소, 높은 비율은 255개 증가·1027개 감소를 보였다.<br/>
+전사를 억제해도 조절 효과가 유지되어 새로운 유전자 발현과는 무관했다.<br/>
+효과크기의 신뢰구간은 제시되지 않았다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">안전성</div>
+                        <div class="content-section-text">세포주를 이용한 시험관 내 연구로 이상반응이나 인체 안전성은 평가하지 않았다. NET 유도제 없이 균만 공배양했을 때는 상등액에서 NET가 검출되지 않았다고 기술했으나 자료는 제시하지 않았다. 균의 비율에 따라 작용 방향이 반대로 나타났으므로 실제 장내에서 어느 방향으로 작용할지는 알 수 없다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">결론 및 한계</div>
+                        <div class="content-section-text">저자들은 단일 균주가 NET 형성을 양방향으로 조절한다는 첫 보고이며 NET 관련 질환에 활용할 가능성이 있다고 결론지었다. 다만 세포주 공배양 실험이고 일부 보조 실험은 반복 수가 매우 적으며, 저자들이 제조사(TOA Biopharma) 연구부 소속이라는 점을 감안해야 한다. 생체 내 검증과 병용 균주의 영향도 확인되지 않았다. 바이오탑 관점: 당화균 TO-A 균주의 면역 조절 기전에 관한 가설 자료이며 임상 효능으로 확대 해석할 수 없다.</div>
+                    </div>
+                    <div class="key-numbers">
+                        <h4>💡 핵심 수치</h4>
+                        <ul>
+                            <li>균:세포 0.1:1에서 NET 증가 (p&lt;0.05)</li>
+                            <li>균:세포 10:1에서 NET 감소 (p&lt;0.05)</li>
+                            <li>CI 유도 시 억제 경향 (p=0.057, 유의하지 않음)</li>
+                        </ul>
+                    </div>
+                    <div class="usage-box">
+                        <h4>💡 활용 포인트 — 이 논문 어떻게 쓰나</h4>
+                        <div class="usage-head">🎯 핵심 주제: 당화균 B. subtilis TO-A — 호중구 세포외덫(NET) 형성을 양방향으로 조절한 시험관 내 기전</div><ul><li>낙산균 외에 함께 든 당화균의 역할을 묻는 전문가에게 면역 조절 기전 연구가 시작된 단계라는 학술 소재로 소개한다.</li><li>세포주 실험이므로 염증성 장질환이나 감염에 대한 효과로 말하지 않고, 균 비율에 따라 방향이 반대였다는 점과 제조사 연구임을 함께 밝힌다.</li></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ━━━ 논문 #4 (장내미생물) ━━━ -->
+            <div class="paper">
+                <div class="paper-header">
+                    <div class="paper-title">Evaluation of Streptococcus faecalis, Clostridium butyricum, Bacillus mesentericus, Lactobacillus sporogenes, Saccharomyces Boulardi multistrain probiotic formulation in acute gastroenteritis: a real-world observational study (MAESTRO)</div>
+                    <div class="paper-meta">
+                        <div class="paper-meta-item"><span class="importance-badge importance-mid">★★☆</span></div>
+                        <div class="paper-meta-item"><span class="evidence-tag evidence-ref">참고근거</span></div>
+                        <div class="paper-meta-item"><strong>Journal:</strong> BMC Nutrition</div>
+                        <div class="paper-meta-item"><strong>Published:</strong> 2025-07-25</div>
+                        <button class="bd-request-btn" data-title="Evaluation of Streptococcus faecalis, Clostridium butyricum, Bacillus mesentericus, Lactobacillus sporogenes, Saccharomyces Boulardi multistrain probiotic formulation in acute gastroenteritis: a real-world observational study (MAESTRO)" data-session="장내미생물" data-num="4" onclick="openBDModal(this)" title="이 논문으로 BD 제작 요청">📌 BD 신청</button>
+                    </div>
+                    <div><a href="https://pubmed.ncbi.nlm.nih.gov/40713758/" class="paper-url" target="_blank">PubMed Link</a></div>
+                </div>
+                <div class="paper-content">
+                    <div class="content-section ">
+                        <div class="content-section-title">연구 디자인</div>
+                        <div class="content-section-text">후향 단일군 실사용 관찰연구</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">배경</div>
+                        <div class="content-section-text">급성 위장관염과 항생제 연관 설사는 외래에서 흔하며 탈수와 전해질 이상으로 이어질 수 있다. S. boulardii 등 단일 균주의 근거는 비교적 쌓여 있으나 낙산균·당화균·효모균을 함께 담은 복합제의 실제 진료 자료는 드물다. 이 연구는 인도 외래에서 5종 복합 프로바이오틱스의 사용 결과를 살폈다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">대상/방법</div>
+                        <div class="content-section-text">인도 239개 외래의 전자의무기록을 이용한 후향 단일군 관찰연구(CTRI/2024/01/061546, 2024년 2~4월 자료 추출). 7일간 복합 프로바이오틱스를 처방받은 만 18세 이상 683명(급성 위장관염 576명, 항생제 연관 설사 107명)을 분석했고 대조군은 없다. 제제는 S. faecalis 3천만, C. butyricum 200만, B. mesentericus 100만, L. sporogenes 5천만, S. boulardii 5천만 CFU로 균주명은 공개되지 않았으며, 일부 환자는 다른 프로바이오틱스를 사용했다. 1차 평가변수는 7일째 배변 횟수·변 굳기·임상 전반 개선(CGI-I), 2차는 경구수액(ORS) 필요도와 안전성이었다.</div>
+                    </div>
+                    <div class="content-section cs-key">
+                        <div class="content-section-title">핵심 결과</div>
+                        <div class="content-section-text">일일 배변 횟수는 급성 위장관염군에서 5.63±1.43회에서 1.65±0.65회로 68.94% 감소했고(p&lt;0.0001), 항생제 연관 설사군에서 5.17±1.07회에서 1.56±0.54회로 67.94% 감소했다(p&lt;0.0001).<br/>
+7일째 정상 변 굳기에 도달한 비율은 각각 95.31%와 99.07%였다.<br/>
+임상 전반 개선(CGI-I)은 급성 위장관염군에서 많이 개선 41.32%·매우 많이 개선 55.56%, 항생제 연관 설사군에서 각각 34.58%·65.42%였다.<br/>
+설사 소실률(하루 3회 미만)은 93.23%와 99.07%였다.<br/>
+ORS가 필요한 환자는 급성 위장관염군에서 69.27%에서 6.42%로, 항생제 연관 설사군에서 54.21%에서 0.00%로 줄었다.<br/>
+모두 치료 전후 비교이며 무치료 대조군과의 차이는 알 수 없다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">안전성</div>
+                        <div class="content-section-text">치료 관련 이상반응은 기록되지 않았다. 변비·복부팽만·가스·알레르기 반응을 환자에게 물었다고 기술했지만 후향 의무기록 자료라 누락 가능성이 있다. 추적이 7일에 그쳐 이후의 재발이나 지연 이상반응은 평가하지 않았다. 급성 위장관염군의 38.72%, 항생제 연관 설사군의 23.36%가 항생제를 병용했다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">결론 및 한계</div>
+                        <div class="content-section-text">저자들은 복합 프로바이오틱스가 7일 안에 배변 횟수와 변 굳기를 개선하고 내약성이 좋았다고 결론지었다. 그러나 급성 위장관염은 저절로 낫는 병이고 대조군이 없어 개선을 제제 효과로 돌릴 수 없으며, 저자들도 ORS 감소가 자연 경과와 맞는다고 인정했다. 초록과 본문·표의 성별 비율이 서로 다른 등 보고의 정확성에도 주의가 필요하다. 저자 3명이 Torrent Pharmaceuticals 소속이고 연구비도 같은 회사가 지원했다. 바이오탑 관점: 낙산균·당화균·S. boulardii를 함께 쓴다는 조합은 비슷하지만 균주가 공개되지 않았고 유산균이 더 들어 있어 사용 경험 참고용이다.</div>
+                    </div>
+                    <div class="key-numbers">
+                        <h4>💡 핵심 수치</h4>
+                        <ul>
+                            <li>급성 위장관염 배변 횟수 5.63 → 1.65회/일 (p&lt;0.0001)</li>
+                            <li>항생제 연관 설사 5.17 → 1.56회/일 (p&lt;0.0001)</li>
+                            <li>정상 변 굳기 도달 95.31% / 99.07%</li>
+                        </ul>
+                    </div>
+                    <div class="usage-box">
+                        <h4>💡 활용 포인트 — 이 논문 어떻게 쓰나</h4>
+                        <div class="usage-head">🎯 핵심 주제: 낙산균·당화균·S. boulardii 복합 프로바이오틱스 — 급성 설사 외래 환자 683명의 실사용 자료</div><ul><li>낙산균·당화균·효모균을 함께 쓰는 조합이 외래의 급성 설사와 항생제 연관 설사에서 실제로 쓰이고 있다는 처방 맥락 소재로 활용한다.</li><li>대조군이 없고 저절로 낫는 질환이므로 감소율을 약효로 말하지 않는다. 균주와 유산균 구성이 달라 바이오탑의 결과로 옮기지 않는다.</li></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ━━━ 논문 #5 (장내미생물) ━━━ -->
+            <div class="paper">
+                <div class="paper-header">
+                    <div class="paper-title">Effects of probiotics on postoperative inflammation, gut microbiota, and clinical outcomes in patients with colorectal cancer: a systematic review and meta-analysis</div>
+                    <div class="paper-meta">
+                        <div class="paper-meta-item"><span class="importance-badge importance-high">★★★</span></div>
+                        <div class="paper-meta-item"><span class="evidence-tag evidence-ref">참고근거</span></div>
+                        <div class="paper-meta-item"><strong>Journal:</strong> Frontiers in Oncology</div>
+                        <div class="paper-meta-item"><strong>Published:</strong> 2026-11-04</div>
+                        <button class="bd-request-btn" data-title="Effects of probiotics on postoperative inflammation, gut microbiota, and clinical outcomes in patients with colorectal cancer: a systematic review and meta-analysis" data-session="장내미생물" data-num="5" onclick="openBDModal(this)" title="이 논문으로 BD 제작 요청">📌 BD 신청</button>
+                    </div>
+                    <div><a href="https://pubmed.ncbi.nlm.nih.gov/43054070/" class="paper-url" target="_blank">PubMed Link</a></div>
+                </div>
+                <div class="paper-content">
+                    <div class="content-section ">
+                        <div class="content-section-title">연구 디자인</div>
+                        <div class="content-section-text">체계적 문헌고찰·메타분석(RCT 20편)</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">배경</div>
+                        <div class="content-section-text">대장 수술 환자는 수술 스트레스·장 정결·예방적 항생제로 장내미생물 균형과 장벽 기능이 흔들리고, 세균 전위와 감염 합병증, 장 기능 회복 지연을 겪기 쉽다. 프로바이오틱스가 수술 후 감염을 줄인다는 보고가 있으나 문합부 누출 등 일부 지표는 연구마다 결과가 달랐다. 이 연구는 임상 결과와 염증·장내세균·장벽 지표를 함께 통합했다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">대상/방법</div>
+                        <div class="content-section-text">PRISMA 지침을 따른 메타분석(PROSPERO CRD420261379777)으로 PubMed·Embase·Cochrane Library·Web of Science를 2026년 4월 26일까지 검색했다. 예정된 대장암 수술을 받는 성인에서 경구 프로바이오틱스 또는 신바이오틱스를 위약·표준관리·장 정결·프리바이오틱스와 비교한 RCT 20편, 2256명을 포함했다. 1차 평가변수는 염증 지표(IL-6·WBC·CRP)와 감염 합병증, 2차는 재원기간·설사·장 기능 회복·장벽 지표였다. 랜덤효과모형을 썼고 GRADE로 근거 확실성을 평가했다. 대부분 유산균·비피더스균 제제이며 C. butyricum MIYAIRI 588 시험 1편과 S. boulardii 포함 4균주 시험 1편이 들어 있다.</div>
+                    </div>
+                    <div class="content-section cs-key">
+                        <div class="content-section-title">핵심 결과</div>
+                        <div class="content-section-text">1차 평가변수인 염증 지표 중 IL-6(MD −7.52, 95% CI −14.18~−0.86, p=0.03)와 WBC(MD −1.18, 95% CI −1.90~−0.46, p=0.001)는 프로바이오틱스군에서 낮았다.<br/>
+다만 IL-6는 연구 간 이질성이 매우 크고(I² 90%) 민감도 분석에서 시험 1편이 결론을 크게 좌우했다.<br/>
+감염 합병증은 폐렴(OR 0.41, 95% CI 0.25~0.68, p=0.0005), 요로감염(OR 0.40, 95% CI 0.18~0.88, p=0.02), 수술부위감염(OR 0.54, 95% CI 0.39~0.74, p=0.0002)이 유의하게 적었다.<br/>
+균혈증(OR 0.37, 95% CI 0.16~0.86, p=0.02)도 적었지만 3편만 통합한 결과다.<br/>
+수술 후 설사(OR 0.38, 95% CI 0.25~0.57, p&lt;0.001)와 복부팽만(OR 0.53, 95% CI 0.33~0.83, p=0.006)이 줄었고 재원기간은 1.06일 짧았다(MD −1.06, 95% CI −1.69~−0.43, p=0.001).<br/>
+세균 전위도 감소했으나 연구 간 이질성이 컸다(OR 0.24, 95% CI 0.07~0.88, p=0.03, I² 75%).<br/>
+문합부 누출(OR 0.61, 95% CI 0.32~1.14, p=0.12)과 CRP(p=0.15)는 유의한 차이가 없었다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">안전성</div>
+                        <div class="content-section-text">포함된 RCT에서 중대한 이상반응은 보고되지 않았다. 다만 저자들은 보고가 없다는 것이 위험이 없다는 뜻은 아니며, 면역저하·영양불량·고령 환자에서는 생균이 손상된 장벽을 넘어 드물게 균혈증이나 진균혈증을 일으킬 수 있다고 경고했다. 투여 중 원인 불명의 발열이나 균혈증을 관찰하도록 권고했다. 이상반응 발생률의 통합 추정치는 제시되지 않았다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">결론 및 한계</div>
+                        <div class="content-section-text">저자들은 수술 전후 프로바이오틱스가 감염 합병증을 줄이고 회복을 앞당길 수 있으나 신중히 해석해야 한다고 결론지었다. 균주·용량·투여 시기가 제각각이고 비교군이 섞였으며 눈가림이 없어 비뚤림 위험이 높은 시험이 9편이어서 최적 균주나 용법은 정할 수 없다. 심한 면역저하가 없는 환자에서 고려할 수 있다는 제한적 권고에 그쳤다. 바이오탑 관점: 낙산균·S. boulardii 시험이 일부 포함됐지만 균주별 분석이 없으므로 &#x27;수술 전후 프로바이오틱스&#x27; 계열 근거로만 사용한다.</div>
+                    </div>
+                    <div class="key-numbers">
+                        <h4>💡 핵심 수치</h4>
+                        <ul>
+                            <li>수술부위감염 OR 0.54 (95% CI 0.39~0.74, p=0.0002)</li>
+                            <li>폐렴 OR 0.41 (95% CI 0.25~0.68, p=0.0005)</li>
+                            <li>수술 후 설사 OR 0.38 (95% CI 0.25~0.57, p&lt;0.001)</li>
+                        </ul>
+                    </div>
+                    <div class="viz-section">
+                        <h4>📊 시각화: 대장암 수술 후 합병증 — 교차비(OR, 대조군=1). 문합부 누출은 유의하지 않음(95% CI 0.32~1.14). 대부분 유산균·비피더스균 제제, 균주별 분석 없음</h4>
+                        <div class="chart-wrap" style="position:relative;height:260px"><canvas id="chart5"></canvas></div>
+                        <script>
+                          new Chart(document.getElementById("chart5"), {
+                            type: "bar",
+                            data: { labels: ["폐렴", "요로감염", "수술부위감염", "설사", "복부팽만", "문합부 누출(유의하지 않음)"], datasets: [
+                              { label: "프로바이오틱스 (OR)", data: [0.41, 0.4, 0.54, 0.38, 0.53, 0.61], backgroundColor: "#1A5276" },
+                              { label: "대조군 기준(OR=1)", data: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0], backgroundColor: "#95a5a6" }
+                            ] },
+                            options: { responsive:true, maintainAspectRatio:false,
+                              plugins:{ legend:{ position:"bottom", labels:{ font:{ size:11 } } } },
+                              scales:{ y:{ beginAtZero:true, ticks:{ font:{ size:11 } } } } }
+                          });
+                        </script>
+                    </div>
+                    <div class="usage-box">
+                        <h4>💡 활용 포인트 — 이 논문 어떻게 쓰나</h4>
+                        <div class="usage-head">🎯 핵심 주제: 대장 수술 전후 프로바이오틱스 — 감염 합병증·설사 감소와 회복 단축을 본 최신 RCT 메타분석</div><ul><li>외과에서 수술 전후 장 관리 이야기를 시작할 때 수술부위감염·폐렴·설사의 통합 결과를 계열 근거로 제시한다.</li><li>균주별 분석이 없고 대부분 유산균·비피더스균 시험이므로 바이오탑의 결과로 말하지 않는다. 문합부 누출은 차이가 없었다는 점도 함께 전한다.</li><li>면역저하 환자는 제외하거나 주의하고 투여 중 원인 불명의 발열을 관찰하라는 저자 권고를 같이 안내한다.</li></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ━━━ 논문 #6 (장내미생물) ━━━ -->
+            <div class="paper">
+                <div class="paper-header">
+                    <div class="paper-title">Saccharomyces boulardii CNCM I-745 and smectite treatment for pediatric acute gastroenteritis in China: a systematic review and meta-analysis</div>
+                    <div class="paper-meta">
+                        <div class="paper-meta-item"><span class="importance-badge importance-high">★★★</span></div>
+                        <div class="paper-meta-item"><span class="evidence-tag evidence-ref">참고근거</span></div>
+                        <div class="paper-meta-item"><strong>Journal:</strong> Frontiers in Pediatrics</div>
+                        <div class="paper-meta-item"><strong>Published:</strong> 2026-02-19</div>
+                        <button class="bd-request-btn" data-title="Saccharomyces boulardii CNCM I-745 and smectite treatment for pediatric acute gastroenteritis in China: a systematic review and meta-analysis" data-session="장내미생물" data-num="6" onclick="openBDModal(this)" title="이 논문으로 BD 제작 요청">📌 BD 신청</button>
+                    </div>
+                    <div><a href="https://pubmed.ncbi.nlm.nih.gov/41798274/" class="paper-url" target="_blank">PubMed Link</a></div>
+                </div>
+                <div class="paper-content">
+                    <div class="content-section ">
+                        <div class="content-section-title">연구 디자인</div>
+                        <div class="content-section-text">체계적 문헌고찰·메타분석(RCT 57편)</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">배경</div>
+                        <div class="content-section-text">소아 급성 위장관염은 5세 미만 소아의 주요 이환·사망 원인이며 수액요법이 기본이지만 설사 기간 자체를 줄이지는 못한다. 진료지침은 보조요법으로 특정 프로바이오틱스 또는 스멕타이트를 권하지만 두 가지를 함께 쓰는 전략은 다루지 않는다. 병용 임상은 대부분 중국어로 발표되어 국제적으로 알려지지 않았기에 이를 통합했다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">대상/방법</div>
+                        <div class="content-section-text">PRISMA 2020을 따른 메타분석(PROSPERO CRD42024567537)으로 PubMed·Google Scholar·CNKI·CBMdisc를 2025년 2월 20일까지 검색했다. 중국의 만 18세 이하 급성 설사 환자에서 S. boulardii CNCM I-745와 스멕타이트 병용을 스멕타이트 단독과 비교한 RCT 57편, 5767명을 포함했다. 투여 기간은 대부분 3~15일, 용량은 주로 연령에 따라 하루 250~500 mg이었다. 1차 평가변수는 완치율·설사 지속기간·총 유효율·이상반응, 2차는 배변 횟수·구토 기간·재원기간·TNF-α 등이었다. 위약 대조 시험은 없었고 2편만 단일맹검이었다.</div>
+                    </div>
+                    <div class="content-section cs-key">
+                        <div class="content-section-title">핵심 결과</div>
+                        <div class="content-section-text">병용군은 완치율이 높았고(54편, RR 1.45, 95% CI 1.38~1.53, p&lt;0.0001, I² 6%) 총 유효율도 높았다(53편, RR 1.21, 95% CI 1.18~1.24, p&lt;0.0001, I² 0%).<br/>
+설사 지속기간은 39편 통합에서 1.54일 짧았으나(SMD −1.54일, 95% CI −1.79~−1.29, p&lt;0.0001) 이질성이 매우 컸다(I² 92.2%).<br/>
+재원기간(SMD −1.68일, 95% CI −2.19~−1.16, p&lt;0.0001)과 구토 기간(SMD −1.75일, 95% CI −2.27~−1.23, p&lt;0.0001)도 줄었다.<br/>
+TNF-α는 감소했지만(SMD −2.42, 95% CI −3.23~−1.60, p&lt;0.0001) CD4/CD8 비는 차이가 없었다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">안전성</div>
+                        <div class="content-section-text">이상반응 위험은 병용군에서 낮았다(11편, RR 0.64, 95% CI 0.43~0.97, p=0.03). 두 군의 이상반응 종류에는 유의한 차이가 없었다. 57편 중 15편은 이상반응이 없었다고 명시했고 13편은 1건 이상 보고했다. 그러나 29편(50.9%)은 안전성 자료를 전혀 보고하지 않아 이상반응이 적다는 결론의 확실성은 제한된다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">결론 및 한계</div>
+                        <div class="content-section-text">저자들은 스멕타이트에 S. boulardii CNCM I-745를 더하면 완치율이 높아지고 설사·재원기간이 줄며 내약성이 좋다고 결론지었다. 하지만 모든 시험이 중국에서 이루어졌고 대부분 공개 설계이며, 57편 중 비뚤림 위험이 낮은 시험은 2편뿐이고 높은 시험이 12편이었다. 출판편향(p&lt;0.001)이 확인됐다. 병용과 S. boulardii 단독을 비교한 시험도 없었다. 연구는 CNCM I-745 제조사 Biocodex의 재정 지원을 받았고 저자 1명이 이 회사의 자문·강연자다. 바이오탑 관점: 같은 S. boulardii 종이지만 CNCM I-745 균주이므로 DBVPG 6763의 효능으로 옮길 수 없고, 흡착성 지사제와의 병용 근거를 묻는 질문의 참고 자료로 적합하다.</div>
+                    </div>
+                    <div class="key-numbers">
+                        <h4>💡 핵심 수치</h4>
+                        <ul>
+                            <li>완치율 RR 1.45 (95% CI 1.38~1.53, p&lt;0.0001)</li>
+                            <li>설사 지속기간 SMD −1.54일 (95% CI −1.79~−1.29)</li>
+                            <li>이상반응 RR 0.64 (95% CI 0.43~0.97, p=0.03)</li>
+                        </ul>
+                    </div>
+                    <div class="viz-section">
+                        <h4>📊 시각화: S. boulardii CNCM I-745+스멕타이트 vs 스멕타이트 단독 — 상대위험(RR, 대조군=1)</h4>
+                        <div class="chart-wrap" style="position:relative;height:260px"><canvas id="chart6"></canvas></div>
+                        <script>
+                          new Chart(document.getElementById("chart6"), {
+                            type: "bar",
+                            data: { labels: ["완치율", "총 유효율"], datasets: [
+                              { label: "병용 (RR)", data: [1.45, 1.21], backgroundColor: "#1A5276" },
+                              { label: "스멕타이트 단독 기준(RR=1)", data: [1.0, 1.0], backgroundColor: "#95a5a6" }
+                            ] },
+                            options: { responsive:true, maintainAspectRatio:false,
+                              plugins:{ legend:{ position:"bottom", labels:{ font:{ size:11 } } } },
+                              scales:{ y:{ beginAtZero:true, ticks:{ font:{ size:11 } } } } }
+                          });
+                        </script>
+                    </div>
+                    <div class="usage-box">
+                        <h4>💡 활용 포인트 — 이 논문 어떻게 쓰나</h4>
+                        <div class="usage-head">🎯 핵심 주제: S. boulardii + 스멕타이트 병용 — 소아 급성 설사에서 완치율 상승과 설사 기간 단축</div><ul><li>소아청소년과에서 스멕타이트를 이미 쓰는 환자에게 S. boulardii를 더하는 의미를 물을 때, RCT 57편을 모은 병용 근거로 소개한다.</li><li>CNCM I-745 균주 자료이므로 &#x27;같은 종의 다른 균주&#x27; 참고 자료라고 밝히고 바이오탑의 효능 수치로 인용하지 않는다.</li><li>전부 중국 시험이고 위약 대조가 없으며 절반가량이 안전성을 보고하지 않았다는 한계를 함께 전한다.</li></ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ━━━ 논문 #7 (장내미생물) ━━━ -->
+            <div class="paper">
+                <div class="paper-header">
+                    <div class="paper-title">Invasive Infection Associated With Probiotics in Adults: Does the Pathogen Originate From the Product or the Host Intestine?</div>
+                    <div class="paper-meta">
+                        <div class="paper-meta-item"><span class="importance-badge importance-low">★☆☆</span></div>
+                        <div class="paper-meta-item"><span class="evidence-tag evidence-ref">참고근거</span></div>
+                        <div class="paper-meta-item"><strong>Journal:</strong> Cureus</div>
+                        <div class="paper-meta-item"><strong>Published:</strong> 2026-10-24</div>
+                        <button class="bd-request-btn" data-title="Invasive Infection Associated With Probiotics in Adults: Does the Pathogen Originate From the Product or the Host Intestine?" data-session="장내미생물" data-num="7" onclick="openBDModal(this)" title="이 논문으로 BD 제작 요청">📌 BD 신청</button>
+                    </div>
+                    <div><a href="https://pubmed.ncbi.nlm.nih.gov/43080451/" class="paper-url" target="_blank">PubMed Link</a></div>
+                </div>
+                <div class="paper-content">
+                    <div class="content-section ">
+                        <div class="content-section-title">연구 디자인</div>
+                        <div class="content-section-text">서술적 종설(인과성 평가)</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">배경</div>
+                        <div class="content-section-text">프로바이오틱스는 병원과 외래에서 널리 쓰이지만 드물게 균혈증·진균혈증·심내막염이 보고된다. 그런데 같은 속의 균이 건강한 장에도 살고 일상 검사는 균주를 구분하지 못해, 혈액에서 나온 균이 투여 제품에서 온 것인지 환자 자신의 장에서 온 것인지 알기 어렵다. 이 종설은 발생 빈도보다 먼저 이 귀속 문제를 풀어야 한다고 보고 근거를 정리했다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">대상/방법</div>
+                        <div class="content-section-text">PubMed/MEDLINE·Scopus·Web of Science·SciELO를 2026년 8월까지(9월 추가 확인) 검색한 서술적 종설이다. 성인에서 혈액 등 무균 부위의 분리만 침습 감염으로 정의했고 신생아·소아 연구와 단순 집락은 제외했다. 38편을 인용해 Bradford Hill의 인과성 기준 9개를 집단 수준과 개별 사례 수준으로 나누어 정성 평가했다. 메타분석과 공식적인 비뚤림 위험 평가는 하지 않았고 사전 등록도 없었다.</div>
+                    </div>
+                    <div class="content-section cs-key">
+                        <div class="content-section-title">핵심 결과</div>
+                        <div class="content-section-text">S. boulardii를 투여받은 입원 성인 16,404명 중 S. cerevisiae 진균혈증은 18건(0.11%)이었고 비노출군에서는 없었다.<br/>
+이 코호트에서 중환자실 입실은 발생 위험을 높였다(OR 6.55, 95% CI 2.28~18.87).<br/>
+중심정맥관을 가진 중환자 56,047명 코호트에서는 투여군 23,015명 중 86건(0.37%)에서 제품에 든 균에 의한 카테터 관련 혈류감염이 생겼고 비투여군 33,032명에서는 없었다.<br/>
+이 코호트에서 분말 제형이 비분말 제형보다 감염이 많았다(0.76% vs 0.33%, OR 2.03, 95% CI 1.05~3.95).<br/>
+C. butyricum은 일본 혈액배양 양성 환자 6,576명 중 5명(0.08%)에서 제품 균주와 일치가 확인됐으나, 이 종설은 해당 균주명을 적지 않아 TO-A인지는 알 수 없다.<br/>
+균주 일치가 확인된 성인 사례는 전체 문헌에서 최소 11건이었다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">안전성</div>
+                        <div class="content-section-text">종설 전체가 안전성을 다룬다. 위험은 중심정맥관이 있고 장벽이 손상된 중환자에게 집중됐다. 다만 면역저하자만의 문제는 아니어서, 앞의 S. cerevisiae 진균혈증 18건은 모두 공식적인 면역저하가 없는 환자였고 위험요인은 중환자실 입실·장기 입원·카테터 사용이었다. 로마의 중환자실 유행에서는 투여받지 않은 환자 3명에게 진균혈증이 생겼고 그중 1명에서 보관 제품과 같은 균임이 확인되어, 제품을 개봉·조제하는 장소도 문제가 됨을 보여 주었다. 저자들은 조제 장소를 카테터 관리와 분리하는 것을 예방책으로 제시했으나 그 효과의 크기는 정량화되지 않았다.</div>
+                    </div>
+                    <div class="content-section ">
+                        <div class="content-section-title">결론 및 한계</div>
+                        <div class="content-section-text">저자들은 균주 수준으로 확인된 일부 사례에서 인과성이 입증됐지만 대부분은 귀속이 불확실하며, 공표된 빈도는 실제 값이 아니라 위험의 상한이라고 결론지었다. 프로바이오틱스를 중단하자는 뜻은 아니라고 명시했다. 서술적 종설이고 분모가 서로 다른 연구들을 나란히 놓은 것이어서 발생률을 서로 비교할 수 없다. 바이오탑 관점: S. boulardii와 C. butyricum이 모두 언급되는 최신 안전성 정리로, 중심정맥관이 있거나 장벽이 손상된 중환자에서 주의를 안내하는 근거다. 저자들의 논지대로 면역저하자에게만 생기는 문제로 설명하지 않는다.</div>
+                    </div>
+                    <div class="key-numbers">
+                        <h4>💡 핵심 수치</h4>
+                        <ul>
+                            <li>S. boulardii 노출 16,404명 중 진균혈증 18건 (0.11%)</li>
+                            <li>중환자실 입실 OR 6.55 (95% CI 2.28~18.87)</li>
+                            <li>분말 vs 비분말 제형 OR 2.03 (95% CI 1.05~3.95)</li>
+                        </ul>
+                    </div>
+                    <div class="usage-box">
+                        <h4>💡 활용 포인트 — 이 논문 어떻게 쓰나</h4>
+                        <div class="usage-head">🎯 핵심 주제: 프로바이오틱스 관련 침습 감염 — 드물지만 중심정맥관 보유 중환자에서 주의가 필요한 안전성 정리</div><ul><li>&#x27;생균이 균혈증을 일으키지 않느냐&#x27;는 질문에 보고 빈도와 위험이 몰리는 환자군(중심정맥관·중환자·장벽 손상)을 함께 설명하는 균형 자료로 쓴다.</li><li>병동에서는 제품 개봉·조제를 카테터 관리와 분리하라는 저자 제안을 안내한다. 수치는 연구마다 분모가 달라 균종 간 안전성 우열 비교에 쓰지 않는다.</li></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="legend">
+    <h4>근거 분류 기준</h4>
+    <div class="legend-row">
+      <span class="tag-direct">직접근거</span>
+      <span>바이오탑과 동일 성분·균주를 사용한 연구 (C. butyricum TO-A, S. boulardii DBVPG 6763)</span>
+    </div>
+    <div class="legend-row">
+      <span class="tag-ref">참고근거</span>
+      <span>동일 종이나 다른 균주(CBM588) 사용 — 결과가 균주 특이적일 수 있어 직접 적용 시 주의 필요</span>
+    </div>
+    <h4 style="margin-top: 14px;">중요도 등급</h4>
+    <div class="legend-row">
+      <span class="stars-high">★★★</span>
+      <span>즉시 활용: RCT, 메타분석, Phase 3-4 수준. PM팀 디테일링에 바로 반영 가능</span>
+    </div>
+    <div class="legend-row">
+      <span class="stars-mid">★★☆</span>
+      <span>참고 활용: 전임상, 기전 연구, 소규모 임상. 학술강연 소재로 적합</span>
+    </div>
+    <div class="legend-row">
+      <span class="stars-low">★☆☆</span>
+      <span>모니터링: 동향 파악 수준. 후속 연구 결과 확인 필요</span>
+    </div>
+    <h4 style="margin-top: 14px;">접근성 표시</h4>
+    <div class="legend-row">
+      <span class="tag-open">🔓 오픈액세스</span>
+      <span>원문 전체 접근 가능 (PMC, Frontiers, MDPI, PLOS 등)</span>
+    </div>
+    <div class="legend-row">
+      <span class="tag-wall">🔒 페이월</span>
+      <span>원문 접근 제한 — 초록 및 인용 수치만 확인</span>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  var h=decodeURIComponent(location.hash.slice(1)); if(!h) return;
+  var papers=document.querySelectorAll('.paper'),found=null;
+  for(var i=0;i<papers.length;i++){var t=papers[i].querySelector('.paper-title');var txt=t?t.textContent.trim().toLowerCase():'';if(txt.indexOf(h.toLowerCase())!==-1){found=papers[i];break;}}
+  if(!found) return;
+  for(var j=0;j<papers.length;j++){if(papers[j]!==found)papers[j].style.display='none';}
+  found.style.outline='3px solid #1A5276';found.style.borderRadius='10px';found.scrollIntoView({behavior:'smooth',block:'start'});
+  var btn=document.createElement('button');btn.textContent='📋 모든 논문 보기';
+  btn.style.cssText='position:fixed;bottom:24px;right:24px;z-index:999;padding:10px 20px;background:#003366;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.3);';
+  btn.onclick=function(){for(var k=0;k<papers.length;k++)papers[k].style.display='';found.style.outline='';btn.remove();window.scrollTo(0,0);};
+  document.body.appendChild(btn);
+})();
+</script>
+
+<!-- BD_REQUEST_MODAL_v2 -->
+<style>
+  #bd-modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9998;align-items:center;justify-content:center}
+  #bd-modal{background:#fff;border-radius:8px;padding:24px;min-width:420px;max-width:520px;box-shadow:0 8px 24px rgba(0,0,0,.2);font-family:'Malgun Gothic',sans-serif}
+  #bd-modal h3{margin:0 0 16px;color:#003366;border-bottom:2px solid #1A5276;padding-bottom:8px}
+  #bd-modal .field{margin:12px 0}
+  #bd-modal label{display:block;font-size:13px;font-weight:600;color:#333;margin-bottom:4px}
+  #bd-modal input,#bd-modal textarea{width:100%;padding:8px;border:1px solid #ccc;border-radius:4px;font-size:13px;box-sizing:border-box;font-family:inherit}
+  #bd-modal textarea{min-height:60px;resize:vertical}
+  #bd-modal .radio-row label{display:inline-block;font-weight:400;margin-right:16px;cursor:pointer}
+  #bd-modal .actions{margin-top:20px;text-align:right}
+  #bd-modal button{padding:8px 16px;border:none;border-radius:4px;cursor:pointer;font-size:13px;margin-left:8px}
+  #bd-modal .submit{background:#003366;color:#fff;font-weight:600}#bd-modal .cancel{background:#ddd;color:#333}
+  #bd-toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#003366;color:#fff;padding:12px 24px;border-radius:6px;font-size:14px;box-shadow:0 4px 12px rgba(0,0,0,.2);z-index:9999;opacity:0;transition:opacity .3s}
+  #bd-toast.show{opacity:1}#bd-toast.error{background:#c0392b}
+</style>
+<div id="bd-modal-overlay" onclick="if(event.target.id==='bd-modal-overlay') closeBDModal()">
+  <div id="bd-modal">
+    <h3>📌 BD 제작 요청</h3>
+    <div class="field"><label>논문</label><div id="bd-modal-title" style="font-size:13px;color:#555;line-height:1.4"></div></div>
+    <div class="field"><label>세션</label><div id="bd-modal-session" style="font-size:13px;color:#555"></div></div>
+    <div class="field"><label>BD 포맷</label><div class="radio-row">
+      <label><input type="radio" name="bd-format" value="CLB" checked> CLB (학술브리프)</label>
+      <label><input type="radio" name="bd-format" value="BT"> BT (바이오톡)</label></div></div>
+    <div class="field"><label>요청자 이메일 *</label><input type="email" id="bd-modal-requester" placeholder="example@hanall.co.kr" required></div>
+    <div class="field"><label>메모 (선택)</label><textarea id="bd-modal-memo" placeholder="특별 요청사항"></textarea></div>
+    <div class="actions"><button class="cancel" onclick="closeBDModal()">취소</button><button class="submit" onclick="submitBDRequest()">요청 제출</button></div>
+  </div>
+</div>
+<div id="bd-toast"></div>
+<script>
+const BD_WEBHOOK_URL='https://script.google.com/macros/s/AKfycbynF7P1576GbRlzdIjBaxrOvjTU4HDP8F9jY4flxduhSqYR15Hr4AmhImuaS0wPJoOC/exec';let bdCurrentBtn=null;
+function openBDModal(b){bdCurrentBtn=b;document.getElementById('bd-modal-title').textContent=b.dataset.title;document.getElementById('bd-modal-session').textContent=b.dataset.session;document.getElementById('bd-modal-requester').value=localStorage.getItem('bd-requester')||'';document.getElementById('bd-modal-memo').value='';document.querySelector('input[name=bd-format][value=CLB]').checked=true;document.getElementById('bd-modal-overlay').style.display='flex';}
+function closeBDModal(){document.getElementById('bd-modal-overlay').style.display='none';bdCurrentBtn=null;}
+function showToast(m,e){var t=document.getElementById('bd-toast');t.textContent=m;t.className=e?'show error':'show';setTimeout(function(){t.className='';},3500);}
+function submitBDRequest(){if(!bdCurrentBtn)return;var title=bdCurrentBtn.dataset.title,session=bdCurrentBtn.dataset.session,format=document.querySelector('input[name=bd-format]:checked').value,requester=document.getElementById('bd-modal-requester').value.trim(),memo=document.getElementById('bd-modal-memo').value.trim();if(!requester){showToast('요청자 이메일은 필수입니다',true);return;}localStorage.setItem('bd-requester',requester);var cb='bdcb_'+Date.now();window[cb]=function(data){delete window[cb];document.head.removeChild(s);if(data.status==='ok'){showToast('✅ BD 요청 접수: '+format+' / '+title.slice(0,40)+'…');bdCurrentBtn.disabled=true;bdCurrentBtn.textContent='✓ 요청됨';closeBDModal();}else if(data.status==='duplicate'){showToast('⚠️ 동일 요청이 이미 대기 중입니다',true);closeBDModal();}else{showToast('❌ 오류: '+(data.message||'알 수 없음'),true);}};var params=new URLSearchParams({action:'requestBDQueue',title:title,session:session,format:format,requester:requester,memo:memo,callback:cb});var s=document.createElement('script');s.src=BD_WEBHOOK_URL+'?'+params.toString();s.onerror=function(){delete window[cb];showToast('❌ 네트워크 오류 — 잠시 후 다시 시도',true);};document.head.appendChild(s);}
+</script>
+
+</body>
+</html>
