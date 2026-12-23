@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>2코드 품목 확인</title>
+<style>
+:root{--ink:#1c2733;--sub:#5b6875;--line:#d9dfe5;--bg:#eef2f4;--card:#fff;--key:#0f5a63;--key2:#e3f0f1;--ok:#1b7a45;--okb:#e5f4ea;--ask:#8a5a14;--askb:#fbf0dc;--no:#b3261e;--nob:#fbe9e7}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'NanumSquare','나눔스퀘어','NanumSquareOTF','NanumGothic','나눔고딕','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible,.chip:has(:focus-visible){outline:3px solid #7fb7bd;outline-offset:1px}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 14px 32px}
+h1{font-size:23px;line-height:1.3;margin:4px 0 2px;font-weight:800;letter-spacing:-.3px}h2{font-size:18px;margin:0 0 8px;font-weight:800}
+.lead{color:var(--sub);margin:0 0 14px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 12px}
+label{display:block;font-size:14px;font-weight:700;margin:0 0 4px}
+input[type=text],input[type=search]{width:100%;min-height:48px;border:1px solid #aeb9c3;border-radius:8px;padding:10px 12px;background:#fff;font-size:16px}
+input[readonly]{background:var(--key2);border-color:var(--key);font-weight:700}input[type=search]:disabled{background:#eef1f4;border-color:var(--line);cursor:not-allowed}
+.row{display:grid;gap:12px}.hint{font-size:13.5px;color:var(--sub);margin:6px 0 0}.warn{color:var(--ask)}
+.btn{min-height:48px;border-radius:8px;border:1px solid var(--key);background:var(--key);color:#fff;font-weight:700;padding:10px 16px;width:100%}.btn.sec{background:#fff;color:var(--key)}
+.who{padding:10px 14px;font-size:14px}.who>div{display:flex;justify-content:space-between;align-items:center;gap:10px}.who b{font-size:15px}.who .log{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line);color:var(--sub);font-size:13.5px}.log b{font-size:13.5px;color:var(--ink);white-space:nowrap}
+.lnk{border:0;background:none;color:var(--key);font-weight:700;text-decoration:underline;padding:8px 4px;min-height:40px;white-space:nowrap}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.chip{display:flex;align-items:center;gap:8px;border:1px solid #aeb9c3;background:#fff;border-radius:10px;padding:10px 12px;font-size:15.5px;min-height:48px;margin:0;cursor:pointer}.chip:has(input:checked){background:var(--key2);border-color:var(--key);color:var(--key)}.chip:has(input:disabled){opacity:.6;cursor:not-allowed}.chip input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--key)}
+.cand{display:block;width:100%;text-align:left;background:#fff;border:0;border-top:1px solid var(--line);padding:12px 2px;min-height:48px}.cand b{display:block}.cand span{font-size:13.5px;color:var(--sub)}#cd:not(:empty){margin-top:12px}
+.note{font-size:14px;color:var(--ask);background:var(--askb);border-radius:8px;padding:10px 12px;margin:0}
+.place b{font-size:19px;display:block}.place span{font-size:13.5px;color:var(--sub);display:block}
+.ans{border-radius:10px;padding:14px 16px;margin:12px 0 0}.ans b{display:block;font-size:25px;line-height:1.3;font-weight:800}.ans span{display:block;font-size:16.5px;font-weight:700}.ans.one span{font-size:18px;font-weight:800}
+.ok{color:var(--ok);background:var(--okb)}.ask{color:var(--ask);background:var(--askb)}.no{color:var(--no);background:var(--nob)}.mute{color:var(--sub);background:#eef1f4}
+.com{margin:16px 0 0;padding:12px 12px 12px 28px;background:#f3f6f8;border-radius:8px;font-size:14px;color:#3c4854}.com li+li{margin-top:4px}
+.li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:11px 0;min-height:52px}.li:last-child{border-bottom:0}.li .nm{flex:1;min-width:0;font-weight:700}
+.tels{display:grid;gap:2px;flex:none}.tels a{color:var(--key);font-weight:700;padding:7px 0;white-space:nowrap}
+
+.login{max-width:560px;margin:0 auto}
+@media(min-width:820px){.split{display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:start}.wrap{padding-bottom:40px}h1{font-size:27px}.btn{width:auto;min-width:220px}.login .btn{width:100%}}
+.lnk.wd{padding:6px 0;min-height:0;display:inline}#dirs{scroll-margin:12px 0}.btn:disabled{opacity:.55;cursor:not-allowed}
+</style></head><body>
+<main class="wrap" id="m"></main>
+<script>
+/* 설정: url = 공개 서버 주소(배포 뒤 넣음) · dirs = 지역별 지부장 연락처. 이 파일에는 거래처·업체 자료를 넣지 않는다 */
+const CONFIG={url:'https://script.google.com/macros/s/AKfycbyAJxA37z8Ub4wCiXARURzYD8eKi0Jvk2lWWWcPqHlqc6tcymwER3q6vYqQog59ArE7/exec',
+ dirs:[['서울/경기/인천/강원',['010-8929-3632','010-3678-4935']],['광주/전남/전북/충청/대전/세종/제주',['010-3602-9495']],['경남/부산/울산/경북/대구',['010-5060-0881']]]};
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=s=>s.replace(/\D/g,''),biz=d=>d.length>5?d.slice(0,3)+'-'+d.slice(3,5)+'-'+d.slice(5,10):d.length>3?d.slice(0,3)+'-'+d.slice(3):d;
+/* 사업자번호 끝자리 검증 */
+const valid=d=>{const a=[...d].map(Number),s=[1,3,7,1,3,7,1,3,5].reduce((t,w,i)=>t+w*a[i],0)+Math.floor(a[8]*5/10);return (10-s%10)%10===a[9]};
+const T={
+ name:'2코드 품목 확인',
+ lead:'이미 다른 업체가 거래 중인 의원에서 2코드로 판매할 수 있는지 확인합니다. 품목을 고르고 거래처를 찾아 주세요.',
+ ok:'다올림사이트에서 신청하세요', ask:'담당 지부장에게 문의하세요', no:'이 품목은 현재 거래가 어렵습니다',
+ shut:'폐업처로 거래가 어렵습니다', med:'의료기관만 조회됩니다', bad:'번호를 다시 확인해 주세요',
+ none:'저희 자료에 없는 번호입니다. 번호가 맞는지 확인해 주시고, 맞으면 담당 지부장에게 문의해 주세요.',
+ hosp:'병원급은 조회되지 않습니다. 지역별 지부장에게 문의해 주세요.',
+ own:'지금 판매하고 계신 품목도 ‘불가’로 나올 수 있습니다.',
+ race:'조회 뒤 다른 업체가 먼저 블럭을 진행할 수 있습니다.',
+ pick:'확인할 품목', one:'한 번에 한 품목씩 확인합니다. 품목을 바꿔 다시 보면 조회 1처로 셉니다.',
+ zero:'오늘 조회할 수 있는 횟수를 모두 쓰셨습니다. 내일 다시 이용해 주세요.', first:'품목을 먼저 골라 주세요.',
+ log:n=>`조회 내역은 업체별로 기록됩니다. <b>오늘 남은 2코드 조회 ${n}처</b>`,
+ out:'거래 업체만 이용할 수 있습니다. 지역 지부장에게 문의해 주세요.',
+ nf:'찾지 못했습니다. 사업자번호 10자리로 찾아 주세요.', wait:'조회하는 중입니다.', err:'지금은 조회할 수 없습니다. 잠시 뒤 다시 이용해 주세요.'};
+const NM={ok:'가능',ask:'협의',no:'불가'},ITEMS=[['노르믹스','n'],['알파본디','a'],['앱시토 20mg','x']],itName=k=>ITEMS.find(i=>i[1]===k)[0];
+/* 서버 답 코드 → 답(색) · 안내 문장 */
+const ANS={0:'ok',1:'ask',2:'no'},NOTE={C:T.shut,N:T.med,B:T.bad,X:T.none,H:T.hosp,Z:T.zero,E:T.err};
+async function post(o){const r=await fetch(CONFIG.url,{method:'POST',body:JSON.stringify(o)}),j=await r.json();if(j.k==='err')throw Error('server');return j}
+/* in 업체 · it 품목 · p 거래처 · left 남은 조회 */
+const START={in:null,it:'',p:null,q:'',dir:false,left:0};
+let S={...START},seq=0,FOUND={},tm;   // seq = 늦게 온 답을 버리는 번호 · FOUND = 같은 말을 다시 찾으면 서버에 묻지 않는다
+const dirBtn=()=>S.dir?'':`<button type="button" class="btn sec" id="db" style="margin-top:12px" onclick="showDir()">지역별 지부장 연락처 보기</button>`;
+const dirs=()=>!S.dir?'':`<section class="card" id="dirs"><h2>지역별 지부장 연락처</h2>${CONFIG.dirs.map(d=>`<div class="li"><span class="nm">${d[0]}</span><span class="tels">${d[1].map(n=>`<a href="tel:${n.replace(/-/g,'')}">${n}</a>`).join('')}</span></div>`).join('')}</section>`;
+const dirWord=s=>s.replace(/(지역별|담당) 지부장/,'<button type="button" class="lnk wd" onclick="showDir()">$&</button>');   // 화면에 정해 둔 문장에만 쓴다(서버에서 온 값에는 쓰지 않는다)
+function showDir(){S.dir=true;if(S.in)keep();else{$('#db').hidden=true;$('#ds').innerHTML=dirs()}$('#dirs').scrollIntoView({block:'nearest'})}
+const who=()=>`<div class="card who"><div><span><b>${esc(S.in.c)}</b><br>${biz(S.in.b)} · ${esc(S.in.n)}</span><button class="lnk" onclick="out()">바꾸기</button></div><p class="log">${T.log(S.left)}</p></div>`;
+function out(){seq++;FOUND={};S={...START};draw();scrollTo(0,0)}
+/* ── 첫 화면 ── */
+function vLogin(){return `<div class="login"><h1>${T.name}</h1><p class="lead">${T.lead}</p><form class="card row" onsubmit="event.preventDefault();enter()">
+<div><label for="b">업체 사업자번호</label><input id="b" type="text" inputmode="numeric" autocomplete="off" placeholder="숫자 10자리" oninput="bizIn()"><p class="hint">조회할 거래처가 아니라, 조회하시는 업체의 번호입니다.</p></div>
+<div id="cbox" hidden><label for="c">사업자명</label><input id="c" type="text" autocomplete="off" readonly><p class="hint">번호로 찾은 사업자명입니다.</p></div>
+<div class="row" id="go"><div><label for="n">조회하는 분 이름</label><input id="n" type="text" autocomplete="off" maxlength="20"><p class="hint">조회하는 분 이름은 조회 기록 확인을 위해 6개월 동안 보관합니다.</p></div><p class="hint warn" id="e" hidden></p><button class="btn" id="gob">조회 시작</button></div>
+<div id="out" hidden><p class="note">${T.out}</p>${dirBtn()}</div></form><div id="ds"></div></div>`}
+const NAMES={};let asking='';   // 이 화면에서 이미 물어본 번호 → 사업자명('' = 거래 업체가 아님)
+const say=e=>{$('#e').textContent=e;$('#e').hidden=!e},cur=d=>$('#b')&&num($('#b').value)===d;
+function bizIn(){const d=num($('#b').value).slice(0,10),full=d.length===10;$('#b').value=biz(d);say(full&&!valid(d)?T.bad:'');if(full&&valid(d)&&!(d in NAMES)&&asking!==d)ask(d);
+ const v=NAMES[d],no=v==='';$('#gob').disabled=!!d&&asking===d;$('#c').value=v||'';$('#cbox').hidden=!v;$('#go').hidden=no;$('#out').hidden=!no;S.dir=false;$('#db').hidden=false;$('#ds').innerHTML=''}
+async function ask(d){asking=d;let e='';try{const j=await post({t:'2name',v:d});if(j.k==='Z')e=T.zero;else NAMES[d]=j.k==='name'?j.c:''}catch(x){e=T.err}
+ if(asking===d)asking='';if(cur(d)){if(e){say(e);$('#gob').disabled=false}else bizIn()}}
+async function enter(){const d=num($('#b').value),n=$('#n').value.trim();if(d.length===10&&valid(d)&&!(d in NAMES))return bizIn();const c=NAMES[d];if(c==='')return;
+ const e=d.length!==10?'사업자번호 10자리를 적어 주세요.':!valid(d)?T.bad:!n?'조회하는 분 이름을 적어 주세요.':'';say(e);if(e)return;
+ $('#gob').disabled=true;try{const j=await post({t:'2in',v:d});if(j.k!=='in')throw 0;if(!cur(d))return;S={...START,in:{b:d,c,n},left:j.left};draw();scrollTo(0,0)}catch(x){if(cur(d)){say(T.err);$('#gob').disabled=false}}}
+/* ── 품목 → 거래처 → 답 ── */
+const flat=s=>s.replace(/[\s-]/g,''),key=q=>q.trim().replace(/\s+/g,' ');
+const toRes=()=>{if(innerWidth<820)scrollTo(0,$('#res').offsetTop-48)};
+/* 고른 거래처와 품목을 묻는다. 남은 수는 서버가 준 값을 그대로 보인다(품목 답이 없는 조회는 줄지 않음) */
+async function get(){const me=S.in,p=S.p,my=++seq;let k,left;try{const j=await post({t:'2one',v:me.b,n:me.n,i:S.it,...p.ref});k=j.k;left=j.left}catch(x){k='E';FOUND={}}
+ if(S.in!==me)return;if(left!==undefined)S.left=Math.min(S.left,left);if(my!==seq){$('.who .log').innerHTML=T.log(S.left);return}S.p={...p,k};keep()}
+function setIt(k){if(S.it===k||!S.left)return;const p=S.p,ask=p&&!/^[CNXBH]$/.test(p.k);S={...S,it:k,dir:false,p:ask?{...p,k:''}:p};draw();$('input[name=it]:checked').focus({preventScroll:true});if(p)toRes();if(ask)get()}   // 폐업처처럼 품목과 상관없는 안내는 다시 묻지 않는다
+function open1(i){if(!S.it||!S.left)return;const s=flat(S.q),x=i<0?null:FOUND[key(S.q)].list[i],p=x?{n:x.n,a:x.a,ref:{r:x.r},k:''}:{n:biz(s),a:'',ref:{b:s},k:''};S={...S,p,q:p.n,dir:false};draw();toRes();get()}
+function find(v){seq++;S={...S,p:null,q:v,dir:false};draw();scrollTo(0,0)}
+function cands(){const s=flat(S.q),f=FOUND[key(S.q)];if(!S.it||!S.left||s.length<2||S.p)return '';
+ if(!f)return `<p class="hint">${T.wait}</p>`;
+ if(f.k==='H')return `<p class="note" id="hosp">${dirWord(T.hosp)}</p>`;
+ if(f.k==='new'||f.k==='num')return `<button class="cand" onclick="open1(-1)"><b>${biz(s)}</b>${f.k==='new'?'<span>자료에 없는 번호입니다. 눌러서 안내를 보세요.</span>':''}</button>`;
+ if(f.k!=='list')return `<p class="note">${f.k==='B'?T.bad:f.k==='Z'?T.zero:T.err}</p>`;
+ return f.list.length?f.list.map((p,i)=>`<button class="cand" onclick="open1(${i})"><b>${esc(p.n)}</b><span>${esc(p.a)}</span></button>`).join(''):`<p class="hint">${T.nf}</p>`}
+function fill(){$('#cd').innerHTML=cands();$('#hh').hidden=!!$('#hosp');clearTimeout(tm);const s=key(S.q);if(!S.it||!S.left||S.p||flat(s).length<2||FOUND[s])return;
+ tm=setTimeout(async()=>{const me=S.in;let j;try{j=await post({t:'2find',v:me.b,q:S.q})}catch(x){j={k:'E'}}
+  if(S.in!==me)return;FOUND[s]=j;if(key(S.q)===s&&!S.p)fill();if(j.k==='E'||j.k==='Z')delete FOUND[s]},500)}
+function qIn(i){S.q=i.value;if(S.p||S.dir){seq++;S={...S,p:null,dir:false};$('#rt').innerHTML=right()}fill()}   // 입력칸은 다시 만들지 않는다 — 한글을 조합하는 중에 글자가 깨진다
+function vRes(){const p=S.p,a=ANS[p.k];
+ return `<section class="card" id="res"><div class="place"><b>${esc(p.n)}</b>${p.a?`<span>${esc(p.a)}</span>`:''}</div>${!p.k?`<p class="hint">${T.wait}</p>`:a?`<div class="ans ${a}"><b>${itName(S.it)} · ${NM[a]}</b><span>${T[a]}</span></div>${a==='ask'?dirBtn():''}<ul class="com"><li>${T.own}</li><li>${T.race}</li></ul>`:`<div class="ans one ${p.k==='C'?'no':'mute'}"><span>${p.k==='X'?dirWord(T.none):NOTE[p.k]}</span></div>`}</section>${dirs()}${innerWidth<820?`<button class="btn sec" style="margin-bottom:12px" onclick="find('')">다른 거래처 찾기</button>`:''}`}
+const right=()=>S.p?vRes():(innerWidth<820?'':`<section class="card"><h2>결과</h2><p class="hint">품목과 거래처를 고르면 답이 여기에 나옵니다.</p></section>`)+dirs();
+function vMain(){const off=!S.it||!S.left;
+ const items=`<section class="card"><h2 id="il">${T.pick}</h2><p class="hint" style="margin:0">${T.one}</p><div class="chips" role="radiogroup" aria-labelledby="il">${ITEMS.map(([n,k])=>`<label class="chip"><input type="radio" name="it" value="${k}" ${S.it===k?'checked':''} ${S.left?'':'disabled'} onchange="setIt(this.value)">${n}</label>`).join('')}</div></section>`;
+ const search=`<section class="card"><h2>거래처 찾기</h2><label for="q">거래처 이름·주소·사업자번호</label><input id="q" type="search" autocomplete="off" maxlength="60" value="${esc(S.q)}" ${off?'disabled':'placeholder="두 글자부터 찾습니다"'} oninput="qIn(this)"><p class="hint${off?' warn':''}" id="hh">${!S.left?T.zero:off?T.first:dirWord(T.hosp)}</p><div id="cd"></div></section>`;
+ return who()+`<div class="split"><div>${items}${search}</div><div id="rt">${right()}</div></div>`}
+function keep(){const y=scrollY;draw();scrollTo(0,y)}
+function draw(){$('#m').innerHTML=S.in?vMain():vLogin();if(S.in)fill()}
+draw();
+</script></body></html>
