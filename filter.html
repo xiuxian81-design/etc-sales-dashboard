@@ -17,7 +17,7 @@ input[readonly]{background:var(--key2);border-color:var(--key);font-weight:700}
 .row{display:grid;gap:12px}.hint{font-size:13.5px;color:var(--sub);margin:6px 0 0}.warn{color:var(--ask)}
 .btn{min-height:48px;border-radius:8px;border:1px solid var(--key);background:var(--key);color:#fff;font-weight:700;padding:10px 16px;width:100%}.btn.sec{background:#fff;color:var(--key)}
 .who{padding:10px 14px;font-size:14px}.who>div{display:flex;justify-content:space-between;align-items:center;gap:10px}.who b{font-size:15px}.who .log{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line);color:var(--sub);font-size:13.5px}.log b{font-size:13.5px;color:var(--ink);white-space:nowrap}
-.lnk{border:0;background:none;color:var(--key);font-weight:700;text-decoration:underline;padding:8px 4px;min-height:40px;white-space:nowrap}.lnk.in{padding:4px 0 0;min-height:36px;display:block;font-size:14px}
+.lnk{border:0;background:none;color:var(--key);font-weight:700;text-decoration:underline;padding:8px 4px;min-height:40px;white-space:nowrap}.lnk.in{padding:4px 0 0;min-height:36px;display:block;font-size:14px}.lnk.wd{padding:6px 0;min-height:0;display:inline}#dirs{scroll-margin:12px 0 76px}
 .cand{display:block;width:100%;text-align:left;background:#fff;border:0;border-top:1px solid var(--line);padding:12px 2px;min-height:48px}.cand b{display:block}.cand span{font-size:13.5px;color:var(--sub)}#cd:not(:empty){margin-top:12px}
 .note{font-size:14px;color:var(--ask);background:var(--askb);border-radius:8px;padding:10px 12px;margin:12px 0}#cd .note{margin:0}
 .place b{font-size:19px;display:block}.place span{font-size:13.5px;color:var(--sub);display:block}
@@ -68,6 +68,7 @@ const START={t:'one',in:null,p:null,q:'',dir:false,x:null,busy:'',left:0};
 let S={...START},seq=0,xseq=0;   // 늦게 온 답을 버리는 번호: 1처와 엑셀을 따로 센다
 const pill=a=>`<span class="pill ${a}">${NM[a]}</span>`;
 const dirBtn=(sec=true)=>S.dir?'':sec?`<button class="btn sec" style="margin-top:12px" onclick="showDir()">지역별 지부장 연락처 보기</button>`:`<button class="lnk in" onclick="showDir()">지역별 지부장 연락처 보기</button>`;
+const dirWord=s=>s.replace(/(지역별|담당|지역) 지부장/,'<button type="button" class="lnk wd" onclick="showDir()">$&</button>');   // 화면에 정해 둔 문장에만 쓴다(서버에서 온 값에는 쓰지 않는다)
 function showDir(){S.dir=true;keep();$('#dirs').scrollIntoView({block:'nearest'})}
 const dirs=()=>!S.dir?'':`<section class="card" id="dirs"><h2>지역별 지부장 연락처</h2>${CONFIG.dirs.map(d=>`<div class="li"><span class="nm">${d[0]}</span><span class="tels">${d[1].map(n=>`<a href="tel:${n.replace(/-/g,'')}">${n}</a>`).join('')}</span></div>`).join('')}</section>`;
 const common=()=>`<ul class="com"><li>${T.own}</li><li>${T.race}</li></ul>`;
@@ -95,23 +96,23 @@ async function open1(i){const s=flat(S.q),f=FOUND[key(S.q)],p=i<0?{n:biz(s),a:''
 function find(v){seq++;S={...S,p:null,q:v,dir:false};draw();scrollTo(0,0)}
 function cands(){const s=flat(S.q),f=FOUND[key(S.q)];if(s.length<2||S.p||!S.left)return '';
  if(!f)return `<p class="hint">${T.wait}</p>`;
- if(f.k==='H')return `<p class="note" id="hosp">${T.hosp}</p>`;
+ if(f.k==='H')return `<p class="note" id="hosp">${dirWord(T.hosp)}</p>`;
  if(f.k==='new'||f.k==='num')return `<button class="cand" onclick="open1(-1)"><b>${biz(s)}</b>${f.k==='new'?'<span>자료에 없는 번호입니다. 눌러서 안내를 보세요.</span>':''}</button>`;
  if(f.k!=='list')return `<p class="note">${f.k==='B'?T.bad:f.k==='Z'?T.zero:T.err}</p>`;
  return f.list.length?f.list.map((p,i)=>`<button class="cand" onclick="open1(${i})"><b>${esc(p.n)}</b><span>${esc(p.a)}</span></button>`).join(''):`<p class="hint">${T.nf}</p>`}
 function fill(){$('#cd').innerHTML=cands();$('#hh').hidden=!!$('#hosp');clearTimeout(tm);const s=key(S.q);if(flat(s).length<2||S.p||!S.left||FOUND[s])return;
  tm=setTimeout(async()=>{let j;try{j=await post({t:'find',v:S.in.b,q:S.q})}catch(x){j={k:'E'}}
   FOUND[s]=j;if($('#cd')&&key(S.q)===s&&!S.p)fill();if(j.k==='E'||j.k==='Z')delete FOUND[s]},500)}
-function qIn(i){S.q=i.value;if(S.p){seq++;S={...S,p:null,dir:S.dir&&!S.in.reg};$('#rt').innerHTML=right()}fill()}   // 입력칸은 다시 만들지 않는다 — 한글을 조합하는 중에 글자가 깨진다
+function qIn(i){S.q=i.value;if(S.p||S.dir&&S.in.reg){seq++;S={...S,p:null,dir:S.dir&&!S.in.reg};$('#rt').innerHTML=right()}fill()}   // 입력칸은 다시 만들지 않는다 — 한글을 조합하는 중에 글자가 깨진다
 const place=p=>`<div class="place"><b>${esc(p.n)}</b>${p.a?`<span>${esc(p.a)}</span>`:''}</div>`;
 function vRes(){const p=S.p,a=ANS[p.k],back=innerWidth<820?`<button class="btn sec" style="margin-bottom:12px" onclick="find('')">다른 거래처 찾기</button>`:'';let b;
  if(!p.k)b=`<p class="hint">${T.wait}</p>`;
- else if(!a)b=`<div class="ans one ${p.k==='C'?'no':'mute'}"><span>${NOTE(S.in.reg?'담당':'지역')[p.k]}</span></div>`;
+ else if(!a)b=`<div class="ans one ${p.k==='C'?'no':'mute'}"><span>${p.k==='X'?dirWord(NOTE(S.in.reg?'담당':'지역').X):NOTE('')[p.k]}</span></div>`;
  else b=`<div class="ans ${a}"><b>${NM[a]}</b><span>${T[a]}</span></div>${a==='ask'?dirBtn():''}${common()}`;
  return `<section class="card" id="res">${place(p)}${b}</section>${dirs()}${back}`}
 const right=()=>S.p?vRes():`${innerWidth<820?'':`<section class="card"><h2>결과</h2><p class="hint">거래처를 고르면 답이 여기에 나옵니다.</p></section>`}${dirs()}`;
 function vOne(){const off=!S.left;
- const left=`<section class="card"><h2>거래처 찾기</h2><label for="q">거래처 이름·주소·사업자번호</label><input id="q" type="search" autocomplete="off" maxlength="60" value="${esc(S.q)}" ${off?'disabled':'placeholder="두 글자부터 찾습니다"'} oninput="qIn(this)"><p class="hint${off?' warn':''}" id="hh">${off?T.zero:T.hosp}</p><div id="cd"></div></section>`;
+ const left=`<section class="card"><h2>거래처 찾기</h2><label for="q">거래처 이름·주소·사업자번호</label><input id="q" type="search" autocomplete="off" maxlength="60" value="${esc(S.q)}" ${off?'disabled':'placeholder="두 글자부터 찾습니다"'} oninput="qIn(this)"><p class="hint${off?' warn':''}" id="hh">${off?T.zero:dirWord(T.hosp)}</p><div id="cd"></div></section>`;
  return who()+`<div class="split"><div>${left}</div><div id="rt">${right()}</div></div>`}
 /* ── 엑셀 일괄(거래 업체만). 파일은 이 기기에서 읽고, 번호·이름·주소만 100처씩 서버로 보낸다. 결과 = 원본 열 + 거래처 가능 여부 열 하나 ── */
 const COL='거래처 가능 여부',NK=['거래처명','병원명','요양기관명','의료기관명','기관명','의원명','상호명','상호','실납처명','처방처','병의원','거래처','병원','의원','사업자명'],NX=/업체|대표|코드|담당|주소|소재지|구분|번호|전화|등급|유형|지역|메모|비고/;
