@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>거래처 필터링</title>
+<style>
+:root{--ink:#1c2733;--sub:#5b6875;--line:#d9dfe5;--bg:#eef2f4;--card:#fff;--key:#0f5a63;--key2:#e3f0f1;--ok:#1b7a45;--okb:#e5f4ea;--ask:#8a5a14;--askb:#fbf0dc;--no:#b3261e;--nob:#fbe9e7}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'NanumSquare','나눔스퀘어','NanumSquareOTF','NanumGothic','나눔고딕','Malgun Gothic',sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #7fb7bd;outline-offset:1px}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 14px 96px}
+h1{font-size:23px;line-height:1.3;margin:4px 0 2px;font-weight:800;letter-spacing:-.3px}h2{font-size:18px;margin:0 0 8px;font-weight:800}
+.lead{color:var(--sub);margin:0 0 14px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 12px}
+label{display:block;font-size:14px;font-weight:700;margin:0 0 4px}
+input[type=text],input[type=search]{width:100%;min-height:48px;border:1px solid #aeb9c3;border-radius:8px;padding:10px 12px;background:#fff;font-size:16px}
+input[readonly]{background:var(--key2);border-color:var(--key);font-weight:700}
+.row{display:grid;gap:12px}.hint{font-size:13.5px;color:var(--sub);margin:6px 0 0}.warn{color:var(--ask)}
+.btn{min-height:48px;border-radius:8px;border:1px solid var(--key);background:var(--key);color:#fff;font-weight:700;padding:10px 16px;width:100%}.btn.sec{background:#fff;color:var(--key)}
+.who{padding:10px 14px;font-size:14px}.who>div{display:flex;justify-content:space-between;align-items:center;gap:10px}.who b{font-size:15px}.who .log{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line);color:var(--sub);font-size:13.5px}.log b{font-size:13.5px;color:var(--ink);white-space:nowrap}
+.lnk{border:0;background:none;color:var(--key);font-weight:700;text-decoration:underline;padding:8px 4px;min-height:40px;white-space:nowrap}.lnk.in{padding:4px 0 0;min-height:36px;display:block;font-size:14px}
+.cand{display:block;width:100%;text-align:left;background:#fff;border:0;border-top:1px solid var(--line);padding:12px 2px;min-height:48px}.cand b{display:block}.cand span{font-size:13.5px;color:var(--sub)}#cd:not(:empty){margin-top:12px}
+.note{font-size:14px;color:var(--ask);background:var(--askb);border-radius:8px;padding:10px 12px;margin:12px 0}#cd .note{margin:0}
+.place b{font-size:19px;display:block}.place span{font-size:13.5px;color:var(--sub);display:block}
+.ans{border-radius:10px;padding:14px 16px;margin:12px 0 0}.ans b{display:block;font-size:25px;line-height:1.3;font-weight:800}.ans span{display:block;font-size:16.5px;font-weight:700}.ans.one span{font-size:18px;font-weight:800}
+.ok{color:var(--ok);background:var(--okb)}.ask{color:var(--ask);background:var(--askb)}.no{color:var(--no);background:var(--nob)}.mute{color:var(--sub);background:#eef1f4}
+.pill{font-size:14px;font-weight:700;border-radius:6px;padding:4px 10px;white-space:nowrap;display:inline-block}
+.com{margin:16px 0 0;padding:12px 12px 12px 28px;background:#f3f6f8;border-radius:8px;font-size:14px;color:#3c4854}.com li+li{margin-top:4px}
+.li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:11px 0;min-height:52px}.li:last-child{border-bottom:0}.li .nm{flex:1;min-width:0;font-weight:700}
+.tels{display:grid;gap:2px;flex:none}.tels a{color:var(--key);font-weight:700;padding:7px 0;white-space:nowrap}
+.nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(2,1fr);z-index:5}.nav button{border:0;background:none;min-height:58px;font-size:14.5px;color:var(--sub);font-weight:700;border-top:3px solid transparent}.nav button[aria-current=page]{color:var(--key);border-top-color:var(--key)}
+.sum .li{align-items:baseline;min-height:0;padding:9px 0}.sum .li>span:nth-child(2){flex:1;font-size:14.5px}.sum .ct{font-weight:800;white-space:nowrap}
+.xr{border-top:1px solid var(--line);padding:12px 0}.xr>b{display:block}.xr>small{color:var(--sub);font-size:13.5px}.xg{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:7px;font-size:14px}.xn{margin:7px 0 0;font-size:14px;color:#3c4854;background:#f3f6f8;border-radius:6px;padding:7px 10px}
+.pc{display:none}.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:middle}thead th{color:var(--sub);font-size:13px;white-space:nowrap}thead th.new{color:var(--key)}tbody th,td.nb{white-space:nowrap}td.mid{min-width:220px}
+.login{max-width:560px;margin:0 auto}
+@media(min-width:820px){.split{display:grid;grid-template-columns:360px 1fr;gap:16px;align-items:start}.nav{position:static;max-width:1052px;margin:14px auto 0;border:1px solid var(--line);border-radius:12px;overflow:hidden}.wrap{padding-bottom:40px}h1{font-size:27px}.ph{display:none}.pc{display:block}.btn{width:auto;min-width:220px}.login .btn{width:100%}}
+input[type=search]:disabled{background:#eef1f4;border-color:var(--line);cursor:not-allowed}.btn:disabled{opacity:.55;cursor:not-allowed}
+</style></head><body>
+<div class="nav" id="nav" hidden><button data-t="one">1처 조회</button><button data-t="xls">엑셀 일괄</button></div>
+<main class="wrap" id="m"></main>
+<script>
+/* 설정: url = 공개 서버 주소(배포 뒤 넣음) · dirs = 지역별 지부장 연락처. 이 파일에는 거래처·업체 자료를 넣지 않는다 */
+const CONFIG={url:'https://script.google.com/macros/s/AKfycbywVbicR21wmNMuT3WuN7SS2TxjU0Bh5C-rroWPLD27C_grI3CsiN72lVkMqAFfFu_hMA/exec',
+ dirs:[['서울/경기/인천/강원',['010-8929-3632','010-3678-4935']],['광주/전남/전북/충청/대전/세종/제주',['010-3602-9495']],['경남/부산/울산/경북/대구',['010-5060-0881']]]};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=s=>s.replace(/\D/g,''),biz=d=>d.length>5?d.slice(0,3)+'-'+d.slice(3,5)+'-'+d.slice(5,10):d.length>3?d.slice(0,3)+'-'+d.slice(3):d;
+/* 사업자번호 끝자리 검증 */
+const valid=d=>{const a=[...d].map(Number),s=[1,3,7,1,3,7,1,3,5].reduce((t,w,i)=>t+w*a[i],0)+Math.floor(a[8]*5/10);return (10-s%10)%10===a[9]};
+const T={
+ name:'거래처 필터링',
+ ok:'다올림사이트에서 신청하세요', ask:'담당 지부장에게 문의하세요', no:'기등록처로 현재 거래가 어렵습니다',
+ shut:'폐업처로 거래가 어렵습니다', med:'의료기관만 조회됩니다', bad:'번호를 다시 확인해 주세요',
+ none:w=>`저희 자료에 없는 번호입니다. 번호가 맞는지 확인해 주시고, 맞으면 ${w} 지부장에게 문의해 주세요.`,
+ race:'조회 뒤 다른 업체가 먼저 블럭을 진행할 수 있습니다.',
+ lead:'방문 전에 확인하세요. 거래처 이름만 넣으면 거래 가능 여부가 바로 나옵니다.',
+ own:'필터링 결과만 보여 드리므로, 지금 거래하고 계신 거래처도 ‘불가’로 나올 수 있습니다.',
+ hosp:'병원급은 조회되지 않습니다. 지역별 지부장에게 문의해 주세요.',
+ log:n=>`조회 내역은 업체별로 기록됩니다. <b>오늘 남은 조회 ${n}처</b>`,
+ xdup:'같은 이름의 거래처가 여럿입니다. 사업자번호나 주소를 적어 주세요.', xhosp:'병원은 지부장에게 문의해 주세요.'};
+Object.assign(T,{zero:'오늘 조회할 수 있는 횟수를 모두 쓰셨습니다. 내일 다시 이용해 주세요.',
+ nf:'찾지 못했습니다. 사업자번호 10자리로 찾아 주세요.',
+ wait:'조회하는 중입니다.',err:'지금은 조회할 수 없습니다. 잠시 뒤 다시 이용해 주세요.',
+ xtype:'.xlsx 엑셀 파일만 올리실 수 있습니다.',xcol:'사업자번호나 거래처 이름이 있는 열을 찾지 못했습니다.'});
+const NM={ok:'가능',ask:'협의',no:'불가'};
+/* 서버 답 코드 → 답(색) · 안내 문장. H·D는 엑셀 줄에서만 쓰는 문장 */
+const ANS={0:'ok',1:'ask',2:'no'},NOTE=w=>({C:T.shut,N:T.med,B:T.bad,X:T.none(w),H:T.xhosp,D:T.xdup,F:T.nf,Z:T.zero,E:T.err});
+async function post(o){const r=await fetch(CONFIG.url,{method:'POST',body:JSON.stringify(o)}),j=await r.json();if(j.k==='err')throw Error('server');return j}
+const START={t:'one',in:null,p:null,q:'',dir:false,x:null,busy:'',left:0};
+let S={...START},seq=0,xseq=0;   // 늦게 온 답을 버리는 번호: 1처와 엑셀을 따로 센다
+const pill=a=>`<span class="pill ${a}">${NM[a]}</span>`;
+const dirBtn=(sec=true)=>S.dir?'':sec?`<button class="btn sec" style="margin-top:12px" onclick="showDir()">지역별 지부장 연락처 보기</button>`:`<button class="lnk in" onclick="showDir()">지역별 지부장 연락처 보기</button>`;
+function showDir(){S.dir=true;keep();$('#dirs').scrollIntoView({block:'nearest'})}
+const dirs=()=>!S.dir?'':`<section class="card" id="dirs"><h2>지역별 지부장 연락처</h2>${CONFIG.dirs.map(d=>`<div class="li"><span class="nm">${d[0]}</span><span class="tels">${d[1].map(n=>`<a href="tel:${n.replace(/-/g,'')}">${n}</a>`).join('')}</span></div>`).join('')}</section>`;
+const common=()=>`<ul class="com"><li>${T.own}</li><li>${T.race}</li></ul>`;
+const who=()=>`<div class="card who"><div><span><b>${esc(S.in.c)}</b><br>${biz(S.in.b)} · ${esc(S.in.n)}</span><button class="lnk" onclick="out()">바꾸기</button></div><p class="log">${T.log(S.left)}</p></div>${S.in.reg?'':`<div class="note">1처씩 하루 30처까지 조회하실 수 있습니다. 거래를 원하시면 지역 지부장에게 연락해 주세요. ${dirBtn(false)}</div>`}`;
+function out(){seq++;xseq++;FOUND={};S={...START};draw();scrollTo(0,0)}
+/* ── 첫 화면 ── */
+function vLogin(){return `<div class="login"><h1>${T.name}</h1><p class="lead">${T.lead}</p><form class="card row" onsubmit="event.preventDefault();enter()">
+<div><label for="b">업체 사업자번호</label><input id="b" type="text" inputmode="numeric" autocomplete="off" placeholder="숫자 10자리" oninput="bizIn()"><p class="hint">조회할 거래처가 아니라, 조회하시는 업체의 번호입니다.</p></div>
+<div id="cbox" hidden><label for="c">사업자명</label><input id="c" type="text" autocomplete="off" maxlength="40"><p class="hint" id="ch"></p></div>
+<div><label for="n">조회하는 분 이름</label><input id="n" type="text" autocomplete="off" maxlength="20"><p class="hint">조회하는 분 이름은 조회 기록 확인을 위해 6개월 동안 보관합니다.</p></div><p class="hint warn" id="e" hidden></p><button class="btn" id="go">조회 시작</button></form></div>`}
+const NAMES={};let asking='';   // 이 화면에서 이미 물어본 번호 → 사업자명('' = 목록에 없음)
+function bizIn(){const d=num($('#b').value).slice(0,10),c=$('#c');$('#b').value=biz(d);
+ if(d.length===10&&!(d in NAMES)&&asking!==d){if(!valid(d))NAMES[d]='';else{asking=d;say('');post({t:'name',v:d}).then(j=>{NAMES[d]=j.c||''},()=>{if($('#b')&&num($('#b').value)===d)say(T.err)}).then(()=>{if(asking===d)asking='';if($('#b')&&num($('#b').value)===d){if(d in NAMES)bizIn();else $('#go').disabled=false}})}}
+ $('#go').disabled=!!d&&asking===d;const v=NAMES[d];$('#cbox').hidden=v===undefined;
+ if(v||c.readOnly)c.value=v||'';c.readOnly=!!v;$('#ch').textContent=v?'번호로 찾은 사업자명입니다.':'목록에 없는 번호입니다. 사업자명을 적어 주세요.'}
+const say=e=>{$('#e').textContent=e;$('#e').hidden=!e};
+async function enter(){const d=num($('#b').value);if(d.length===10&&!(d in NAMES))return bizIn();const c=$('#c').value.trim(),n=$('#n').value.trim(),e=d.length!==10?'사업자번호 10자리를 적어 주세요.':!valid(d)?T.bad:!c?'사업자명을 적어 주세요.':!n?'조회하는 분 이름을 적어 주세요.':'';say(e);if(e)return;
+ $('#go').disabled=true;try{const j=await post({t:'in',v:d});S={...START,in:{b:d,c,n,reg:j.reg},left:j.left};draw();scrollTo(0,0)}catch(x){say(T.err);$('#go').disabled=false}}
+/* ── 1처 조회 ── */
+const flat=s=>s.replace(/[\s-]/g,'');const key=q=>q.trim().replace(/\s+/g,' ');let FOUND={},tm;   // 같은 말을(띄어쓰기가 다르면 다른 말) 다시 찾으면 서버에 묻지 않는다. 업체를 바꾸거나 조회가 실패하면 지운다(참조값은 그 업체·그날에만 쓸 수 있음)
+async function open1(i){const s=flat(S.q),f=FOUND[key(S.q)],p=i<0?{n:biz(s),a:'',k:''}:{...f.list[i],k:''},my=++seq;if(!S.left)return;
+ S={...S,p,q:p.n,dir:false};draw();if(innerWidth<820)scrollTo(0,$('#res').offsetTop-52);
+ let k,left=S.left;try{const j=await post({t:'one',v:S.in.b,n:S.in.n,...(i<0?{b:s}:{r:p.r})});k=j.k;left=j.left}catch(x){k='E';FOUND={}}
+ if(my!==seq)return;S={...S,p:{...p,k},left};keep()}
+function find(v){seq++;S={...S,p:null,q:v,dir:false};draw();scrollTo(0,0)}
+function cands(){const s=flat(S.q),f=FOUND[key(S.q)];if(s.length<2||S.p||!S.left)return '';
+ if(!f)return `<p class="hint">${T.wait}</p>`;
+ if(f.k==='H')return `<p class="note" id="hosp">${T.hosp}</p>`;
+ if(f.k==='new'||f.k==='num')return `<button class="cand" onclick="open1(-1)"><b>${biz(s)}</b>${f.k==='new'?'<span>자료에 없는 번호입니다. 눌러서 안내를 보세요.</span>':''}</button>`;
+ if(f.k!=='list')return `<p class="note">${f.k==='B'?T.bad:f.k==='Z'?T.zero:T.err}</p>`;
+ return f.list.length?f.list.map((p,i)=>`<button class="cand" onclick="open1(${i})"><b>${esc(p.n)}</b><span>${esc(p.a)}</span></button>`).join(''):`<p class="hint">${T.nf}</p>`}
+function fill(){$('#cd').innerHTML=cands();$('#hh').hidden=!!$('#hosp');clearTimeout(tm);const s=key(S.q);if(flat(s).length<2||S.p||!S.left||FOUND[s])return;
+ tm=setTimeout(async()=>{let j;try{j=await post({t:'find',v:S.in.b,q:S.q})}catch(x){j={k:'E'}}
+  FOUND[s]=j;if($('#cd')&&key(S.q)===s&&!S.p)fill();if(j.k==='E'||j.k==='Z')delete FOUND[s]},500)}
+function qIn(i){S.q=i.value;if(S.p){seq++;S={...S,p:null,dir:S.dir&&!S.in.reg};$('#rt').innerHTML=right()}fill()}   // 입력칸은 다시 만들지 않는다 — 한글을 조합하는 중에 글자가 깨진다
+const place=p=>`<div class="place"><b>${esc(p.n)}</b>${p.a?`<span>${esc(p.a)}</span>`:''}</div>`;
+function vRes(){const p=S.p,a=ANS[p.k],back=innerWidth<820?`<button class="btn sec" style="margin-bottom:12px" onclick="find('')">다른 거래처 찾기</button>`:'';let b;
+ if(!p.k)b=`<p class="hint">${T.wait}</p>`;
+ else if(!a)b=`<div class="ans one ${p.k==='C'?'no':'mute'}"><span>${NOTE(S.in.reg?'담당':'지역')[p.k]}</span></div>`;
+ else b=`<div class="ans ${a}"><b>${NM[a]}</b><span>${T[a]}</span></div>${a==='ask'?dirBtn():''}${common()}`;
+ return `<section class="card" id="res">${place(p)}${b}</section>${dirs()}${back}`}
+const right=()=>S.p?vRes():`${innerWidth<820?'':`<section class="card"><h2>결과</h2><p class="hint">거래처를 고르면 답이 여기에 나옵니다.</p></section>`}${dirs()}`;
+function vOne(){const off=!S.left;
+ const left=`<section class="card"><h2>거래처 찾기</h2><label for="q">거래처 이름·주소·사업자번호</label><input id="q" type="search" autocomplete="off" maxlength="60" value="${esc(S.q)}" ${off?'disabled':'placeholder="두 글자부터 찾습니다"'} oninput="qIn(this)"><p class="hint${off?' warn':''}" id="hh">${off?T.zero:T.hosp}</p><div id="cd"></div></section>`;
+ return who()+`<div class="split"><div>${left}</div><div id="rt">${right()}</div></div>`}
+/* ── 엑셀 일괄(거래 업체만). 파일은 이 기기에서 읽고, 번호·이름·주소만 100처씩 서버로 보낸다. 결과 = 원본 열 + 거래처 가능 여부 열 하나 ── */
+const COL='거래처 가능 여부',NK=['거래처명','병원명','요양기관명','의료기관명','기관명','의원명','상호명','상호','실납처명','처방처','병의원','거래처','병원','의원','사업자명'],NX=/업체|대표|코드|담당|주소|소재지|구분|번호|전화|등급|유형|지역|메모|비고/;
+const lib=()=>window.ExcelJS?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/exceljs.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+const cellText=c=>{try{const v=c.value;return v==null?'':typeof v==='number'?String(v):String(c.text||'').trim()}catch(e){return ''}};
+/* 번호 열 = 사업자번호 꼴 값이 가장 많은 열(업체·담당 등 열은 뺌), 이름 열 = 머리글로. 열이 찾아지는 보이는 시트 가운데 줄이 가장 많은 시트를 쓴다 */
+function readSheet(wb){const vis=wb.worksheets.filter(w=>w.state==='visible');return (vis.length?vis:wb.worksheets).map(readOne).filter(Boolean).reduce((a,x)=>!a||x.rows.length>a.rows.length?x:a,null)}
+const isNo=t=>/^[1-9]\d{2}-?\d{2}-?\d{5}$/.test(String(t||'').replace(/\s/g,''));
+function readOne(ws){const R=[];let nc=0;ws.eachRow((r,i)=>{const v=[];r.eachCell((c,j)=>{if(c.value!=null)nc=Math.max(nc,j);const t=cellText(c);if(t)v[j]=t});R.push([i,v])});
+ const key=t=>String(t||'').replace(/\s+/g,''),no=t=>/사업자.*번호|등록번호/.test(t)&&!/업체|대표|코드|담당/.test(t),nm=t=>t&&!/\d/.test(t)&&t.length<13&&!NX.test(t)&&NK.some(k=>k.length<3?t===k||k==='상호'&&t.includes(k):t.includes(k)),ad=t=>/주소|소재지/.test(t)&&!/업체|메일/.test(t);
+ let h=-1,best=0;R.slice(0,15).forEach(([,v],i)=>{const k=v.map(key),s=[no,nm,ad].filter(f=>k.some(t=>t&&t.length<16&&f(t))).length;if(s>best&&!v.some(isNo)){best=s;h=i}});
+ const H=h<0?[]:Array.from({length:nc+1},(_,c)=>key(R[h][1][c])),data=R.slice(h+1),cs=Array.from({length:nc},(_,c)=>c+1);
+ let b=0,m=0;cs.forEach(c=>{if(/업체|대표|코드|담당|전화|연락처/.test(H[c]||''))return;const n=data.filter(([,v])=>isNo(v[c])).length*(no(H[c]||'')?1000:1);if(n>m){m=n;b=c}});
+ if(!b)b=cs.find(c=>no(H[c]||''))||0;
+ let n=0;for(const k of NK){n=cs.find(c=>c!==b&&nm(H[c]||'')&&(k.length<3?H[c]===k||k==='상호'&&H[c].includes(k):H[c].includes(k)))||0;if(n)break}
+ const a=cs.find(c=>c!==b&&ad(H[c]||''))||0;if(!b&&!n)return null;
+ return {ws,nc,head:h<0?0:R[h][0],rows:data.map(([i,v])=>({i,b:b&&v[b]||'',n:n&&v[n]||'',a:a&&v[a]||''})).filter(r=>(r.b||r.n)&&(isNo(r.b)||![r.b,r.n].some(t=>/^(합계|소계|총계|계$)/.test(key(t)))))}}
+async function upload(f){if(!f||S.busy||!S.left)return;const my=++xseq,on=()=>my===xseq,bad=e=>{if(on()){S={...S,busy:'',x:{e}};draw()}};
+ if(!/\.xlsx$/i.test(f.name))return bad(T.xtype);S={...S,x:null,dir:false,busy:T.wait};draw();let wb,x;
+ try{await lib();wb=new ExcelJS.Workbook();await wb.xlsx.load(await f.arrayBuffer());x=readSheet(wb)}catch(e){return bad(T.err)}
+ if(!x||!x.rows.length)return bad(T.xcol);
+ let left=S.left;for(let i=0;i<x.rows.length;i+=100){const g=x.rows.slice(i,i+100);let ks;
+  if(left)try{const j=await post({t:'rows',v:S.in.b,n:S.in.n,rows:g.map(r=>[r.b,r.n,r.a])});ks=j.rows;left=j.left}catch(e){x.rows.slice(i).forEach(r=>r.k='E');break}
+  g.forEach((r,j)=>r.k=ks?ks[j]:'Z');if(!on())return;S.left=left;S.busy=`${T.wait} ${Math.min(i+100,x.rows.length)}/${x.rows.length}처`;draw()}
+ if(!on())return;S={...S,busy:'',left,x:{...x,wb,file:f.name}};draw();$('#xres').scrollIntoView({block:'nearest'})}
+const xtext=r=>ANS[r.k]?NM[ANS[r.k]]:NOTE('담당')[r.k];
+async function save(){const {ws,wb,nc,head,rows,file}=S.x,c=nc+1;
+ if(head){const t=ws.getCell(head,c),o=ws.getCell(head,nc);t.value=COL;t.style={...o.style}}
+ rows.forEach(r=>{ws.getCell(r.i,c).value=xtext(r)});ws.getColumn(c).width=Math.max(18,ws.getColumn(c).width||0);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=file.replace(/\.xlsx$/i,'')+'_조회결과.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}
+function vXls(){const N=11,x=S.x,done=x&&x.rows,off=!S.left||S.busy;
+ const up=`<section class="card"><h2>엑셀 일괄 조회</h2><p class="hint" style="margin:0 0 14px">사업자번호나 거래처 이름이 있는 엑셀이면 됩니다. 하루 700처까지 조회합니다.</p><input id="f" type="file" accept=".xlsx" hidden onchange="upload(this.files[0])"><button class="btn" ${off?'disabled':''} onclick="$('#f').click()">${done?'엑셀 파일 다시 올리기':'엑셀 파일 올리기'}</button>${S.busy?`<p class="hint">${S.busy}</p>`:done?`<p class="hint">${esc(x.file)} · ${x.rows.length}처</p>`:x?`<p class="hint warn">${x.e}</p>`:''}${S.left||S.busy?'':`<p class="hint warn">${T.zero}</p>`}</section>`;
+ if(!done)return who()+up;
+ const B={ok:0,ask:0,no:0,etc:0};x.rows.forEach(r=>B[ANS[r.k]||'etc']++);const rows=x.rows.slice(0,N),bz=r=>num(r.b).length===10?biz(num(r.b)):r.b;
+ const res=`<section class="card" id="xres"><h2>${x.rows.length}처 결과</h2><div class="sum">${['ok','ask','no'].map(a=>`<div class="li">${pill(a)}<span>${T[a]}</span><span class="ct">${B[a]}처</span></div>`).join('')}<div class="li"><span class="pill mute">안내</span><span>답 대신 안내가 적힌 줄</span><span class="ct">${B.etc}처</span></div></div>${B.ask?dirBtn():''}
+ <h2 style="margin-top:18px">미리 보기</h2>
+ <div class="ph">${rows.map(r=>{const a=ANS[r.k];return `<div class="xr"><b>${esc(r.n||bz(r))}</b>${r.n&&r.b?`<small>${esc(bz(r))}</small>`:''}${a?`<div class="xg"><span>${COL}</span>${pill(a)}</div>`:`<p class="xn">${xtext(r)}</p>`}</div>`}).join('')}</div>
+ <div class="pc tw"><table><thead><tr><th>거래처명</th><th>사업자번호</th><th class="new">${COL}</th></tr></thead><tbody>${rows.map(r=>`<tr><th>${esc(r.n)}</th><td class="nb">${esc(bz(r))}</td><td class="mid">${ANS[r.k]?pill(ANS[r.k]):xtext(r)}</td></tr>`).join('')}</tbody></table></div>
+ <p class="hint">앞 ${rows.length}처만 보여 드립니다. 엑셀로 받으시면 원본 오른쪽에 ‘거래처 가능 여부’ 열이 붙습니다.</p>${common()}<button class="btn sec" style="margin-top:12px" onclick="save()">결과 엑셀 받기</button></section>`;
+ return who()+up+res+dirs()}
+function keep(){const y=scrollY;draw();scrollTo(0,y)}
+function draw(){$('#nav').hidden=!(S.in&&S.in.reg);$$('#nav button').forEach(b=>{b.disabled=!!S.busy;b.dataset.t===S.t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
+ $('#m').innerHTML=!S.in?vLogin():S.t==='xls'?vXls():vOne();if($('#cd'))fill()}
+$$('#nav button').forEach(b=>b.onclick=()=>{S.t=b.dataset.t;S.dir=false;draw();scrollTo(0,0)});
+draw();
+</script></body></html>
