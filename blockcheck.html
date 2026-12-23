@@ -154,6 +154,7 @@ details.rules ul{padding-left:18px;margin:6px 0 0}
     <summary>판정 기준</summary>
     <ul>
       <li><b>로컬</b> (채널매핑 담당 부서 기준) — 다른 CSO 코드 있음 → 불가 / 한올 담당자(영업부·MS팀 등) 있음 → 불가 / 대웅 담당자(DW·DA·DB·폴라리스)만 → <b>협의필요</b> / 영업기획팀·영업관리팀만 담당(비활성처) → 가능 / 담당 없음(비거래처) → 가능</li>
+      <li id="rule2" hidden><b>로컬 2코드</b> — 품목을 함께 적으면 <b id="rule2n"></b><span id="rule2j"></span> 다른 CSO 코드가 있어도 품목군마다 따로 판정합니다: 한올 영업부(MS팀·영업기획·영업관리 제외) 담당 → 불가 / 그 품목군의 최근 6개월 처방 있음 → 불가 / <b>PRM 블럭신청 후 6개월 이내</b> → 불가 / 대웅 담당 → 협의필요 / 기존 CSO 2곳 이상 → 가능(협의필요) / 그 외 → 가능. <span id="rule2b" hidden>바이오탑 6품목은 한 군입니다. </span>'알파본'으로 찾으면 알파본연질캡슐(로컬 기본 판정)과 알파본디(2코드) 두 줄이 나옵니다. 그 밖의 품목은 로컬 기본 판정입니다.<br><b>병원 묶음</b> — 바이오탑 캡슐 4품목 / 바이오탑 파우더 2품목 / 알파본연질캡슐·알파본디 / 한시움 20·40mg은 묶음 안 한 품목이라도 불가면 모두 불가입니다(가장 나쁜 판정).</li>
       <li><b>병원</b> (품목을 함께 입력) — 그 품목의 최근 6개월 매출(DW·HA병원) 있음 → 불가 / <b>PRM 블럭신청 후 6개월 이내(신규 블럭 유예)</b> → 매출이 안 보여도 불가(OCS 2개월 지연) / <b>CRM(일일보고) 진행 중</b>: DC접수 이상 업체가 있으면 불가 / <b>110대 병원</b>은 DC접수 전 복수오픈 3곳 미만이면 가능(협의필요)·3곳이면 불가 / 110대가 아닌 병원은 진행 중 업체가 있으면 불가(복수오픈 없음) / 그 외 매출 없음 → 가능. 단 MS팀·한올영업부·대웅영업부가 담당하거나 다른 CSO 코드·6개월 지난 PRM 신청이 있으면 <b>가능(협의필요)</b>. 품목을 안 적으면 '품목 입력 필요'와 품목별 목록을 보여 줍니다.</li>
       <li><b>탈모</b>(품목에 '탈모' 또는 헤어그로·아다모·판그로·미녹필) — 탈모 블럭 사이트 값으로 판정합니다(기준 v3). 신청 품목 = 적은 탈모 품목(이름 없이 '탈모'만 적으면 4품목 전부, 판그로액은 영업부 전용이라 신청하면 그 품목 불가). 거래처 단위 먼저: 영업부 단독 코드 → 불가 / 250m 안 지정할 약국 없음(남은 약국이 모두 다른 블럭 지정이어도) → 불가. 그다음 신청 품목마다 같은 품목의 기존 처방을 봅니다: 없음 → 승인 / 신청 업체 본인 → 승인(기준점 없음) / 영업부 담당자 → 금액과 상관없이 승인 + 기준점(그 거래처 영업부 담당자의 직전 6개월 월평균 — 수수료는 기준점보다 늘어난 만큼만, <b>신청 업체에 반드시 알리고 진행</b> = '승인 — 업체 소통 필수') / 다른 CSO 업체 → 불가 / MS 업체가 처방 중인데 신청 업체를 안 적음 → 업체 확인. 품목 판정이 섞이면 '품목별'. 카드에는 신청 품목과 상관없이 그 거래처의 탈모 품목별 현재 실적(누가·직전 6개월 월평균 수량·금액)을 보여 줍니다. 문전약국 = 250m 안 최대 3처(같은 건물 → 탈모 처방 나오는 약국 가까운 순 → 처방 없는 약국 가까운 순, 폐업·다른 블럭 지정 제외(품목이 달라도), 상시 저가 약국은 헤어그로 신청에서만 제외). 고른 약국의 탈모 수량은 참고입니다(기준점 아님). 불가 거래처와 불가 품목은 문전약국·기준점·결재의견을 보여 주지 않습니다. 병원은 기존 병원 판정이 우선이고 탈모 카드는 참고입니다. 비대면 진료처는 탈모 품목 거래 대상이 아닙니다(필터로는 가리지 못해 안내만). 사이트 조회가 실패하면 탈모 카드만 '조회 실패'로 나오고 다른 판정은 그대로입니다.</li>
       <li><b>품목</b>은 한올 약가표 품목만 판정합니다. 약가표에 없는 품목은 조회되지 않습니다.</li>
@@ -224,6 +225,8 @@ function ready(){
   const ikAll=D.items.map(([,n])=>famOf(n)||pkey(n));
   if(Array.isArray(D.HP)&&D.HP.length){const src=new Map(D.items);D.items=D.HP.map(([n,cs,form,main])=>[cs[0]||'',n,cs,form,!!main,cs.map(c=>src.get(c)).find(x=>/[가-힣]/.test(x||''))||n])}
   D.ik=D.items.map(x=>famOf(x[5]||x[1])||pkey(x[5]||x[1]));D.ikSet=new Set(ikAll.concat(D.ik));
+  D.hn=D.items.length;SOON.forEach(n=>{if(onG(TWO.find(t=>t.nm===n))&&!D.items.some(x=>x[1].startsWith(n)))D.items.push(['',n,[],'출시 전 · 로컬만',true,n])});   // [12-24] 로미브·한클로 — 병원 판정·품목 엑셀은 앞 hn개(약가표)만 본다
+  $('#rule2').hidden=!D.P;$('#rule2n').textContent=twoNames();$('#rule2j').textContent=eunNeun(twoNames());$('#rule2b').hidden=!onG(TWO.find(t=>t.g==='B'));
   D.M={};D.MN={};(Array.isArray(D.m)?D.m:[]).forEach(([b,p,v,s,rpm,src,h,t])=>{const e={keys:prodKeys(p),p,v,s,si:STG.indexOf(s),rpm,src,h,is110:t===undefined?1:(t?1:0)};if(b)(D.M[b]||(D.M[b]=[])).push(e);else{const k=nname(h);if(k)(D.MN[k]||(D.MN[k]=[])).push(e)}});   // 사업자번호 없는 CRM 행은 병원명으로 · t(110대)는 v54부터, 없으면 110대로 간주
   const crm=Array.isArray(D.m)?` · CRM 진행 ${D.m.length}건(실시간)`:' · ⚠ CRM 진행 정보 없음(판정에 미반영)';
   $('#asof').textContent=`기준 ${D.meta['기준일']} · 로컬 ${Object.keys(D.L).length.toLocaleString()}곳 · 병원 ${Object.keys(D.H).length.toLocaleString()}곳`+crm+(D.F?` · 펙수프라잔(대웅 거래처) ${Object.keys(D.F).length.toLocaleString()}곳`:'');
@@ -269,8 +272,15 @@ function judgeLocal(b){
    한올 영업부 담당(HA_ — MS팀·영업기획·영업관리 제외) → 불가 / 그 품목군 최근 6개월 처방(MS팀 평가실적 — 빌더 T) → 불가
    (알파본군 = 알파본연질캡슐 + 알파본디 — 서로 대체될 수 있어 한 군) / 대웅·기타 담당 → 협의필요 / 기존 CSO 업체 2곳 이상(품목 무관) → 가능(협의필요)
    / 그 외(CSO 0~1곳) → 가능. 승인 후 3개월 처방이 없으면 블록 오픈 — 회신 문구에 안내. 다른 품목·품목 없는 로컬은 judgeLocal 그대로 */
-const TWO=[{g:'N',re:/^NORT/,lab:'노르믹스',grp:'노르믹스'},{g:'A',re:/^AFDT/,lab:'알파본디',grp:'알파본군(알파본연질캡슐·알파본디)'}];
-const twoOf=i=>TWO.find(t=>t.re.test(D.items[i][0]));
+const TWO=[{g:'N',re:/^NORT/,lab:'노르믹스',grp:'노르믹스'},{g:'A',re:/^AFDT/,lab:'알파본디',grp:'알파본군(알파본연질캡슐·알파본디)'},
+  /* [12-24 박본님 "지부장 블럭조회에도 새 기준 적용해줘" — 명세 §3 R1·R4 → 같은 날 "출시된 다섯 군"] 아래 5개 군은 자료의 D.G(빌더 TWO_ON, 지금 'NAXBP' = 로미브·한클로만 꺼짐)에 글자가 있을 때만 켜진다. 꺼진 군은 전과 같이 로컬 기본 판정. 로컬 PRM 유예(최근 6개월 신청 = 불가, 6개월 지난 것은 안 봄) · 알파본 두 줄은 자료에 D.P(품목군별 최근 PRM 신청)가 있을 때만 켜진다 — 옛 자료를 받으면 옛 기준 그대로 */
+  {g:'B',re:/^(BTDC|BTHC|BTIP|BTHP)/,lab:'바이오탑군',grp:'바이오탑군',nw:1},{g:'X',re:/^ACTT/,lab:'앱시토',grp:'앱시토',nw:1},{g:'P',re:/^PRNT/,lab:'프레논',grp:'프레논',nw:1},
+  {g:'R',nm:'로미브',lab:'로미브',grp:'로미브',nw:1},{g:'K',nm:'한클로',lab:'한클로',grp:'한클로',nw:1}];   // 출시 전 두 품목은 약호가 없어 이름으로 찾는다
+const SOON=['로미브','한클로'],SOON_NOTE='로미브·한클로는 출시 전이라 지금은 로컬 거래처만 조회됩니다.';
+const twoNames=()=>TWO.filter(onG).map(t=>t.lab).join('·'),eunNeun=s=>(s.charCodeAt(s.length-1)-44032)%28?'은':'는';   // 화면에 적는 켠 군 이름과 조사
+const onG=t=>!t.nw||!!D.P&&String(D.G||'').includes(t.g);   // 켠 품목군인가
+const twoOf=i=>TWO.find(t=>onG(t)&&(t.nm?String(D.items[i][1]).startsWith(t.nm):t.re.test(D.items[i][0])));
+const prmOf=(b,g)=>{const p=((D.P&&D.P[b])||{})[g],t=new Date();t.setHours(0,0,0,0);return p&&graceEnd(p[1])>t?p:null};   // 유예 중인 최근 신청 [업체, 신청일] — 병원과 같은 셈(조회하는 날 기준)
 const TWO_NOTE='승인 후 3개월간 처방이 없으면 블록이 오픈됩니다.';
 const twoNote=r=>r.cso.length?' '+TWO_NOTE:'';   // CSO 코드가 없는 로컬은 첫 코드라 2코드 안내를 붙이지 않는다(박본님 11-03 '일반 가능 문구')
 const R2={'가능':1,'가능(협의필요)':2,'협의필요':3,'불가':4};
@@ -297,18 +307,20 @@ function judgeTwo(b,want){
   const who=f=>[...new Set(cm.filter(f).map(pname))].join(', ');
   const isSales=r=>side(r[0])==='한올'&&!/^HA_MS팀/.test(r[0]);   // 한올 영업부 — MS팀은 영업부가 아님(박본님 11-03)
   const isDw=r=>side(r[0])==='대웅'||side(r[0])==='기타';
-  const req=[],seen=new Set(),hasD=want.some(w=>w.idx.some(i=>/^AFDT/.test(D.items[i][0])));   // '알파본' 조회 = 연질캡슐·알파본디가 함께 잡힘 → 같은 군이라 알파본디 한 줄로(11-06 박본님)
+  const req=[],seen=new Set(),hasD=!D.P&&want.some(w=>w.idx.some(i=>/^AFDT/.test(D.items[i][0])));   // '알파본' 조회 = 연질캡슐·알파본디가 함께 잡힘 → [12-24] 두 줄(연질캡슐 = 로컬 기본, 알파본디 = 2코드). 옛 자료면 알파본디 한 줄(11-06)
   want.forEach(w=>w.idx.forEach(i=>{
     if(hasD&&/^AFBT/.test(D.items[i][0]))return;
     const t=twoOf(i),key=t?t.g:'i'+i;if(seen.has(key))return;seen.add(key);
     if(isSole(i)){req.push({label:D.items[i][1],rep:D.items[i][1],v:'불가',det:SOLE});return}
     if(!t){let v=base.v,det=base.reason+(isFexu(i)?' (로컬 기본 판정)':' (2코드 품목 아님 — 로컬 기본 판정)');if(isFexu(i))[v,det]=fxAdj(v,det,b,'로컬');req.push({label:D.items[i][1],rep:D.items[i][1],v,det});return}
-    const s=T[t.g];let v,det;
+    const s=T[t.g],pg=prmOf(b,t.g);let v,det;
     if(cm.some(isSales)){v='불가';det=`한올 영업부 거래처 (${who(isSales)}) — 2코드 진입 불가`}
     else if(s){v='불가';det=`최근 6개월 ${t.grp} 처방 有 (${s[2]} ${won(s[0])}원 · 마지막 ${s[1].slice(0,4)}.${s[1].slice(4)}월)`}
+    else if(pg){v='불가';det=`PRM 블럭신청 ${pg[0]} (${pg[1]}) — 신규 블럭 유예 중(~${dstr(graceEnd(pg[1]))}), 처방 반영 전`}
     else if(cm.some(isDw)){v='협의필요';det=`대웅 담당자 (${who(isDw)}) — 협의필요`}
     else if(cso.length>=2){v='가능(협의필요)';det=`기존 CSO ${cso.length}곳 (${cso.join(', ')}) — 협의필요`}
     else{v='가능';det=`최근 6개월 ${t.grp} 처방 없음 · `+(cso.length?`기존 CSO 1곳 (${cso[0]})`:cm.length?'CSO 코드 없음':'비거래처')}
+    if(t.g==='X')[v,det]=fxAdj(v,det,b,'로컬');   // 앱시토는 2코드 답 위에 그룹사 기준을 그대로 얹는다
     req.push({label:t.lab+(cso.length?' 2코드':''),rep:t.lab,v,det,two:1});
   }));
   const vs=[...new Set(req.map(q=>q.v))];
@@ -331,15 +343,18 @@ function pkey(v){let s=String(v==null?'':v).replace(/\([^)]*\)/g,'').replace(/�
   s=s.replace(PFORM,'');s=s.replace(/\d+(\.\d+)?\s*(㎍|mcg|mg|g|iu|ml|㎎|㎖|㎕|㎏|kg|%)?/gi,'');s=s.replace(PFORM,'');s=s.replace(PFORM,'');s=s.replace(/[,\/].*$/,'');return s.replace(/[\s​]/g,'').toLowerCase()}
 const prodKeys=p=>String(p||'').split(/[,\/]/).map(x=>famOf(x)||pkey(x)).filter(k=>k.length>=2);   // 기준품명 '바이오탑하이/디포르테' → 조각마다
 function mboMatch(e,i){const ik=D.ik[i];return e.keys.some(k=>k===ik||(!D.ikSet.has(k)&&k.length>=3&&ik.includes(k)))}   // 조각이 어떤 품목의 키 자체면 같은 키만(알파본↔알파본디 구분), 아니면 포함(바이오탑하이→하이포르테·하이듀얼…)
+/* 병원 묶음(12-24, 명세 §3 R3) — 묶음 안에서 가장 나쁜 판정이 모두의 판정(프레논 계열과 같은 방식) */
+const BUNDLE=[['바이오탑 캡슐',/^(BTHC|BTDC)/],['바이오탑 파우더',/^(BTIP|BTHP)/],['알파본군',/^(AFBT|AFDT)/],['한시움',/^HXUT/]];
 const RANK={'불가':3,'가능(협의필요)':2,'가능':1};
 const mboOf=b=>(D.M[b]||[]).concat((D.L[b]&&D.L[b][0]&&D.MN[nname(D.L[b][0])])||[]);   // CRM 진행 블럭 — 사업자번호, 없으면 영업관리 거래처명으로
 function judgeHosp(b,want){   // want = itemIdx 결과(요청 품목) 또는 null
   const h=D.H[b]||{s:{},p:{}},l=D.L[b],cm=l?l[4]:[],cso=csoOf(l),pr=h.p||{},today=new Date();today.setHours(0,0,0,0);
   const act=[...new Set(cm.filter(r=>side(r[0])!=='비활성').map(pname))];   // MS팀·한올영업부·대웅영업부 등 실제 담당
   const hy=[];if(act.length)hy.push('담당 '+act.join(', '));if(cso.length)hy.push('CSO 코드 보유 '+cso.join(', '));
-  const per={},det={},g={'가능':[],'가능(협의필요)':[],'불가':[]},mbAll=mboOf(b);
+  const want0=want,soon=!!want&&want.some(w=>w.idx.some(i=>i>=D.hn));if(soon)want=null;   // 로미브·한클로는 출시 전이라 병원은 판정하지 않는다
+  const items=D.items.slice(0,D.hn),bd={},per={},det={},g={'가능':[],'가능(협의필요)':[],'불가':[]},mbAll=mboOf(b);
   const vtxt=e=>`${e.v||'업체 미기재'} ${e.s||'단계 미입력'}${e.rpm?'·'+e.rpm:''}`;
-  D.items.forEach(([code,nm,cs],i)=>{
+  items.forEach(([code,nm,cs],i)=>{
     const cc=cs||[code],s=h.s[cc.find(c=>h.s[c])],p=pr[cc.find(c=>pr[c])],ge=p&&graceEnd(p[1]),mb=mbAll.filter(e=>mboMatch(e,i)),dc=mb.filter(e=>e.si>=3).sort((a,b)=>b.si-a.si);
     if(isSole(i)){per[i]='불가';det[i]=SOLE}
     else if(s&&(s[0]||s[1])){per[i]='불가';det[i]=`최근 6개월 매출 有 (DW ${won(s[0])} / HA ${won(s[1])})`}
@@ -355,7 +370,8 @@ function judgeHosp(b,want){   // want = itemIdx 결과(요청 품목) 또는 nul
   });
   FAM.forEach(f=>{const ix=D.items.map((_,i)=>i).filter(i=>D.ik[i]===f);if(new Set(ix.map(i=>per[i])).size<2)return;   // 프레논은 계열 하나 — 카드·엑셀 모두 가장 나쁜 판정
     const w=ix.slice().sort((a,b)=>RANK[per[b]]-RANK[per[a]])[0],v=per[w],t=`${D.items[w][1]} — ${det[w]}`;ix.forEach(i=>{per[i]=v;det[i]=t})});
-  D.items.forEach((_,i)=>g[per[i]].push(i));
+  if(D.P)BUNDLE.forEach(([lab,re])=>{const ix=items.map((_,i)=>i).filter(i=>re.test(D.items[i][0])),w=ix.slice().sort((a,b)=>RANK[per[b]]-RANK[per[a]])[0],v=per[w],t=`${lab} 묶음 — ${D.items[w]&&D.items[w][1]} ${det[w]}`;ix.forEach(i=>{if(per[i]!==v){per[i]=v;det[i]=t;bd[i]=lab}})});
+  items.forEach((_,i)=>g[per[i]].push(i));
   let v,reason,req=null;
   if(want&&want.length){
     // 요청 조각 → 그룹(일반 품목 1개 = 그룹 1개, 프레논처럼 계열 조각은 그 계열 전 품목이 그룹 1개 = 가장 나쁜 판정)
@@ -365,20 +381,19 @@ function judgeHosp(b,want){   // want = itemIdx 결과(요청 품목) 또는 nul
     const vs=[...new Set(req.map(q=>q.v))];
     v=vs.length===1?vs[0]:vs.includes('불가')?'확인필요':'가능(협의필요)';
     reason=(v==='확인필요'?'요청 품목별 판정이 다름 — ':'')+req.map(q=>`${q.label}=${q.v}`).join(', ')+(v!=='불가'&&hy.length?' · '+hy.join(' · '):'');
-  }else{v='품목 입력 필요';reason=`병원은 품목을 함께 입력해 주세요 — 가능 ${g['가능'].length} · 가능(협의필요) ${g['가능(협의필요)'].length} · 불가 ${g['불가'].length}`}
+  }else{v='품목 입력 필요';reason=(soon?SOON_NOTE+' ':'')+`병원은 품목을 함께 입력해 주세요 — 가능 ${g['가능'].length} · 가능(협의필요) ${g['가능(협의필요)'].length} · 불가 ${g['불가'].length}`}
   const cls=v==='가능'?'ok':v==='가능(협의필요)'?'warn':v==='불가'?'no':'chk';
-  return {kind:'병원',b,v,cls,reason,per,det,g,req,want,act,cso,hy,cf:(D.C&&D.C[b])||[],l,h};
+  return {kind:'병원',b,v,cls,reason,per,det,bd,soon,g,req,want:want0,act,cso,hy,cf:(D.C&&D.C[b])||[],l,h};
 }
 const cfText=c=>`${ymd(c[0])} · ${c[3]||'품목 미기재'} · ${c[4]||'-'}${c[5]?' (코드생성 '+c[5]+')':''} · ${c[1]}${c[2]?'/'+c[2]:''}${c[6]?' · '+c[6]:''}`;   // 영업관리 컨펌 1건 요약
-function judge(b,want){return isHosp(b)?judgeHosp(b,want):judgeL(b,want)}   // 로컬은 노르믹스·알파본디를 적었을 때만 2코드 판정(11-03)
+function judge(b,want){return isHosp(b)?judgeHosp(b,want):judgeL(b,want)}   // 로컬은 2코드 품목군(TWO)을 적었을 때만 2코드 판정(11-03 · 12-24 켠 군만)
 function replyText(r){
   const nm=nameOf(r.b),id=nm.startsWith('(')?`거래처(${fmtBiz(r.b)})`:`${nm}(${fmtBiz(r.b)})`;
   if(r.kind==='로컬'&&r.why==='two'){   // 2코드(11-03) — 가능·협의엔 3개월 오픈 안내 1줄(박본님)
-    const its=r.req.map(q=>q.rep).join(', ');
-    if(r.v==='가능')return r.cso.length?`문의주신 ${id}의 ${its} 품목은 2코드로 거래 진행 가능합니다. ${TWO_NOTE}`:`문의주신 ${id}의 ${its} 품목은 거래 진행 가능합니다.`;
-    if(r.v==='불가')return `문의주신 ${id}의 ${its} 품목은 현재 거래가 어렵습니다.`;
-    if(r.v==='확인필요')return `문의주신 ${id}의 요청 품목은 품목별로 확인 후 다시 안내드리겠습니다.`;
-    return `문의주신 ${id}의 ${its} 품목은 협의가 필요합니다. 확인 후 다시 안내드리겠습니다.${twoNote(r)}`;
+    const say=(v,its,two)=>`${its} 품목은 `+(v==='가능'?(two&&r.cso.length?`2코드로 거래 진행 가능합니다. ${TWO_NOTE}`:'거래 진행 가능합니다.'):v==='불가'?'현재 거래가 어렵습니다.':`협의가 필요합니다. 확인 후 다시 안내드리겠습니다.${two?twoNote(r):''}`);
+    if(r.v!=='확인필요')return `문의주신 ${id}의 `+say(r.v,r.req.map(q=>q.rep).join(', '),true);
+    if(r.req.length===2&&r.req.every(q=>/^알파본/.test(q.rep)))return `문의주신 ${id}의 `+r.req.map(q=>say(q.v,q.rep,q.two)).join(' ');   // 알파본디·알파본연질캡슐 두 줄이 갈리면 줄마다 한 문장(12-24 박본님 "품목별로 풀어 쓰기")
+    return `문의주신 ${id}의 요청 품목은 품목별로 확인 후 다시 안내드리겠습니다.`;
   }
   if(r.kind==='로컬'){
     if(r.cls==='ok')return `문의주신 ${id}은(는) 한올바이오파마 ${r.why==='new'?'비거래처':'비활성 거래처'}로 확인되어 거래 진행 가능합니다.`;
@@ -399,7 +414,7 @@ function replyText(r){
    상태 = 카드 판정 그대로(D.items = 약가표, 프레논은 계열 하나 = 가장 나쁜 판정). 약호 없는 신규 품목은 매출이 없으므로 CRM 진행·담당만 본다. 사유·업체명은 파일에 넣지 않는다 */
 function hpRows(r){
   const LB={'가능':'거래 가능','가능(협의필요)':'협의 필요','불가':'거래 불가'},OD={'가능':0,'가능(협의필요)':1,'불가':2};
-  return D.items.map(([,n,,form,main],i)=>{const v=r.per[i];return {n,form,main:!!main,v,lb:LB[v],o:OD[v]}})
+  return D.items.slice(0,D.hn).map(([,n,,form,main],i)=>{const v=r.per[i];return {n,form,main:!!main,v,lb:LB[v],o:OD[v]}})
     .sort((a,b)=>a.o-b.o||b.main-a.main||a.n.localeCompare(b.n,'ko'));   // 가능 → 협의 필요 → 불가, 그 안에서 주요 품목 먼저(박본님)
 }
 async function hpFile(r){
@@ -438,7 +453,7 @@ function card(r){
   const msL=l&&l[5].length?`<dt>CSO 마스터</dt><dd>${l[5].map(m=>esc(m[0])+' — '+esc(m[1]||'-')+(csoMgr(m)?' · <b>'+esc(csoMgr(m))+'</b>':'')).join('<br>')}</dd>`:'';
   if(r.kind==='로컬'){
     const req2=r.req?`<div class="req"><b>요청 품목</b><ul>${r.req.map(q=>`<li><span class="pill ${q.v==='가능'?'ok':q.v==='불가'?'no':'warn'}">${esc(q.v)}</span> ${esc(q.label)} — ${esc(q.det)}</li>`).join('')}</ul>${r.cso.length&&r.req.some(q=>q.two)?`<div class="hint">2코드 — ${TWO_NOTE}</div>`:''}</div>`
-      :`<div class="hint" style="padding:4px 14px">노르믹스·알파본디는 로컬 2코드(11월~) — 품목을 함께 적으면 2코드로 판정합니다</div>`;
+      :`<div class="hint" style="padding:4px 14px">${D.P?twoNames()+eunNeun(twoNames())+' 로컬 2코드':'노르믹스·알파본디는 로컬 2코드(11월~)'} — 품목을 함께 적으면 2코드로 판정합니다</div>`;
     body=`${r.req?req2:`<div class="reason ${r.cls}">${esc(r.reason)}</div>`+req2}<dl>
       <dt>주소</dt><dd>${esc((l&&l[1])||'-')}</dd>
       <dt>블록</dt><dd>${esc((l&&l[2])||'-')}</dd>
@@ -451,12 +466,12 @@ function card(r){
       return idx.length>8?`<details class="grp"><summary><span class="pill ${cls}">${k} ${idx.length}</span><span class="hint">펼쳐 보기</span></summary>${inner}</details>`:`<div class="grp"><h3><span class="pill ${cls}">${k} ${idx.length}</span></h3>${inner}</div>`};
     const cf=r.cf.length?`<div class="grp cf"><h3>영업관리 컨펌 이력 <span class="hint">최근 ${Math.min(3,r.cf.length)}건 · CSO컨펌(병원)</span></h3><ul>${r.cf.slice(0,3).map(c=>`<li>${esc(cfText(c))}</li>`).join('')}</ul></div>`:'';
     const req=r.req?`<div class="req"><b>요청 품목</b><ul>${r.req.map(q=>`<li><span class="pill ${q.v==='가능'?'ok':q.v==='불가'?'no':'warn'}">${esc(q.v)}</span> ${esc(q.label)} — ${esc(q.det)}</li>`).join('')}</ul></div>`
-      :`<div class="reason chk">병원은 품목을 함께 입력해 주세요 — 위 '품목' 칸이나 같은 줄에 적으면 품목별로 판정합니다 (예: ${esc(fmtBiz(r.b))} 노르믹스)</div>`;
+      :`<div class="reason chk">${r.soon?SOON_NOTE+' ':''}병원은 품목을 함께 입력해 주세요 — 위 '품목' 칸이나 같은 줄에 적으면 품목별로 판정합니다 (예: ${esc(fmtBiz(r.b))} 노르믹스)</div>`;
     body=`${req}<dl>
       <dt>블록</dt><dd>${esc((l&&l[2])||'-')}</dd>${fxHtml(r.b)}
       <dt>담당 사무소 · 담당자</dt><dd>${reps}</dd>${msL}
     </dl>${cf}
-      <div class="grp"><span class="hint">한올 품목 ${D.items.length}개 기준 (최근 6개월 매출·담당)</span></div>
+      <div class="grp"><span class="hint">한올 품목 ${D.hn}개 기준 (최근 6개월 매출·담당)</span></div>
       ${grp('가능','ok',r.g['가능'])}${grp('가능(협의필요)','warn',r.g['가능(협의필요)'])}${grp('불가 (매출 有·신규 유예·CRM 진행·영업부 단독)','no',r.g['불가'])}`;
   }
   const rt=replyText(r),hp=r.kind==='병원'&&Array.isArray(D.HP)&&D.HP.length;
@@ -495,7 +510,7 @@ function cardText(r){
   if(l&&l[5]&&l[5].length){L.push('CSO 마스터:');l[5].forEach(m=>L.push(`  ${m[0]} — ${m[1]||'-'}${csoMgr(m)?' · '+csoMgr(m):''}`))}
   if(r.kind!=='로컬'){
     if(r.cf.length){L.push(`영업관리 컨펌 이력(최근 ${Math.min(3,r.cf.length)}건):`);r.cf.slice(0,3).forEach(c=>L.push('  '+cfText(c)))}
-    L.push(`한올 품목 ${D.items.length}개 기준(최근 6개월 매출·담당): 가능 ${r.g['가능'].length} · 가능(협의필요) ${r.g['가능(협의필요)'].length} · 불가 ${r.g['불가'].length}`);
+    L.push(`한올 품목 ${D.hn}개 기준(최근 6개월 매출·담당): 가능 ${r.g['가능'].length} · 가능(협의필요) ${r.g['가능(협의필요)'].length} · 불가 ${r.g['불가'].length}`);
     [['가능(협의필요)',r.g['가능(협의필요)']],['불가 (매출 有·신규 유예·CRM 진행·영업부 단독)',r.g['불가']]].forEach(([k,idx])=>{if(!idx.length)return;   // 카드와 같은 접기 규칙 — 8개 넘으면 수만(요청 품목은 위에 품목별로 있다)
       if(idx.length>8){L.push(`${k} ${idx.length} (품목 목록 생략 — 품목을 적어 조회하면 품목별로 나옵니다)`);return}
       L.push(`${k} ${idx.length}:`);idx.forEach(i=>L.push(`  ${D.items[i][1]} — ${r.det[i]}`))});
@@ -1045,7 +1060,7 @@ function itemIdx(req){
     const p=nkey(s),toks=s.split(/\s+/).map(nkey).filter(Boolean),code=s.trim().toUpperCase();   // '하노마린 350' → 하노마린·350이 모두 들어 있는 품목 · 'NORT200B'처럼 약호로 적어도 된다
     const multi=toks.length>1&&toks.some(t=>t.length>=2&&!STRENGTH.test(t));
     const has=(k,t)=>{if(!STRENGTH.test(t))return k.includes(t);let j=k.indexOf(t);while(j>=0){if(j===0||!/[\d.]/.test(k[j-1]))return true;j=k.indexOf(t,j+1)}return false};   // '50mg'가 '150mg'에 걸리지 않게
-    return {q:s,idx:keys.map((k,i)=>((D.items[i][2]||[D.items[i][0]]).includes(code)||k.includes(p)||p.includes(k)||(multi&&toks.every(t=>has(k,t))))?i:-1).filter(i=>i>=0)};
+    return {q:s,idx:keys.map((k,i)=>(i>=D.hn?p.includes(k):(D.items[i][2]||[D.items[i][0]]).includes(code)||k.includes(p)||p.includes(k)||(multi&&toks.every(t=>has(k,t))))?i:-1).filter(i=>i>=0)};
   };
   return parts.flatMap(s=>{
     const w=one(s);if(w.idx.length)return [w];
@@ -1082,7 +1097,7 @@ function judgeRow(cell){
   }else if(bz.length)return {v:'확인필요',cls:'chk',kind:'',reason:'사업자번호 자릿수 오류',match:''};
   else return null;
   if(!known(b)&&!bizOk(b))return {v:'확인필요',cls:'chk',kind:'',reason:'원천에 없고 사업자번호 형식 오류 — 번호 확인',match:fmtBiz(b)};
-  const bad=isHosp(b)&&item&&(!want||miss.length);   // 병원인데 적은 품목을 못 찾음 → 품목 없이 판정하지 않는다
+  const bad=isHosp(b)&&item&&(!want||miss.length||want.some(w=>w.idx.some(i=>i>=D.hn)));   // 병원인데 적은 품목을 못 찾음 → 품목 없이 판정하지 않는다
   const r=judge(b,bad?null:want),l=r.l||D.L[b],cm=l?l[4]:[];
   const out={b,kind:r.kind,v:r.v,cls:r.cls,reason:note+r.reason,match:`${nameOf(b)} (${fmtBiz(b)})`,
     who:staffOf(cm).map(p=>p.n).concat(exOf(l).map(e=>e[1])).join(', '),office:staffOf(cm).map(p=>p.o).concat(exOf(l).map(e=>e[0]||'사무소 미기재')).join(', '),cso:csoOf(l).join(', '),reply:replyText(r),req:'',sales:'',
@@ -1090,7 +1105,7 @@ function judgeRow(cell){
   if(r.kind==='로컬'&&r.req)out.req=r.req.map(q=>`${q.label}=${q.v}`+(q.v!=='가능'?` (${q.det})`:'')).join(', ');   // 2코드(11-03)
   if(r.kind==='병원'){
     out.req=r.req?r.req.map(q=>`${q.label}=${q.v}`+(q.v!=='가능'?` (${q.det})`:'')).join(', '):'';   // 가능이 아니면 품목별 사유까지(복수오픈 n/3·진행 업체 등)
-    out.sales=r.g['불가'].map(i=>{const cc=D.items[i][2]||[D.items[i][0]],hp=r.h.p||{},s=r.h.s[cc.find(c=>r.h.s[c])],p=hp[cc.find(c=>hp[c])],e=mboOf(b).filter(x=>mboMatch(x,i))[0];return `${D.items[i][1]}(${isSole(i)?'영업부 단독':s&&(s[0]||s[1])?`DW ${won(s[0])}/HA ${won(s[1])}`:p&&graceEnd(p[1])>new Date()?`PRM ${p[0]} ${p[1]} 유예 중`:e?`CRM ${e.v} ${e.s}`:'-'})`}).join(', ');
+    out.sales=r.g['불가'].map(i=>{const cc=D.items[i][2]||[D.items[i][0]],hp=r.h.p||{},s=r.h.s[cc.find(c=>r.h.s[c])],p=hp[cc.find(c=>hp[c])],e=mboOf(b).filter(x=>mboMatch(x,i))[0];return `${D.items[i][1]}(${isSole(i)?'영업부 단독':s&&(s[0]||s[1])?`DW ${won(s[0])}/HA ${won(s[1])}`:p&&graceEnd(p[1])>new Date()?`PRM ${p[0]} ${p[1]} 유예 중`:e?`CRM ${e.v} ${e.s}`:r.bd[i]?`${r.bd[i]} 묶음`:'-'})`}).join(', ');
     if(bad)Object.assign(out,{v:'확인필요',cls:'chk',reason:note+`요청 품목명 매칭 실패(${miss.length?miss.join(', '):item}) — 한올 약가표 품목만 조회됩니다`,reply:''});
   }
   return out;
