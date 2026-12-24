@@ -8,7 +8,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'NanumSquare'
 button,input{font:inherit;color:inherit}button{cursor:pointer}
 button:focus-visible,input:focus-visible,a:focus-visible,.chip:has(:focus-visible){outline:3px solid #7fb7bd;outline-offset:1px}
 .wrap{max-width:1080px;margin:0 auto;padding:18px 14px 96px}
-h1{font-size:23px;line-height:1.3;margin:4px 0 2px;font-weight:800;letter-spacing:-.3px}h2{font-size:18px;margin:0 0 8px;font-weight:800}
+h1{font-size:23px;line-height:1.3;margin:4px 0 2px;font-weight:800;letter-spacing:-.3px}h1 b{color:var(--key);font-weight:900}h2{font-size:18px;margin:0 0 8px;font-weight:800}
 .lead{color:var(--sub);margin:0 0 14px;font-size:15px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 12px}
 label{display:block;font-size:14px;font-weight:700;margin:0 0 4px}
@@ -51,7 +51,7 @@ const num=s=>s.replace(/\D/g,''),biz=d=>d.length>5?d.slice(0,3)+'-'+d.slice(3,5)
 /* 사업자번호 끝자리 검증 */
 const valid=d=>{const a=[...d].map(Number),s=[1,3,7,1,3,7,1,3,5].reduce((t,w,i)=>t+w*a[i],0)+Math.floor(a[8]*5/10);return (10-s%10)%10===a[9]};
 const T={
- name:'거래처 필터링',
+ name:'<b>로컬</b> 거래처 필터링',
  ok:'다올림사이트에서 신청하세요', ask:'담당 지부장에게 문의하세요', no:'기등록처로 현재 거래가 어렵습니다',
  shut:'폐업처로 거래가 어렵습니다', med:'의료기관만 조회됩니다', bad:'번호를 다시 확인해 주세요',
  none:w=>`저희 자료에 없는 번호입니다. 번호가 맞는지 확인해 주시고, 맞으면 ${w} 지부장에게 문의해 주세요.`,
@@ -87,7 +87,7 @@ function show(v){two=v;v?W.draw():draw();bar();scrollTo(0,0)}
 function bar(){const reg=!!(S.in&&S.in.reg);$('#tab').hidden=!reg||W.S.no;$('#nav').hidden=!reg||two;[$('#t1'),$('#t2')].forEach((b,i)=>{b.disabled=!!S.busy;!!i===two?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')})}
 /* ── 첫 화면 ── */
 function vLogin(){return `<div class="login"><h1>${T.name}</h1><p class="lead">${T.lead}</p><form class="card row" onsubmit="event.preventDefault();enter()">
-<div><label for="b">업체 사업자번호</label><input id="b" type="text" inputmode="numeric" autocomplete="off" placeholder="숫자 10자리" oninput="bizIn()"><p class="hint">조회할 거래처가 아니라, 조회하시는 업체의 번호입니다.</p></div>
+<div><label for="b">업체 사업자번호</label><input id="b" type="text" inputmode="numeric" autocomplete="off" placeholder="업체 사업자번호 10자리" oninput="bizIn()"><p class="hint">조회할 거래처가 아니라, 조회하시는 업체의 번호입니다.</p></div>
 <div id="cbox" hidden><label for="c">사업자명</label><input id="c" type="text" autocomplete="off" maxlength="40"><p class="hint" id="ch"></p></div>
 <div><label for="n">조회하는 분 이름</label><input id="n" type="text" autocomplete="off" maxlength="20"><p class="hint">조회하는 분 이름은 조회 기록 확인을 위해 6개월 동안 보관합니다.</p></div><p class="hint warn" id="e" hidden></p><button class="btn" id="go">조회 시작</button></form></div>`}
 const NAMES={};let asking='';   // 이 화면에서 이미 물어본 번호 → 사업자명('' = 목록에 없음)
