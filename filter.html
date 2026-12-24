@@ -16,6 +16,7 @@ input[type=text],input[type=search]{width:100%;min-height:48px;border:1px solid 
 input[readonly]{background:var(--key2);border-color:var(--key);font-weight:700}
 .row{display:grid;gap:12px}.hint{font-size:13.5px;color:var(--sub);margin:6px 0 0}.warn{color:var(--ask)}
 .btn{min-height:48px;border-radius:8px;border:1px solid var(--key);background:var(--key);color:#fff;font-weight:700;padding:10px 16px;width:100%}.btn.sec{background:#fff;color:var(--key)}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;margin-top:12px}
 .who{padding:10px 14px;font-size:14px}.who>div{display:flex;justify-content:space-between;align-items:center;gap:10px}.who b{font-size:15px}.who .log{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line);color:var(--sub);font-size:13.5px}.log b{font-size:13.5px;color:var(--ink);white-space:nowrap}
 .lnk{border:0;background:none;color:var(--key);font-weight:700;text-decoration:underline;padding:8px 4px;min-height:40px;white-space:nowrap}.lnk.in{padding:4px 0 0;min-height:36px;display:block;font-size:14px}.lnk.wd{padding:6px 0;min-height:0;display:inline}#dirs{scroll-margin:12px 0 76px}
 .cand{display:block;width:100%;text-align:left;background:#fff;border:0;border-top:1px solid var(--line);padding:12px 2px;min-height:48px}.cand b{display:block}.cand span{font-size:13.5px;color:var(--sub)}#cd:not(:empty){margin-top:12px}
@@ -42,9 +43,10 @@ input[type=search]:disabled{background:#eef1f4;border-color:var(--line);cursor:n
 <div class="nav" id="nav" hidden><button data-t="one">1처 조회</button><button data-t="xls">엑셀 일괄</button></div>
 <main class="wrap" id="m"></main>
 <script>
-/* 설정: url = 거래처 조회 서버 · url2 = 2코드 품목 확인 서버(배포가 따로다) · dirs = 지역별 지부장 연락처. 이 파일에는 거래처·업체 자료를 넣지 않는다 */
+/* 설정: url = 거래처 조회 서버 · url2 = 2코드 품목 확인 서버(배포가 따로다) · apply = '가능' 답 아래 단추가 여는 다올림 신청 화면(거래처·업체 값은 붙이지 않는다) · dirs = 지역별 지부장 연락처. 이 파일에는 거래처·업체 자료를 넣지 않는다 */
 const CONFIG={url:'https://script.google.com/macros/s/AKfycbywVbicR21wmNMuT3WuN7SS2TxjU0Bh5C-rroWPLD27C_grI3CsiN72lVkMqAFfFu_hMA/exec',
  url2:'https://script.google.com/macros/s/AKfycbyAJxA37z8Ub4wCiXARURzYD8eKi0Jvk2lWWWcPqHlqc6tcymwER3q6vYqQog59ArE7/exec',
+ apply:'https://daollim.co.kr/rpm/sales/block-applications',
  dirs:[['서울/경기/인천/강원',['010-8929-3632','010-3678-4935']],['광주/전남/전북/충청/대전/세종/제주',['010-3602-9495']],['경남/부산/울산/경북/대구',['010-5060-0881']]]};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const num=s=>s.replace(/\D/g,''),biz=d=>d.length>5?d.slice(0,3)+'-'+d.slice(3,5)+'-'+d.slice(5,10):d.length>3?d.slice(0,3)+'-'+d.slice(3):d;
@@ -53,6 +55,7 @@ const valid=d=>{const a=[...d].map(Number),s=[1,3,7,1,3,7,1,3,5].reduce((t,w,i)=
 const T={
  name:'<b>로컬</b> 거래처 필터링',
  ok:'다올림사이트에서 신청하세요', ask:'담당 지부장에게 문의하세요', no:'기등록처로 현재 거래가 어렵습니다',
+ go:'다올림에서 신청하기', goh:'신청 결과는 다올림에서 확인해 주세요.',
  shut:'폐업처로 거래가 어렵습니다', med:'의료기관만 조회됩니다', bad:'번호를 다시 확인해 주세요',
  none:w=>`저희 자료에 없는 번호입니다. 번호가 맞는지 확인해 주시고, 맞으면 ${w} 지부장에게 문의해 주세요.`,
  race:'조회 뒤 다른 업체가 먼저 블럭을 진행할 수 있습니다.',
@@ -75,6 +78,7 @@ let S={...START},seq=0,xseq=0;   // 늦게 온 답을 버리는 번호: 1처와 
 const pill=a=>`<span class="pill ${a}">${NM[a]}</span>`;
 const now=()=>two?W.S:S,main=()=>S;
 const dirBtn=(sec=true)=>now().dir?'':sec?`<button class="btn sec" style="margin-top:12px" onclick="showDir()">지역별 지부장 연락처 보기</button>`:`<button class="lnk in" onclick="showDir()">지역별 지부장 연락처 보기</button>`;
+const goBtn=()=>`<a class="btn" href="${CONFIG.apply}" target="_blank" rel="noopener noreferrer">${T.go}</a><p class="hint">${T.goh}</p>`;   // 거래처 조회·2코드의 '가능' 답과 엑셀 요약에만
 const dirWord=s=>s.replace(/(지역별|담당|지역) 지부장/,'<button type="button" class="lnk wd" onclick="showDir()">$&</button>');   // 화면에 정해 둔 문장에만 쓴다(서버에서 온 값에는 쓰지 않는다)
 function showDir(){now().dir=true;two?W.keep():keep();$('#dirs').scrollIntoView({block:'nearest'})}
 const dirs=()=>!now().dir?'':`<section class="card" id="dirs"><h2>지역별 지부장 연락처</h2>${CONFIG.dirs.map(d=>`<div class="li"><span class="nm">${d[0]}</span><span class="tels">${d[1].map(n=>`<a href="tel:${n.replace(/-/g,'')}">${n}</a>`).join('')}</span></div>`).join('')}</section>`;
@@ -119,7 +123,7 @@ const place=p=>`<div class="place"><b>${esc(p.n)}</b>${p.a?`<span>${esc(p.a)}</s
 function vRes(){const p=S.p,a=ANS[p.k],back=innerWidth<820?`<button class="btn sec" style="margin-bottom:12px" onclick="find('')">다른 거래처 찾기</button>`:'';let b;
  if(!p.k)b=`<p class="hint">${T.wait}</p>`;
  else if(!a)b=`<div class="ans one ${p.k==='C'?'no':'mute'}"><span>${p.k==='X'?dirWord(NOTE(S.in.reg?'담당':'지역').X):NOTE('')[p.k]}</span></div>`;
- else b=`<div class="ans ${a}"><b>${NM[a]}</b><span>${T[a]}</span></div>${a==='ask'?dirBtn():''}${common()}`;
+ else b=`<div class="ans ${a}"><b>${NM[a]}</b><span>${T[a]}</span></div>${a==='ok'?goBtn():a==='ask'?dirBtn():''}${common()}`;
  return `<section class="card" id="res">${place(p)}${b}</section>${dirs()}${back}`}
 const right=()=>S.p?vRes():`${innerWidth<820?'':`<section class="card"><h2>결과</h2><p class="hint">거래처를 고르면 답이 여기에 나옵니다.</p></section>`}${dirs()}`;
 function vOne(){const off=!S.left;
@@ -158,7 +162,7 @@ function vXls(){const N=11,x=S.x,done=x&&x.rows,off=!S.left||S.busy;
  const up=`<section class="card"><h2>엑셀 일괄 조회</h2><p class="hint" style="margin:0 0 14px">사업자번호나 거래처 이름이 있는 엑셀이면 됩니다. 하루 700처까지 조회합니다.</p><input id="f" type="file" accept=".xlsx" hidden onchange="upload(this.files[0])"><button class="btn" ${off?'disabled':''} onclick="$('#f').click()">${done?'엑셀 파일 다시 올리기':'엑셀 파일 올리기'}</button>${S.busy?`<p class="hint">${S.busy}</p>`:done?`<p class="hint">${esc(x.file)} · ${x.rows.length}처</p>`:x?`<p class="hint warn">${x.e}</p>`:''}${S.left||S.busy?'':`<p class="hint warn">${T.zero}</p>`}</section>`;
  if(!done)return who()+up;
  const B={ok:0,ask:0,no:0,etc:0};x.rows.forEach(r=>B[ANS[r.k]||'etc']++);const rows=x.rows.slice(0,N),bz=r=>num(r.b).length===10?biz(num(r.b)):r.b;
- const res=`<section class="card" id="xres"><h2>${x.rows.length}처 결과</h2><div class="sum">${['ok','ask','no'].map(a=>`<div class="li">${pill(a)}<span>${T[a]}</span><span class="ct">${B[a]}처</span></div>`).join('')}<div class="li"><span class="pill mute">안내</span><span>답 대신 안내가 적힌 줄</span><span class="ct">${B.etc}처</span></div></div>${B.ask?dirBtn():''}
+ const res=`<section class="card" id="xres"><h2>${x.rows.length}처 결과</h2><div class="sum">${['ok','ask','no'].map(a=>`<div class="li">${pill(a)}<span>${T[a]}</span><span class="ct">${B[a]}처</span></div>`).join('')}<div class="li"><span class="pill mute">안내</span><span>답 대신 안내가 적힌 줄</span><span class="ct">${B.etc}처</span></div></div>${B.ok?goBtn():''}${B.ask?dirBtn():''}
  <h2 style="margin-top:18px">미리 보기</h2>
  <div class="ph">${rows.map(r=>{const a=ANS[r.k];return `<div class="xr"><b>${esc(r.n||bz(r))}</b>${r.n&&r.b?`<small>${esc(bz(r))}</small>`:''}${a?`<div class="xg"><span>${COL}</span>${pill(a)}</div>`:`<p class="xn">${xtext(r)}</p>`}</div>`}).join('')}</div>
  <div class="pc tw"><table><thead><tr><th>거래처명</th><th>사업자번호</th><th class="new">${COL}</th></tr></thead><tbody>${rows.map(r=>`<tr><th>${esc(r.n)}</th><td class="nb">${esc(bz(r))}</td><td class="mid">${ANS[r.k]?pill(ANS[r.k]):xtext(r)}</td></tr>`).join('')}</tbody></table></div>
@@ -201,7 +205,7 @@ function fill(){$('#cd').innerHTML=cands();$('#hh').hidden=!!$('#hosp');clearTim
   if(who_()!==me)return;FOUND[s]=j;if(two&&key(S.q)===s&&!S.p)fill();if(j.k==='E'||j.k==='Z')delete FOUND[s]},500)}
 function qIn(i){S.q=i.value;if(S.p||S.dir){seq++;S={...S,p:null,dir:false};$('#rt').innerHTML=right()}fill()}   // 입력칸은 다시 만들지 않는다 — 한글을 조합하는 중에 글자가 깨진다
 function vRes(){const p=S.p,a=ANS[p.k];
- return `<section class="card" id="res"><div class="place"><b>${esc(p.n)}</b>${p.a?`<span>${esc(p.a)}</span>`:''}</div>${!p.k?`<p class="hint">${T.wait}</p>`:a?`<div class="ans ${a}"><b>${itName(S.it)} · ${NM[a]}</b><span>${X[a]||T[a]}</span></div>${a==='ask'?dirBtn():''}<ul class="com"><li>${X.own}</li><li>${T.race}</li></ul>`:`<div class="ans one ${p.k==='C'?'no':'mute'}"><span>${p.k==='X'?dirWord(NOTES.X):NOTES[p.k]}</span></div>`}</section>${dirs()}${innerWidth<820?`<button class="btn sec" style="margin-bottom:12px" onclick="W.find('')">다른 거래처 찾기</button>`:''}`}
+ return `<section class="card" id="res"><div class="place"><b>${esc(p.n)}</b>${p.a?`<span>${esc(p.a)}</span>`:''}</div>${!p.k?`<p class="hint">${T.wait}</p>`:a?`<div class="ans ${a}"><b>${itName(S.it)} · ${NM[a]}</b><span>${X[a]||T[a]}</span></div>${a==='ok'?goBtn():a==='ask'?dirBtn():''}<ul class="com"><li>${X.own}</li><li>${T.race}</li></ul>`:`<div class="ans one ${p.k==='C'?'no':'mute'}"><span>${p.k==='X'?dirWord(NOTES.X):NOTES[p.k]}</span></div>`}</section>${dirs()}${innerWidth<820?`<button class="btn sec" style="margin-bottom:12px" onclick="W.find('')">다른 거래처 찾기</button>`:''}`}
 const right=()=>S.p?vRes():(innerWidth<820?'':`<section class="card"><h2>결과</h2><p class="hint">품목과 거래처를 고르면 답이 여기에 나옵니다.</p></section>`)+dirs();
 function vMain(){const off=!S.it||!S.left;
  const items=`<section class="card"><h2 id="il">${X.pick}</h2><p class="hint" style="margin:0">${X.one}</p><div class="chips" role="radiogroup" aria-labelledby="il">${ITEMS.map(([n,k])=>`<label class="chip"><input type="radio" name="it" value="${k}" ${S.it===k?'checked':''} ${S.left?'':'disabled'} onchange="W.setIt(this.value)">${n}</label>`).join('')}</div></section>`;
