@@ -4876,16 +4876,20 @@ function trDetail(h){
   var des=ph.filter(function(x){return x.des;}), k=h.kang.months[m];
   o+='<section><h4>지정 약국</h4><p>'+(des.length?des.map(function(x){return trE(x.p.name)+' <span class="tr-w">'+Math.round(x.d)+'m · '+who(x.p)+'</span>';}).join('<br>'):'지정 약국이 없습니다')+'</p>';
   if(k) o+='<table class="tr-t" style="margin-top:6px"><thead><tr><th>품목 (정)</th><th>기준점</th><th>'+mon+'</th><th>순증</th></tr></thead><tbody>'+Object.keys(k.items).sort(function(a,b){return k.items[b].approved-k.items[a].approved;}).map(function(c){var i=k.items[c];return '<tr'+(i.approved?'':' style="color:var(--gray4)"')+'><td>'+trE(T.items[c])+(i.approved?'':' <span class="tr-w">승인 품목 아님</span>')+'</td><td>'+trN(i.base)+'</td><td>'+trN(i.val)+'</td><td><b>'+trSign(i.inc)+trN(i.inc)+'</b></td></tr>';}).join('')+'</tbody></table>';
-  o+='</section><section><h4>직원 겹침</h4>'+trStaff(h.staff)+'</section>';
+  o+='</section><section><h4>직원 겹침</h4>'+trStaff(h.staff,D.meta)+'</section>';
   var g=h.group!=null?trGrp(h):null;
   if(g&&trS.basis==='area') o+='<section><h4>약국이 겹치는 묶음</h4><p>'+g.m.map(function(i){return trE(D.H[i].name);}).join(', ')+'<br>약국 '+g.nPharm+'처 · 순증 <b>'+trV(g.inc,1)+'정</b> <span class="tr-w">'+trMan(g.won.inc,1)+'만원</span> · 수용률 '+(g.ocsQ==null?'OCS 대기':trPct(g.rate))+'</p></section>';
   return o+'<section><p class="tr-w">승인 '+trE(h.since)+' · '+h.items.map(trE).join(', ')+'</p></section></div></div>';
 }
-function trStaff(s){ var o=[];   /* 포털 판정 그대로: near = 같은 약국을 쓰는 영업부 담당 의원, ev = 이 거래처에 이미 있는 영업부 실적, mp = 약국의 영업부 연결 */
-  (s.near||[]).forEach(function(r){ o.push('<b>'+trE(r[0])+'</b> 근처에 영업부 담당 의원 '+trE(r[1])+'처<br><span class="tr-w">'+String(r[3]).split('+').map(function(t){var k=t.match(/^(.*)\(([^,()]*),([^,]*),([^,]*)\)$/);return k?trE(k[1])+' '+trE(k[2])+', 약국까지 '+trE(k[4])+'m':trE(t);}).join('<br>')+'</span>'); });
-  (s.ev||[]).forEach(function(r){ o.push('<b>'+trE(r[0])+'</b>에 이미 있는 영업부 실적<br><span class="tr-w">'+String(r[1]).split('+').map(function(t){var k=t.split(',');return k.length>=6?trE(k[1]+' '+k[2]+' · '+k[3])+' '+(Number(k[5])<0?'−':'')+trN(Number(k[5]))+'정':trE(t);}).join('<br>')+'</span>'); });
+function trSale(v){   /* 의약사업부 평가실적의 탈모 품목 매출: [년월,원] 가장 최근 달 / [null,0] 전 기간 없음 / null 평가실적에서 못 찾음. 예전 자료(undefined)면 아무것도 안 보인다 */
+  if(v===undefined) return ''; if(!v) return ' · 매출 확인 안 됨'; if(!v[0]) return ' · 탈모 매출 없음';
+  return ' · <span style="white-space:nowrap">최근 '+trE(v[0].slice(2,4)+'.'+v[0].slice(4))+'월 '+(v[1]<10000?'1만 원 미만':trN(Math.round(v[1]/10000))+'만 원')+'</span>'; }
+function trStaff(s,meta){ var o=[];   /* 포털 판정 그대로: near = 같은 약국을 쓰는 영업부 담당 의원, ev = 이 거래처에 이미 있는 영업부 실적, mp = 약국의 영업부 연결 */
+  (s.near||[]).forEach(function(r){ o.push('<b>'+trE(r[0])+'</b> 근처에 영업부 담당 의원 '+trE(r[1])+'처<br><span class="tr-w">'+(Array.isArray(r[2])?r[2].map(function(k){return trE(k[0])+' '+trE(k[1])+', 약국까지 '+trE(k[2])+'m'+trSale(k[3]);}).join('<br>'):String(r[3]).split('+').map(function(t){var k=t.match(/^(.*)\(([^,()]*),([^,]*),([^,]*)\)$/);return k?trE(k[1])+' '+trE(k[2])+', 약국까지 '+trE(k[4])+'m':trE(t);}).join('<br>'))+'</span>'); });
+  (s.ev||[]).forEach(function(r){ o.push('<b>'+trE(r[0])+'</b>에 이미 있는 영업부 실적<span class="tr-w">'+trSale(r[2])+'</span><br><span class="tr-w">'+String(r[1]).split('+').map(function(t){var k=t.split(',');return k.length>=6?trE(k[1]+' '+k[2]+' · '+k[3])+' '+(Number(k[5])<0?'−':'')+trN(Number(k[5]))+'정':trE(t);}).join('<br>')+'</span>'); });
   (s.mp||[]).forEach(function(r){ o.push('<b>'+trE(r[0])+'</b> <span class="tr-w">'+(r[1]==='own'?'영업부가 약국 실적으로 평가받는 곳':'영업부가 이 거래처 실적으로 연결한 약국')+' · '+trE(r[2]+' '+r[3])+'</span>'); });
-  return o.length?o.map(function(x){return '<p style="margin-bottom:5px">'+x+'</p>';}).join(''):'<p>겹치는 직원이 없습니다</p>'; }
+  var up=meta&&meta.staffUpTo&&((s.near||[]).length||(s.ev||[]).length)?'<p class="tr-w">영업부 의원 매출 = 의약사업부 평가실적의 탈모 품목 합, '+trE(meta.staffUpTo.slice(2).replace('-','.'))+'월분까지</p>':'';
+  return o.length?o.map(function(x){return '<p style="margin-bottom:5px">'+x+'</p>';}).join('')+up:'<p>겹치는 직원이 없습니다</p>'; }
 </script>
 </body>
 </html>
