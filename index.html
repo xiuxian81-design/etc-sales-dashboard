@@ -4738,6 +4738,9 @@ function msResolveVendor(name,vendors){
 .tr-f input{flex:1;min-width:150px;max-width:280px}
 .tr-more{display:block;width:100%;border:1.5px solid var(--gray2);background:#fff;border-radius:10px;font:inherit;font-size:14px;font-weight:700;color:var(--blue-dk);padding:11px;margin-top:10px;cursor:pointer}
 #tr-root button:focus-visible,#tr-root select:focus-visible,#tr-root input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tr-est{background:var(--watch-lt);color:#8a4a00;border-radius:10px;padding:10px 16px;margin-bottom:12px;font-size:15px;font-weight:800}
+.tr-k5{grid-template-columns:repeat(5,1fr)}
+@media(max-width:1100px){.tr-k5{grid-template-columns:repeat(3,1fr)}.tr-k5>div:last-child{grid-column:span 2}}
 @media(max-width:1100px){.tr-two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){.tr-dg{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){
@@ -4794,6 +4797,7 @@ function renderTalmoRate(){
   trRender();
 }
 function trRender(){
+  if(trEst()) return trEstRender();
   var D=trD(), T=D.meta, m=trMk(), M=trM(), area=trS.basis==='area', X=trScope(m), B=trBasisOf(X), wait=M.ocs==='OCS 대기', mon=Number(m.slice(5))+'월', asof=T.asof[m];
   var hs=D.H.filter(function(h){return !trS.br||h.branch===trS.br;}), sp=hs.filter(function(h){return h.split[m];}).length, ns=hs.filter(function(h){var k=h.kang.months[m];return k&&k.noSales;}).length, nSp=hs.filter(function(h){return h.split[m]&&h.split[m].noSales;}).length;
   var syn=new Date(T.synced), p2=function(n){return('0'+n).slice(-2);}, k=new Date(syn.getTime()+9*3600e3), synT=(k.getUTCMonth()+1)+'/'+k.getUTCDate()+' '+p2(k.getUTCHours())+':'+p2(k.getUTCMinutes());
@@ -4803,7 +4807,7 @@ function trRender(){
     +'<div class="tr-def">'+(area?'거래처 250m 안 모든 약국의 탈모약 수량(정)이 신청 직전 6개월 월평균보다 얼마나 늘었는지 봅니다. 겹치는 약국은 한 번만 셉니다.':'지정 약국의 승인 품목 수량이 기준점(6개월 월평균)보다 얼마나 늘었는지 봅니다(정). 기준점은 강경완 님 시트 값입니다.')+' 작은 글씨 금액은 정 수에 품목별 OCS 실매출 단가를 곱한 참고값입니다'+(T.noPriceItems.length?'(OCS 단가가 없는 '+T.noPriceItems.map(function(c){return trE(T.itemsAll[c]);}).join('·')+'는 금액에서 빠짐)':'')+'.<br>'+mon+' 값 = <b>'+trE(asof)+'</b> · 포털 갱신 '+synT+' · OCS는 '+Number(T.ocsUpTo.slice(5))+'월분까지 들어옴'+(M.valueStatus==='누계'?'<br>달이 끝나기 전 누계를 한 달치 기준점과 비교하므로, 월초일수록 순증이 작게 나옵니다.':'')+'</div></div>';
   o+='<div class="tr-line"><button class="tr-link" aria-pressed="'+(trS.view==='split')+'" onclick="trSet(\'view\',trS.view===\'split\'?\'\':\'split\')">두 평가가 갈리는 거래처 '+sp+'처'+(trS.view==='split'?' — 전체 보기':'')+'</button>'
     +'<span class="tr-mut" style="font-size:13px">'+(wait?'순증 방향이 서로 다른 곳':'80%를 넘는지가 서로 다른 곳')+(nSp?' · 이 중 '+nSp+'처는 지정 약국 실적 없음':'')+'</span></div>';
-  o+='<div class="tr-f"><select aria-label="보는 달" onchange="trSet(\'month\',this.value)">'+T.months.slice().reverse().map(function(x){return '<option value="'+x+'"'+(x===m?' selected':'')+'>'+x.slice(0,4)+'년 '+Number(x.slice(5))+'월</option>';}).join('')+'</select><select aria-label="지부장" onchange="trSet(\'br\',this.value)"><option value="">지부장 전체</option>'+Object.keys(M.area.branch).map(function(z){return '<option'+(trS.br===z?' selected':'')+'>'+trE(z)+'</option>';}).join('')+'</select></div>';
+  o+='<div class="tr-f"><select aria-label="보는 달" onchange="trSet(\'month\',this.value)">'+trMonthOpts(m)+'</select><select aria-label="지부장" onchange="trSet(\'br\',this.value)"><option value="">지부장 전체</option>'+Object.keys(M.area.branch).map(function(z){return '<option'+(trS.br===z?' selected':'')+'>'+trE(z)+'</option>';}).join('')+'</select></div>';
   o+='<div class="tr-kpi"><div><div class="l">승인 거래처</div><div class="n">'+hs.length+'<small>처</small></div><div class="s">'+(area?'250m 약국 '+X.nPharm.toLocaleString()+'처':'계산 대상 '+X.n+'처'+(X.nNone?' · 지정 약국 없음 '+X.nNone+'처':''))+'</div></div>'
     +'<div><div class="l">'+mon+' 약국 순증</div><div class="n">'+trV(B.inc,1)+'<small>정</small></div><div class="s">'+trMan(B.won.inc,1)+'만원 · '+trE(asof)+'</div></div>'
     +'<div><div class="l">전체 수용률</div>'+(wait?W+'<div class="s">'+mon+' OCS가 들어오면 계산</div>':'<div class="n">'+trPct(X.rate)+'</div><div class="s">순증 정 수 ÷ OCS 정 수</div>')+'</div>'
@@ -4824,6 +4828,44 @@ function trRender(){
     +[['','전체 거래처'],['split','두 평가가 갈리는 거래처']].concat(area?[['group','약국이 겹치는 묶음']]:[['nosale','지정 약국 실적 없음']]).map(function(v){return '<option value="'+v[0]+'"'+(trS.view===v[0]?' selected':'')+'>'+v[1]+'</option>';}).join('')+'</select><input type="search" aria-label="거래처·업체 찾기" placeholder="거래처·업체 찾기" value="'+trE(trS.q)+'" oninput="trS.lim=40;trSet(\'q\',this.value)"><span class="tr-mut" id="tr-cnt" style="font-size:13px"></span></div><div id="tr-tb"></div></div>';
   document.getElementById('tr-root').innerHTML=o;
   trDraw(ms,ocsOf); trTable();
+}
+/* 11월(추정) 보기 [2027-01-01] — 자료의 estimate만 읽는다(정식 판정 months와 섞지 않음). 약국 11월 정 수가 없어 금액을 기준점 원/정 비율로 바꾼 값. estimate가 없으면 항목이 안 나온다 */
+function trEst(){ var e=trD().estimate; return e&&e[trS.month]||null; }
+function trMonthOpts(m){ var D=trD(), op=function(x,s){return '<option value="'+x+'"'+(x===m?' selected':'')+'>'+x.slice(0,4)+'년 '+Number(x.slice(5))+'월'+s+'</option>';}; return D.meta.months.slice().reverse().map(function(x){return op(x,'');}).join('')+Object.keys(D.estimate||{}).sort().reverse().map(function(x){return op(x,'(추정)');}).join(''); }
+function trEstRate(r){ return r==null?'<span class="tr-w">-</span>':'<span class="tr-rb"><i><u style="width:'+Math.max(0,Math.min(100,r*100))+'%"></u></i>'+trPct(r)+'</span>'; }
+function trEstRender(){
+  var D=trD(), E=trEst(), m=trS.month, mon=Number(m.slice(5))+'월', area=trS.basis==='area', X=trS.br?E.branch[trS.br]:E.total, c=E.check, o='', brs=Object.keys(D.months[D.meta.month].area.branch);
+  if(trChart){ trChart.destroy(); trChart=null; }
+  if(area) o+='<div class="tr-est">추정값 · 정식 판정 아님</div>';
+  o+='<div class="tr-top"><div class="tr-seg" role="group" aria-label="평가 기준"><button aria-pressed="'+!area+'" onclick="trSet(\'basis\',\'kang\')">강경완 님 기준</button><button aria-pressed="'+area+'" onclick="trSet(\'basis\',\'area\')">지역 기반</button></div>'
+    +(area?'<div class="tr-def">약국의 '+mon+' 금액을 그 약국의 기준점 원/정 비율로 나눠 정 수로 바꾼 값입니다. 6~10월 평균과 비교합니다.<br>'+mon+'은 승인 전 달입니다(승인은 대부분 12/11 이후). 같은 방법으로 '+Number(c.month.slice(5))+'월을 추정하면 실제와 합계 '+trPct(Math.abs(c.diff))+' 차이 납니다('+Number(c.day.slice(5,7))+'/'+Number(c.day.slice(8))+' 누계로 확인).</div>':'')+'</div>';
+  o+='<div class="tr-f"><select aria-label="보는 달" onchange="trSet(\'month\',this.value)">'+trMonthOpts(m)+'</select><select aria-label="지부장" onchange="trSet(\'br\',this.value)"><option value="">지부장 전체</option>'+brs.map(function(z){return '<option'+(trS.br===z?' selected':'')+'>'+trE(z)+'</option>';}).join('')+'</select></div>';
+  if(!area) o+='<div class="no-data">'+mon+'은 지정 약국의 품목별 정 수가 없어 낼 수 없습니다</div>';
+  else if(!X) o+='<div class="no-data">'+mon+' OCS가 있는 거래처가 없습니다</div>';
+  else{ var t=X.top, n=t.list.length;
+    o+='<div class="tr-kpi tr-k5"><div><div class="l">'+mon+' OCS가 있는 거래처</div><div class="n">'+X.n+'<small>처</small></div><div class="s">250m 약국 '+X.nPharm.toLocaleString()+'처</div></div>'
+      +'<div><div class="l">'+mon+' OCS</div><div class="n">'+trV(X.ocsQ)+'<small>정</small></div><div class="s">탈모 품목 수량 합</div></div>'
+      +'<div><div class="l">약국 순증(추정)</div><div class="n">'+trV(X.inc,1)+'<small>정</small></div><div class="s">'+mon+' '+trV(X.val)+'정, 6~10월 평균 '+trV(X.base)+'정</div></div>'
+      +'<div><div class="l">수용률(추정)</div><div class="n">'+trPct(X.rate)+'</div><div class="s">순증 정 수 ÷ OCS 정 수</div></div>'
+      +'<div><div class="l">가장 크게 움직인 약국 '+n+'처를 빼면</div><div class="n">'+trPct(t.rateEx)+'</div><div class="s">순증 '+trV(t.incEx,1)+'정</div></div></div>';
+    o+='<div class="tr-note"><b>가장 크게 움직인 약국 '+n+'처</b> '+t.list.map(function(x){return trE(x.name)+' '+trV(x.inc,1)+'정';}).join(' · ')+(X.unk.n?'<br><span class="tr-mut">'+mon+' 값을 알 수 없는 약국 '+X.unk.n+'처(기준점 '+trV(X.unk.base)+'정)는 계산에서 뺐습니다.</span>':'')+'</div>';
+    o+='<div class="tr-card" style="margin-bottom:12px"><h3>지부장별 (정, 추정)</h3><div class="d">이름을 누르면 그 지부장만 봅니다. 지부장끼리 겹치는 약국이 있어 더하면 전체와 조금 다를 수 있습니다.</div><table class="tr-t tr-c"><thead><tr><th>지부장</th><th>OCS</th><th>약국 '+mon+'(추정)</th><th>6~10월 평균</th><th>순증</th><th>수용률(추정)</th></tr></thead><tbody>'
+      +Object.keys(E.branch).map(function(z){var x=E.branch[z];return '<tr class="'+(trS.br===z?'on':'')+'"><td><button class="tr-link" style="color:var(--gray5);font-weight:700;padding:0" aria-pressed="'+(trS.br===z)+'" onclick="trSet(\'br\',trS.br===this.dataset.z?\'\':this.dataset.z)" data-z="'+trE(z)+'">'+trE(z)+'</button> <span class="tr-w">'+x.n+'처</span></td>'+trEstCells(x,mon)+'</tr>';}).join('')+'</tbody></table></div>';
+    o+='<div class="tr-card"><h3>거래처별 (정, 추정)</h3><div class="d">'+mon+' OCS가 있는 거래처만 나옵니다. 같은 약국을 함께 쓰는 거래처는 그 약국 값이 각각 들어갑니다.</div><div class="tr-f"><input type="search" aria-label="거래처·업체 찾기" placeholder="거래처·업체 찾기" value="'+trE(trS.q)+'" oninput="trS.lim=40;trSet(\'q\',this.value)"><span class="tr-mut" id="tr-cnt" style="font-size:13px"></span></div><div id="tr-tb"></div></div>'; }
+  document.getElementById('tr-root').innerHTML=o; trTable();
+}
+function trEstCells(x,mon){ return '<td data-l="OCS">'+trV(x.ocsQ)+'</td><td data-l="'+mon+'(추정)">'+trV(x.val)+'</td><td data-l="6~10월 평균">'+trV(x.base)+'</td><td data-l="순증"><b>'+trV(x.inc,1)+'</b></td><td class="f" data-l="수용률(추정)">'+trEstRate(x.rate)+'</td>'; }
+function trEstTable(){
+  var D=trD(), mon=Number(trS.month.slice(5))+'월', el=document.getElementById('tr-tb'), q=trS.q.trim().toLowerCase(), k=['name','branch','ocsQ','val','base','inc','rate'].indexOf(trS.sort)<0?'inc':trS.sort; if(!el) return;
+  var L=trEst().hospitals.map(function(x){var h=D.H[x.i];return{x:x,h:h,v:k==='name'||k==='branch'?h[k]:x[k]};}).filter(function(r){return (!trS.br||r.h.branch===trS.br)&&(!q||(r.h.name+' '+r.h.cso).toLowerCase().indexOf(q)>=0);})
+    .sort(function(a,b){ if(a.v==null||b.v==null) return (a.v==null)-(b.v==null)||a.x.i-b.x.i; var c=typeof a.v==='string'?a.v.localeCompare(b.v,'ko'):a.v-b.v; return (trS.asc?c:-c)||a.x.i-b.x.i; });
+  document.getElementById('tr-cnt').textContent=L.length+'처';
+  var th=function(s,t){return '<th aria-sort="'+(k===s?(trS.asc?'ascending':'descending'):'none')+'"><button onclick="trSortBy(\''+s+'\')">'+t+(k===s?(trS.asc?' ▲':' ▼'):'')+'</button></th>';};
+  var o='<div style="overflow-x:auto"><table class="tr-t tr-c"><thead><tr>'+th('name','거래처')+th('branch','지부장')+th('ocsQ','OCS')+th('val','약국 '+mon+'(추정)')+th('base','6~10월 평균')+th('inc','순증')+th('rate','수용률(추정)')+'</tr></thead><tbody>'
+    +L.slice(0,trS.lim).map(function(r){return '<tr><td><b style="font-size:14px">'+trE(r.h.name)+'</b><div class="tr-w">'+trE(r.h.cso)+'</div></td><td class="f" data-l="지부장">'+trE(r.h.branch)+'</td>'+trEstCells(r.x,mon)+'</tr>';}).join('')+'</tbody></table></div>';
+  if(!L.length) o='<div class="no-data">조건에 맞는 거래처가 없습니다</div>';
+  if(L.length>trS.lim) o+='<button class="tr-more" onclick="trS.lim+=60;trTable()">'+(L.length-trS.lim)+'처 더 보기</button>';
+  el.innerHTML=o;
 }
 function trDraw(ms,ocsOf){
   if(trChart){ trChart.destroy(); trChart=null; } var cv=document.getElementById('tr-cv'); if(!cv||typeof Chart==='undefined') return;
@@ -4847,6 +4889,7 @@ function trRows(){ var D=trD(), m=trMk(), q=trS.q.trim().toLowerCase(), k=trS.so
   return L.sort(function(a,b){ if(trS.view==='group'&&a.h.group!==b.h.group) return a.h.group-b.h.group; if(a.v==null||b.v==null) return (a.v==null)-(b.v==null)||a.i-b.i; var c=typeof a.v==='string'?a.v.localeCompare(b.v,'ko'):a.v-b.v; return (trS.asc?c:-c)||a.i-b.i; }); }
 function trGrp(h){ return trM().groups.filter(function(g){return g.id===h.group;})[0]||null; }
 function trTable(){
+  if(trEst()) return trEstTable();
   var D=trD(), m=trMk(), wait=trM().ocs==='OCS 대기', area=trS.basis==='area', mon=Number(m.slice(5))+'월', L=trRows(), el=document.getElementById('tr-tb'); if(!el) return;
   document.getElementById('tr-cnt').textContent=L.length+'처';
   var th=function(k,t){return '<th aria-sort="'+(trS.sort===k?(trS.asc?'ascending':'descending'):'none')+'"><button onclick="trSortBy(\''+k+'\')">'+t+(trS.sort===k?(trS.asc?' ▲':' ▼'):'')+'</button></th>';};
